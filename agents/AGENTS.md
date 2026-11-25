@@ -28,6 +28,9 @@
   `magick`/`identify`, `hyperfine`, `jwt decode`, `pdftotext`,
   `pdftoppm` + `tesseract`.
 - Phone photos: `/nfs/media/Photos/Oscar's Pixel 9 Pro/` (NFS automount).
+- Phone downloads and document scans: `/nfs/archive/Pixel 9 Pro Download/`
+  (NFS automount). `Scan <date>.pdf` files have no text layer: OCR page 1
+  (`pdftoppm -r 100 -f 1 -l 1` + `tesseract -l swe+eng`) to find a document.
 - Web: `defuddle parse <url> --md --frontmatter -l en` first.
 - Interactive or auth sites: plain `agent-browser`. It attaches to the shared
   AgentBrowser Chrome: shared logins, one pinned tab per session (its
