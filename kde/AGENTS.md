@@ -71,3 +71,13 @@
   auto-unlocks on login.
 - If the wallet is missing, create it in `kwalletmanager6` with name
   `kdewallet`, Blowfish encryption, and the login password.
+- Apps read secrets through the Secret Service API (`ksecretd`). Store and
+  read them with `secret-tool store|lookup <attributes>`. The owner stores
+  each value by hand; never commit one.
+
+| Attributes                               | Holds                             | Read by                       |
+| ---------------------------------------- | --------------------------------- | ----------------------------- |
+| `service opencode-go user odsod`         | OpenCode Go API key               | `pi/models.json`              |
+| `service opper user odsod`               | Opper API key                     | `pi/models.json`              |
+| `service odsod-daemon calendar work`     | Work Google Calendar iCal URL     | `odsod/daemon` repo, calendar |
+| `service odsod-daemon calendar personal` | Personal Google Calendar iCal URL | `odsod/daemon` repo, calendar |
