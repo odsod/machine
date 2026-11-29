@@ -9,7 +9,7 @@
  
  function find(node, id) {
    if (node?.id === id) return node;
-@@ -33,6 +33,56 @@
+@@ -33,6 +33,66 @@
  const railCell = (el) => h_flex().flex_none().justify_center().child(el);
  const where = (s, ps) => JSON.stringify([s.machine ?? null, place(s, ps)]);
  const base = (path) => path.replace(/\/+$/, "").split("/").pop();
@@ -40,7 +40,12 @@
 +const agentName = (w) => AGENTS.find((name) => w.id === qualify(w.machine ?? null, name)) ?? null;
 +const isAgent = (w) => agentName(w) !== null;
 +const agentSpace = (m, name = "machine") => spaces().find((s) => s.id === qualify(m, name)) ?? null;
-+const agentIn = (m, name = "machine") => terminals().find((t) => t.name === name && t.state === "live" && (t.address.includes("/") ? t.address.split("/")[0] : null) === m) ?? null;
++// Its live terminal: the one named after it, else one reporting a status in
++// its tab (an agent started by hand there has no name).
++const agentIn = (m, name = "machine") => {
++  const live = terminals().filter((t) => t.state === "live" && (t.address.includes("/") ? t.address.split("/")[0] : null) === m);
++  return live.find((t) => t.name === name) ?? live.find((t) => t.status && t.labels?.["herdr.space"] === name && t.labels?.["herdr.tab"] === name) ?? null;
++};
 +// Agents being started, by space id: {id: ms}. Shared with the machine mod
 +// (the prefix), so a row spins at once, whoever asked. Stale after 2 minutes.
 +const STARTING = "agents.starting";
@@ -51,6 +56,11 @@
 +};
 +const starting = (m, name = "machine") => Date.now() - ((shared(STARTING) ?? {})[qualify(m, name)] ?? 0) < 120000;
 +const spinner = (t) => svg("mods/workspace-chrome/spinner.svg").size(13).flex_none().text_color(t.working).spin(900);
++// An agent status at a row's end: a spinner while working, else a dot in the
++// status's color (`fallback` colors the dot when there is no status).
++const mark = (t, status, fallback = null) => h_flex().w(13).flex_none().justify_center()
++  .child(status === "working" ? svg("mods/workspace-chrome/spinner.svg").size(11).text_color(t.working).spin(900)
++    : div().size(6).rounded(3).bg(status ? tone(t, status) : fallback ?? t.dim + "00"));
 +// Machine sections in this order, then the rest by name.
 +const HOSTS = ["odsod-desktop", "odsod-x1-carbon"];
 +// Show it, after starting or repairing it there when it isn't running.
@@ -66,7 +76,7 @@
  // A repo's name from its git folder: the folder holding .git, a bare repo's own
  // name, or the folder holding a hidden bare repo (<project>/.bare).
  const repoName = (common) => {
-@@ -96,6 +146,8 @@
+@@ -96,6 +156,8 @@
      this.scroll = ScrollHandle.new(); // the list's position: the active space is brought into view through it
      this.activeAt = -1; // the active space's place among the list's children (headers and rows), -1 when not drawn
      this.machines = [];
@@ -75,7 +85,7 @@
      try {
        this.reconnecting = JSON.parse(localStorage.getItem("machines.reconnecting") ?? "{}");
        if (!this.reconnecting || typeof this.reconnecting !== "object" || Array.isArray(this.reconnecting)) this.reconnecting = {};
-@@ -315,19 +367,30 @@
+@@ -315,19 +377,30 @@
      const sp = spaces(), ps = panes();
      const ready = (w) => this.shown.has(w.id) || where(w, ps) in this.git || Date.now() - (this.born[w.id] ??= Date.now()) > 1500;
      for (const w of sp) if (!this.shown.has(w.id) && ready(w)) this.shown.add(w.id);
@@ -118,7 +128,7 @@
      // Simulate the batch so later indexes include earlier moves. An attempted
      // write can lose a sync conflict: allow the echo to settle before retrying.
      const order = sp.map(w => w.id);
-@@ -347,13 +410,28 @@
+@@ -347,13 +420,28 @@
        }
        this.ordering.machines = [...moved];
      }
@@ -149,7 +159,7 @@
      // Where the active space's row lands among the children this returns: the list scrolls by its direct
      // children, and machine headers, login notes and loading rows count too.
      this.activeAt = -1;
-@@ -370,8 +448,12 @@
+@@ -370,8 +458,12 @@
        this.activeAt = rows.findIndex(r => r.w.active);
        return rows.map(draw);
      }
@@ -164,7 +174,7 @@
        const mine = rows.filter((r) => (r.w.machine ?? null) === m);
        const repair = this.reconnecting[m];
        const machine = this.machines.find(k => k.name === m) ?? repair?.machine;
-@@ -382,20 +464,20 @@
+@@ -382,20 +474,20 @@
        const icon = svg(`mods/workspace-chrome/${m ? "server" : "monitor"}.svg`).size(13).flex_none();
        const badge = div().absolute().right(-3).bottom(-2).size(6).rounded(3).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);
        const head = h_flex().id(`machine-${m ?? "local"}`).h(26).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().text_size(11).text_color(t.dim)
@@ -192,14 +202,13 @@
            .when(!connected && !rebuilt && !login, el => el.child(div().flex_none().child((machine?.state ?? "asleep").replace(/_/g, " "))))
            .when(rebuilt, el => el.child(h_flex().flex_none().gap(3).items_center()
              .child(div().max_w(140).truncate().child(repair?.error || "rebuilt ·"))
-@@ -406,8 +488,16 @@
+@@ -406,8 +498,17 @@
                .child(repair?.busy ? "Connecting…" : "Connect"))))
            .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
              .on_click((_e, cx) => { cx.stop_propagation(); run("space.new", { machine: m ?? "" }); }).child("+")))
 -          .child(div().size(6).rounded(3).flex_none().bg(connected ? t.ansi2 : t.dim))
 -          .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none()));
 +          // odsod: the machine agent's status while it runs, else whether the machine answers.
-+          .child(div().size(6).rounded(3).flex_none().bg(!connected ? t.dim : agent?.status ? tone(t, agent.status) : t.ansi2))
 +          .child(div().id(`machine-fold-${m ?? "local"}`).flex_none().p(2).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
 +            .on_click((_e, cx) => {
 +              cx.stop_propagation();
@@ -207,11 +216,13 @@
 +              localStorage.setItem("machines.folded", JSON.stringify([...this.folded]));
 +              cx.notify();
 +            })
-+            .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11))));
++            .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11)))
++          // odsod: the mark last, in the same column as the rows below
++          .child(mark(t, connected ? agent?.status : null, connected ? t.ansi2 : t.dim)));
        const empty = h_flex().id(`machine-new-${m ?? "local"}`).h(28).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().rounded(7)
          .text_size(12).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
          .on_click(() => run("space.new", { machine: m ?? "" }))
-@@ -425,9 +515,14 @@
+@@ -425,9 +526,14 @@
              .text_size(11).text_color(t.foreground).bg(t.raised).cursor_pointer().hover(s => s.bg(t.hover))
              .on_click((_e, cx) => { cx.stop_propagation(); cx.write_to_clipboard(login); this.copiedLogin = login; cx.notify(); })
              .child(this.copiedLogin === login ? "Copied" : "Copy")))] : [];
@@ -228,7 +239,7 @@
        before += items.length;
        return items;
      });
-@@ -446,7 +541,7 @@
+@@ -446,7 +552,7 @@
        const text = a.toLowerCase();
        return text === fullName || text === label;
      };
@@ -237,7 +248,7 @@
      const repo = tree || same(g.name) ? "" : g.name;
      const where = [repo, branch].filter(Boolean).join(" \u00b7 ");
      return h_flex()
-@@ -462,7 +557,8 @@
+@@ -462,7 +568,8 @@
        .when(g.behind > 0, (el) => el.child(div().flex_none().text_color(t.ansi1).child(`\u2193${g.behind}`)));
    }
  
@@ -247,7 +258,7 @@
      const on = w.active;
      const fromIndex = this.pressed === null ? -1 : spaces().findIndex(s => s.id === this.pressed);
      const colors = shared("space.colors") ?? {};
-@@ -513,12 +609,39 @@
+@@ -513,12 +620,40 @@
            .gap(9)
            .items_center()
            .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
@@ -255,7 +266,8 @@
 -          .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(t.foreground).child(w.name))
 -          .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()),
 +          .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(t.foreground).child(label))
-+          .child(g ? this.gitTail(g, tree || root, label, t) : div().flex_1()),
++          .child(g ? this.gitTail(g, tree || root, label, t) : div().flex_1())
++          .when(Boolean(w.status), (el) => el.child(mark(t, w.status))), // odsod: its agents' status
        );
    }
  
@@ -284,13 +296,13 @@
 +      .child(icon)
 +      .child(div().flex_1().min_w(0).truncate().child(name))
 +      .when(busy, (el) => el.child(div().flex_none().text_color(t.dim).child("starting…")))
-+      .child(div().size(6).rounded(3).flex_none().bg(agent?.status ? tone(t, agent.status) : t.dim));
++      .child(mark(t, agent?.status, t.dim));
 +  }
 +
    compact({ w, i }, t) {
      return railCell(h_flex()
        .id(`space-${w.id}`)
-@@ -558,13 +681,14 @@
+@@ -558,13 +693,14 @@
        this.revealedAt = this.activeAt;
        if (this.activeAt >= 0) this.scroll.scroll_to_item(this.activeAt);
      }
