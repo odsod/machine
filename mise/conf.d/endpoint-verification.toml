@@ -41,6 +41,7 @@ else
   cd "$extract_dir" && ar x "$package"
   tar -C "$extract_dir" -xzf "${extract_dir}/data.tar.gz"
   touch "${extract_dir}/.extracted"
+  fresh=1
 fi
 
 echo "[endpoint-verification] Installing files..."
@@ -65,14 +66,20 @@ sudo install -m 0644 \
 sudo install -m 0644 \
   "${extract_dir}/lib/systemd/system/endpoint-verification.service" \
   /lib/systemd/system/endpoint-verification.service
+
+# Restart only after a new version, so apply stays side-effect free.
+if [ -n "${fresh:-}" ]; then
+  sudo systemctl daemon-reload
+  sudo systemctl try-restart endpoint-verification.service
+fi
 """
 
 [tasks."endpoint-verification:enable-service"]
 description = "Enable endpoint-verification systemd service"
+depends = ["endpoint-verification:install-files"]
 run = """
 sudo systemctl daemon-reload
-sudo systemctl enable endpoint-verification.service
-sudo systemctl restart endpoint-verification.service
+sudo systemctl enable --now endpoint-verification.service
 """
 
 [tasks."endpoint-verification:verify"]

@@ -311,7 +311,7 @@ lock = "machine-apply"
 run = ["mise bootstrap --yes", "mise reshim", { task = "clean" }]
 
 [tasks.bootstrap]
-description = "Post-install setup: media, graphics, wacom, desktop apps, ROCm build packages, odsod-daemon, NFS, KDE, keyboard, auth"
+description = "Post-install setup: every topic setup task (check-apply enforces it)"
 depends = [
   "media:setup",
   "graphics:setup",
@@ -327,6 +327,9 @@ depends = [
   "kde:setup-fonts",
   "kde:setup-colors",
   "kde:setup-wallpaper",
+  "kde:setup-avatar",
+  "kwin:install",
+  "endpoint-verification:install",
   "keyboard:setup",
   "herdr:setup-core",
   "herdr:sync-machines",
@@ -381,6 +384,7 @@ stylua --indent-type Spaces --indent-width 2 --check .
 ruff check --extend-exclude .agents,agents/skills .
 ruff format --check --extend-exclude .agents,agents/skills .
 mise fmt --all --check
+"$REPO_DIR/tasks/check-apply.sh"
 oxlint --ignore-pattern '.agents/**' --ignore-pattern 'agents/skills/**' .
 oxfmt --check '!**/.mise/**' '!**/.agents/**' '!**/agents/skills/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'
 mise config ls >/dev/null
