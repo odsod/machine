@@ -1,6 +1,10 @@
 [dotfiles]
 "~/.profile" = "../../env.sh"
 "~/.config/mise/config.toml" = "../../mise.toml"
+# mise reads the global lockfile beside the global config path, not beside
+# its symlink target. Without this link every host resolves "latest" to
+# whatever it has installed and ignores the pins.
+"~/.config/mise/mise.lock" = "../../mise.lock"
 "~/.config/mise/conf.d" = "../../mise/conf.d"
 "~/.config/fish/config.fish" = "../../fish/config.fish"
 "~/.config/fish/conf.d/00-env.fish" = "../../fish/env.fish"

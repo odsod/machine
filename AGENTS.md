@@ -30,6 +30,12 @@
 - Full convergence: `mise run apply` runs `mise bootstrap --yes`,
   `mise reshim`, and `mise run clean` (`mise prune` removes unselected tool
   versions). Use `./bootstrap.sh` on a fresh machine.
+- `apply` must apply the whole repo and stay idempotent: add every setup task
+  to `[tasks.bootstrap]` `depends`, and keep reruns side-effect free (no
+  restarts without a change). `tasks/check-apply.sh` (in `mise run check`)
+  fails on a task that apply does not run; list only maintenance tasks there.
+- Tool versions come from `mise.lock` through the
+  `~/.config/mise/mise.lock` link; without it a host keeps whatever it has.
 - Check edits with `mise run check` (`mise run fmt` formats). Inspect state:
   `mise bootstrap status --missing`, `mise bootstrap plan`, or
   `mise bootstrap --dry-run`.
