@@ -35,14 +35,20 @@ const setStarting = (id, on) => {
   setShared(STARTING, s);
 };
 
+// The agent's live terminal on that machine: the one named after it, else one
+// reporting a status in its tab (an agent started by hand there has no name).
+const agentTerm = (name, machine) => {
+  const live = terminals().filter((t) => t.state === "live" && machineOf(t.address) === machine);
+  const inTab = (t) => t.labels?.["herdr.space"] === name && t.labels?.["herdr.tab"] === name;
+  return live.find((t) => t.name === name) ?? live.find((t) => inTab(t) && t.status) ?? null;
+};
+
 // The focused space's machine (null: this computer) and its agent's terminal.
 const target = (name) => {
   // focused() can be null while this popup holds focus: then the shown space.
   const here = spaces().find((s) => s.id === focused()?.space) ?? spaces().find((s) => s.active);
   const machine = here?.machine ?? null;
-  const term = terminals().find(
-    (t) => t.name === name && t.state === "live" && machineOf(t.address) === machine,
-  );
+  const term = agentTerm(name, machine);
   const agentHere = AGENTS.some((a) => here?.id === qualify(machine, a));
   return { name, here, agentHere, machine, term, space: qualify(machine, name) };
 };
