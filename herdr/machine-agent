@@ -36,8 +36,9 @@ find_agent() {
     echo "$name"
     return
   fi
+  # `hc ls` lists other machines' terminals too (address <machine>/<id>): skip them.
   hc ls --json --label herdr.space="$name" --label herdr.tab="$name" 2>/dev/null |
-    jq -r 'first(.terminals[] | select(.agent == "claude-code") | .address) // empty'
+    jq -r 'first(.terminals[] | select(.agent == "claude-code" and (.address | contains("/") | not)) | .address) // empty'
 }
 get() { hc get "${addr:-$name}" --json 2>/dev/null | jq -r "$1 // empty"; }
 
