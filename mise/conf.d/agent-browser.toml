@@ -1,3 +1,8 @@
 [dotfiles]
-"~/.local/bin/agent-browser-odsod" = "../../agent-browser/agent-browser-odsod"
+"~/.local/bin/agent-browser-chrome" = "../../agent-browser/agent-browser-chrome"
+"~/.config/systemd/user/agent-browser-chrome.service" = "../../agent-browser/agent-browser-chrome.service"
+"~/.agent-browser/config.json" = "../../agent-browser/config.json"
 
+[tasks."agent-browser:setup"]
+description = "Load the on-demand AgentBrowser Chrome unit"
+run = "systemctl --user daemon-reload"

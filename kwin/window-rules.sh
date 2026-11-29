@@ -3,7 +3,7 @@
 # Plasma 6.8 and later: "shadow" selects a shadow-only KDecoration style.
 set -euo pipefail
 
-rules=(chrome-apps slack spotify keepassxc obsidian herdr-app)
+rules=(chrome-apps slack spotify keepassxc obsidian herdr-app agent-browser)
 
 write_rule() {
   local id=$1 description=$2 wmclass=$3 wmclassmatch=$4
@@ -29,6 +29,16 @@ write_rule spotify "Window settings for Spotify" com.spotify.Client 1
 write_rule keepassxc "Window settings for KeePassXC" org.keepassxc.KeePassXC 1
 write_rule obsidian "Window settings for Obsidian" md.obsidian.Obsidian 1
 write_rule herdr-app "Window settings for Herdr" herdr-app 1
+
+# The AgentBrowser Chrome starts on demand for agents, so its windows open
+# minimized (minimizerule 3: apply initially). agent-browser-chrome raises it.
+kwriteconfig6 --file kwinrulesrc --group agent-browser --key Description "Window settings for AgentBrowser"
+kwriteconfig6 --file kwinrulesrc --group agent-browser --key minimize true
+kwriteconfig6 --file kwinrulesrc --group agent-browser --key minimizerule 3
+kwriteconfig6 --file kwinrulesrc --group agent-browser --key types 1
+kwriteconfig6 --file kwinrulesrc --group agent-browser --key wmclass AgentBrowser
+kwriteconfig6 --file kwinrulesrc --group agent-browser --key wmclasscomplete false
+kwriteconfig6 --file kwinrulesrc --group agent-browser --key wmclassmatch 1
 
 # Keep existing rules and their order. KWin 6.8 reads General/Order, older
 # versions read General/rules, so write both.

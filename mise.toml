@@ -84,6 +84,15 @@ shfmt = "latest"
 stylua = "latest"
 
 # npm tools
+# agent-browser: watch after bumping (adopt, then drop the line):
+# - vercel-labs/agent-browser#2146 clicks in a background pinned tab can
+#   report Done and miss (rAF handlers never ran here). The rule runs
+#   tab keep live after open until it is fixed.
+# - vercel-labs/agent-browser#1880 (#1247) new tabs open in the background
+#   and a bringtofront verb; stops agent tabs jumping to the front.
+# - vercel-labs/agent-browser#1657 window focus shows a tab to the user;
+#   could replace the tab switch and kdotool raise in agent-browser-chrome.
+# - Tab groups per session: no upstream issue yet.
 "npm:agent-browser" = "latest"
 "npm:bash-language-server" = "latest"
 "npm:defuddle" = "latest"
@@ -323,6 +332,7 @@ depends = [
   "herdr:sync-machines",
   "herdr:patch-mods",
   "herdr:machine-agent",
+  "agent-browser:setup",
   "tools:link",
 ]
 run = """

@@ -1,0 +1,105 @@
+#!/bin/sh
+# Start the shared AgentBrowser Chrome, or ask the user for help in it.
+#
+# Chrome starts on demand and opens minimized (KWin rule agent-browser).
+#
+#   agent-browser-chrome
+#     Start the service and raise the window (Meta+1).
+#   agent-browser-chrome start
+#     Start the service only (idempotent). Agents use this.
+#   agent-browser-chrome attention --session <name> --message <text>
+#     Keep the session's tab live and show a desktop notification. Show brings
+#     that tab to the front and raises the window. Returns at once.
+set -eu
+
+UNIT=agent-browser-chrome.service
+# tab keep live needs 0.45.0. A repo that pins an older agent-browser gets
+# a clear error instead of a misread tab label.
+MIN_VERSION=0.45.0
+
+check_version() {
+  version="$(agent-browser --version | awk '{print $2}')"
+  oldest="$(printf '%s\n%s\n' "$MIN_VERSION" "$version" | sort -V | head -1)"
+  if [ "$oldest" != "$MIN_VERSION" ]; then
+    echo "agent-browser-chrome: agent-browser $version here (a repo pin?); need $MIN_VERSION or newer" >&2
+    exit 1
+  fi
+}
+
+start() {
+  systemctl --user start "$UNIT"
+  for _ in $(seq 1 50); do
+    curl -s http://localhost:9223/json/version >/dev/null 2>&1 && return 0
+    sleep 0.2
+  done
+  echo "agent-browser-chrome: Chrome did not answer on port 9223" >&2
+  exit 1
+}
+
+attention() {
+  session=
+  message=
+  while [ $# -gt 0 ]; do
+    case "$1" in
+    --session)
+      session="$2"
+      shift 2
+      ;;
+    --message)
+      message="$2"
+      shift 2
+      ;;
+    *)
+      echo "agent-browser-chrome: unknown argument: $1" >&2
+      exit 2
+      ;;
+    esac
+  done
+  if [ -z "$session" ] || [ -z "$message" ]; then
+    echo "usage: agent-browser-chrome attention --session <name> --message <text>" >&2
+    exit 2
+  fi
+  check_version
+  start
+  agent-browser --session "$session" tab keep live >/dev/null
+  target="$(agent-browser --session "$session" tab list --json |
+    jq -r '[.data.tabs[] | select(.active)][0].targetId // empty')"
+  title="$(agent-browser --session "$session" get title 2>/dev/null || true)"
+  setsid "$0" _notify "${title:-Agent Browser}" "$message" "$session" "$target" \
+    </dev/null >/dev/null 2>&1 &
+}
+
+# Runs detached: wait for the click, then show the tab and raise the window.
+notify() {
+  action="$(notify-send --app-name "Agent Browser" --expire-time=0 \
+    --action=default=Show "$1" "$2")"
+  [ "$action" = default ] || exit 0
+  if [ -n "$4" ]; then
+    agent-browser --session "$3" tab "$4" >/dev/null 2>&1 || true
+  fi
+  raise
+}
+
+raise() {
+  kdotool search --class AgentBrowser windowactivate >/dev/null 2>&1
+}
+
+case "${1:-}" in
+"")
+  start
+  raise
+  ;;
+start) start ;;
+_notify)
+  shift
+  notify "$@"
+  ;;
+attention)
+  shift
+  attention "$@"
+  ;;
+*)
+  echo "usage: agent-browser-chrome [start | attention --session <name> --message <text>]" >&2
+  exit 2
+  ;;
+esac
