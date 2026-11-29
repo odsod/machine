@@ -28,9 +28,19 @@
   `magick`/`identify`, `hyperfine`, `jwt decode`, `pdftotext`,
   `pdftoppm` + `tesseract`.
 - Phone photos: `/nfs/media/Photos/Oscar's Pixel 9 Pro/` (NFS automount).
-- Web: `defuddle parse <url> --md --frontmatter -l en` first. Interactive or
-  auth sites: `agent-browser-odsod connect`, then
-  `agent-browser open|read|click`.
+- Web: `defuddle parse <url> --md --frontmatter -l en` first.
+- Interactive or auth sites: plain `agent-browser`. It attaches to the shared
+  AgentBrowser Chrome: shared logins, one pinned tab per session (its
+  `launched browser` line still means it attached).
+  - Always pass
+    `--session "$(agent-browser session id --scope worktree --prefix <role>)"`.
+    After the first `open`, run `tab keep live`: clicks in a background tab
+    can miss. When done, run `tab close`, then `close`.
+  - Need the user (BankID, CAPTCHA, a choice): run
+    `agent-browser-chrome attention --session <s> --message "<what to do>"`,
+    say it in chat too, then `wait --url '<glob>' --timeout 300000`.
+  - Attach fails: Chrome starts on demand, so run
+    `agent-browser-chrome start`, then retry.
 - Public URL for a local port: `tailscale funnel --bg --https=8443 <port>`;
   stop with `tailscale funnel --https=8443 off`. Never `cloudflared` or `ngrok`.
 - No cloud Artifacts: write repo deliverables where asked and temp files in

@@ -1,0 +1,20 @@
+[Unit]
+Description=AgentBrowser Chrome: the shared, headed Chrome that agent-browser attaches to
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+# Port 9223 matches "cdp" in ~/.agent-browser/config.json. The profile keeps
+# the logins the user completes (BankID, SSO) across restarts.
+# --disable-renderer-backgrounding lets tab keep live tabs run timers at the
+# full rate (agent-browser cdp-mode docs).
+ExecStart=/usr/bin/google-chrome \
+  --user-data-dir=%h/.local/share/odsod/machine/agent-browser/profile \
+  --disable-extensions \
+  --remote-debugging-port=9223 \
+  --disable-renderer-backgrounding \
+  --class=AgentBrowser \
+  about:blank
+# A crash restarts Chrome; closing the window by hand keeps it closed until
+# the next start.
+Restart=on-failure

@@ -26,7 +26,7 @@ window falls back to the generic Wayland icon.
 
 ## Window Rules
 
-`window-rules.sh` writes `~/.config/kwinrulesrc` rules that select the Plasma
+`window-rules.sh` writes `~/.config/kwinrulesrc` rules. Most select the Plasma
 6.8 shadow-only decoration (`decorationpolicy=shadow`): drop shadow, outline,
 and rounded corners, with no titlebar. Run `mise run kwin:window-rules`, or
 `mise run kwin:install` to run it with the rest of the KWin setup.
@@ -43,6 +43,9 @@ and rounded corners, with no titlebar. Run `mise run kwin:window-rules`, or
   its own custom frame and window buttons.
 - `herdr-app`: exact `wmclass` match on `herdr-app`, the Wayland `app_id` the
   app sets for itself. The layout draws its own titlebar (`titlebar: none`).
+- `agent-browser`: exact `wmclass` match on `AgentBrowser`, the class the
+  on-demand agent Chrome sets. Opens minimized (apply initially), not
+  shadow-only; `agent-browser-chrome` raises it.
 
 The radius, outline, and shadow size come from the Breeze decoration settings.
 A decoration plugin must list the `shadow` style in its metadata.
