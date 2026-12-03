@@ -378,7 +378,8 @@ stylua --indent-type Spaces --indent-width 2 .
 ruff check --fix --extend-exclude .agents,agents/skills .
 ruff format --extend-exclude .agents,agents/skills .
 mise fmt --all
-oxfmt --write '!**/.mise/**' '!**/.agents/**' '!**/agents/skills/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'
+# Skip only vendored skills: update-skills rewrites them.
+oxfmt --write $(jq -r '.skills | keys[] | "!agents/skills/\\(.)/**"' agents/.skill-lock.json) '!**/.mise/**' '!**/.agents/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'
 """
 
 [tasks.check]
@@ -399,7 +400,7 @@ run = [
     "mise fmt --all --check",
     "tasks/check-apply.sh",
     "oxlint --ignore-pattern '.agents/**' --ignore-pattern 'agents/skills/**' .",
-    "oxfmt --check '!**/.mise/**' '!**/.agents/**' '!**/agents/skills/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'",
+    "oxfmt --check $(jq -r '.skills | keys[] | \"!agents/skills/\\(.)/**\"' agents/.skill-lock.json) '!**/.mise/**' '!**/.agents/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'",
     "mise config ls >/dev/null",
     # This file is the global config on hosts and a project config in CI; pin
     # it as global so both check the same tools. Every host is linux-x64.
