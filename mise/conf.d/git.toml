@@ -2,65 +2,24 @@
 "~/.config/git/ignore" = "../../git/ignore"
 
 # Keys in ~/.gitconfig. mise writes only these and leaves the rest to Git, gh,
-# and other tools, so their writes no longer land in this repo.
+# and other tools, so their writes no longer land in this repo. Only agents
+# run git (interactive work uses jj), so keep just what they and jj need.
 [bootstrap.settings.git]
 user.name = "Oscar Söderlund"
 user.email = "odsod@users.noreply.github.com"
 user.signingkey = "~/.ssh/id_rsa.pub"
 gpg.format = "ssh"
 commit.gpgsign = true
-core.editor = "nvim"
-core.pager = "delta"
-core.log = "delta"
-core.reflog = "delta"
-core.show = "delta"
-core.autocrlf = "input"
-interactive.diffFilter = "delta --color-only"
-delta.syntax-theme = "Nord"
-push.default = "simple"
-branch.autosetuprebase = "always"
-color.ui = true
-merge.tool = "nvim -d"
-merge.conflictstyle = "diff3"
-rebase.autosquash = true
 init.defaultBranch = "main"
-mergetool.prompt = false
-mergetool.keepBackup = false
-http.cookiefile = "~/.gitcookies"
+merge.conflictstyle = "zdiff3"
+# jj pages through delta, which reads its options from Git config.
+delta.syntax-theme = "Nord"
 
 [bootstrap.settings.git.credential."https://github.com"]
-helper = ["", "!/usr/bin/gh auth git-credential"]
+helper = ["", "!gh auth git-credential"]
 
 [bootstrap.settings.git.url."git@github.com:way-platform/"]
 insteadOf = "https://github.com/way-platform/"
-
-[bootstrap.settings.git.alias]
-# Status
-s = "status --short"
-l = "log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
-d = "diff --patch --stat"
-root = "!git rev-parse --show-toplevel"
-# Branching
-cob = "checkout -b"
-lb = "for-each-ref --sort=-committerdate refs/heads --format='%(committerdate:short) %(refname:short)'"
-# Committing
-a = "add --all"
-c = "commit --verbose"
-ca = "commit --verbose --amend"
-cf = "commit --fixup"
-ic = "commit --allow-empty --message='chore: initial commit'"
-# Resetting
-rom = "!git fetch origin main && git checkout main && git reset --hard origin/main"
-rum = "!git fetch upstream main && git checkout main && git reset --hard upstream/main && git push -f origin main"
-# Pushing
-po = "!git push origin $(git rev-parse --abbrev-ref HEAD)"
-pfo = "!git push --force-with-lease origin $(git rev-parse --abbrev-ref HEAD)"
-upr = "!git add -u && git commit --amend --no-edit && git push --force-with-lease origin $(git rev-parse --abbrev-ref HEAD)"
-# Rebasing
-rio = '''!bash -c "git rebase --interactive $(git symbolic-ref refs/remotes/origin/HEAD | sed 's@^refs/remotes/@@')"'''
-rc = "rebase --continue"
-ra = "rebase --abort"
-rs = "rebase --skip"
 
 # ~/.gitconfig used to symlink into this repo. Remove the link before the
 # settings step writes a plain file. Drop once every host has run apply.
