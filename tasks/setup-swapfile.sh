@@ -29,7 +29,7 @@ if [ ! -e "$path" ] || [ "$(stat -c %s "$path" 2>/dev/null || echo 0)" -ne "$tar
 fi
 
 if command -v selinuxenabled >/dev/null && selinuxenabled; then
-  if ! matchpathcon -n "$path" 2>/dev/null | grep -q 'swapfile_t'; then
+  if ! grep -q 'swapfile_t' <<<"$(matchpathcon -n "$path" 2>/dev/null)"; then
     echo "[swap] adding SELinux file context for /swap"
     sudo semanage fcontext -a -t swapfile_t '/swap(/.*)?'
   fi

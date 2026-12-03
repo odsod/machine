@@ -7,4 +7,3 @@ python-preference = "managed"
 
 # Package Management
 link-mode = "symlink"
-
