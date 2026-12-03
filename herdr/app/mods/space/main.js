@@ -38,6 +38,18 @@ const PLACEHOLDERS = {
   linear: "Filter issues and projects",
   close: "Filter spaces",
 };
+// sh -c script: $1 is the machine (empty: here), the rest are workspace paths.
+const REMOVE = `on=$1; shift
+for p; do
+  if out=$(hc exec \${on:+--on "$on"} herdr-space remove "$p" 2>&1); then
+    kept=$(printf %s "$out" | sed -n 's/.*"kept":"\\([^"]*\\)".*/\\1/p')
+    if [ -n "$kept" ]; then body="Its changes stay in jj as $kept."
+    else body="The bookmark and its commits stay."; fi
+    notify-send -a Herdr "Removed \${p##*/}" "$body"
+  else
+    notify-send -a Herdr -u critical "Could not remove \${p##*/}" "$out"
+  fi
+done`;
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
 const ago = (epoch) => {
@@ -404,36 +416,17 @@ export default class Space extends View {
     const targets = this.marks.size ? rows.filter((r) => this.marks.has(r.key)) : row ? [row] : [];
     // Wait for the jj workspaces: closing must know which folder to clean up.
     if (!targets.length || this.data() === undefined) return;
-    const on = this.machine;
-    this.busy = true;
-    this.error = "";
-    cx.notify();
-    cx.spawn(async (cx) => {
-      const failed = [];
-      for (const t of targets) {
-        for (const s of t.ws ? this.spacesAt(t.ws.path) : [t.space])
-          run("space.close", { id: s.id, confirmed: true });
-        if (!t.ws) continue;
-        try {
-          const r = await helper(["remove", t.ws.path], on, 120_000);
-          notify({
-            title: `Removed ${t.label}`,
-            body: r.kept
-              ? `Its changes stay in jj as ${r.kept}.`
-              : "The bookmark and its commits stay.",
-            level: "success",
-          });
-        } catch (error) {
-          failed.push(`${t.label}: ${error.message ?? error}`);
-        }
-      }
-      this.busy = false;
-      if (!failed.length) return this.close();
-      this.error = failed.join("\n");
-      this.marks.clear();
-      this.load(cx, true);
-      cx.notify();
-    });
+    const paths = [];
+    for (const t of targets) {
+      for (const s of t.ws ? this.spacesAt(t.ws.path) : [t.space])
+        run("space.close", { id: s.id, confirmed: true });
+      if (t.ws) paths.push(t.ws.path);
+    }
+    // The dialog closes now. Its code stops when it closes, so a detached
+    // process removes the workspaces and reports by desktop notification.
+    if (paths.length)
+      exec("setsid", ["-f", "sh", "-c", REMOVE, "sh", this.machine ?? "", ...paths]);
+    this.close();
   }
 
   // The confirm's row: the current space, first in closeRows().
