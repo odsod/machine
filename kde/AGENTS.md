@@ -81,3 +81,4 @@
 | `service opper user odsod`               | Opper API key                     | `pi/models.json`              |
 | `service odsod-daemon calendar work`     | Work Google Calendar iCal URL     | `odsod/daemon` repo, calendar |
 | `service odsod-daemon calendar personal` | Personal Google Calendar iCal URL | `odsod/daemon` repo, calendar |
+| `service huggingface user odsod`         | Hugging Face read token           | `HF_TOKEN` for gated models   |
