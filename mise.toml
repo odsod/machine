@@ -25,6 +25,11 @@ trusted_config_paths = ["~/Activities", "~/Code", "~/Projects", "~/Workspaces"]
 # they keep) two weeks after the last load.
 prune.forget_unused_after = "14d"
 
+# Agents start tools through shims in fresh clones outside trusted_config_paths.
+# Run them with the global config instead of failing on the untrusted file.
+[settings.shims]
+untrusted_config = "skip"
+
 [settings.python]
 uv_venv_auto = "source"
 
@@ -38,6 +43,9 @@ output = "prefix"
 # opposite: it builds a new tool from source before its system deps exist. The
 # `apply` task runs `mise bootstrap`, which owns tool installation.
 run_auto_install = false
+# This file is the global config: keep its tasks out of every project's
+# `mise tasks ls` (they still run; `--include-global` lists them).
+ls_global = false
 
 [tools]
 "aqua:jdx/mise" = "2026.12.2"
@@ -93,14 +101,16 @@ stylua = "latest"
 # - vercel-labs/agent-browser#1657 window focus shows a tab to the user;
 #   could replace the tab switch and kdotool raise in agent-browser-chrome.
 # - Tab groups per session: no upstream issue yet.
-"npm:agent-browser" = "latest"
-"npm:bash-language-server" = "latest"
-"npm:defuddle" = "latest"
-"npm:oxfmt" = "latest"
-"npm:oxlint" = "latest"
+# `node` pins the Node each CLI runs on, whatever node a project selects (for
+# example through .nvmrc). pnpm follows the project's node on purpose.
+"npm:agent-browser" = { version = "latest", node = "26" }
+"npm:bash-language-server" = { version = "latest", node = "26" }
+"npm:defuddle" = { version = "latest", node = "26" }
+"npm:oxfmt" = { version = "latest", node = "26" }
+"npm:oxlint" = { version = "latest", node = "26" }
 "npm:pnpm" = "latest"
-"npm:typescript" = "latest"
-"npm:yaml-language-server" = "latest"
+"npm:typescript" = { version = "latest", node = "26" }
+"npm:yaml-language-server" = { version = "latest", node = "26" }
 
 # Tools via GitHub releases
 "github:Feel-ix-343/markdown-oxide" = "latest"
@@ -374,24 +384,27 @@ oxfmt --write '!**/.mise/**' '!**/.agents/**' '!**/agents/skills/**' '!neovim/nv
 [tasks.check]
 description = "Run all linters and format checks"
 output = "summary"
-run = """
-cd "$REPO_DIR"
-mise install node shellcheck shfmt stylua ruff npm:oxfmt npm:oxlint github:fish-shell/fish-shell
-sh_files="$(shfmt --find . | git check-ignore -nv --stdin | sed -n 's/^::\t//p')"
-echo "$sh_files" | xargs shellcheck -x
-echo "$sh_files" | xargs shfmt -d -i 2
-{ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | xargs fish --no-execute
-stylua --indent-type Spaces --indent-width 2 --check .
-ruff check --extend-exclude .agents,agents/skills .
-ruff format --check --extend-exclude .agents,agents/skills .
-mise fmt --all --check
-"$REPO_DIR/tasks/check-apply.sh"
-oxlint --ignore-pattern '.agents/**' --ignore-pattern 'agents/skills/**' .
-oxfmt --check '!**/.mise/**' '!**/.agents/**' '!**/agents/skills/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'
-mise config ls >/dev/null
-# This file is the global config on hosts and a project config in CI; pin it
-# as global so both check the same tools. Every host is linux-x64.
-MISE_GLOBAL_CONFIG_FILE="$REPO_DIR/mise.toml" mise lock --global --check --platform linux-x64
-"""
+dir = "{{ env.REPO_DIR }}"
+run = [
+  "mise install node shellcheck shfmt stylua ruff npm:oxfmt npm:oxlint github:fish-shell/fish-shell",
+  { parallel = [
+    """
+    sh_files="$(shfmt --find . | git check-ignore -nv --stdin | sed -n 's/^::\t//p')"
+    echo "$sh_files" | xargs shellcheck -x
+    echo "$sh_files" | xargs shfmt -d -i 2
+    """,
+    "{ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | xargs fish --no-execute",
+    "stylua --indent-type Spaces --indent-width 2 --check .",
+    "ruff check --extend-exclude .agents,agents/skills . && ruff format --check --extend-exclude .agents,agents/skills .",
+    "mise fmt --all --check",
+    "tasks/check-apply.sh",
+    "oxlint --ignore-pattern '.agents/**' --ignore-pattern 'agents/skills/**' .",
+    "oxfmt --check '!**/.mise/**' '!**/.agents/**' '!**/agents/skills/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'",
+    "mise config ls >/dev/null",
+    # This file is the global config on hosts and a project config in CI; pin
+    # it as global so both check the same tools. Every host is linux-x64.
+    'MISE_GLOBAL_CONFIG_FILE="$REPO_DIR/mise.toml" mise lock --global --check --platform linux-x64',
+  ] },
+]
 
 
