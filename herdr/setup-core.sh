@@ -33,7 +33,7 @@ fi
 # `hc server restart` keeps them too; only a stop and a start from a clean
 # shell clear them.
 for pid in $(pgrep -u "$(id -u)" -f '(herdr-core|/hc) serve$'); do
-  if tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null | grep -qE '^(CLAUDECODE|CLAUDE_CODE_CHILD_SESSION)='; then
+  if grep -qE '^(CLAUDECODE|CLAUDE_CODE_CHILD_SESSION)=' < <(tr '\0' '\n' <"/proc/$pid/environ" 2>/dev/null); then
     log "Core $pid runs with Claude Code variables. At a safe point, from a shell outside Herdr: hc server stop && hc server start"
   fi
 done
