@@ -101,7 +101,7 @@ export default class Space extends View {
     this.linear = undefined;
     this.at = 0;
     this.marks = new Set();
-    this.busy = false;
+    this.busy = ""; // while set, the Start tab shows only this message
     this.error = "";
     this.queries = {};
     this.scroll = ScrollHandle.new();
@@ -375,12 +375,12 @@ export default class Space extends View {
 
   // Linear issues for a new workspace, when the `linear` CLI has any.
   offerLinear(cx) {
-    this.busy = true;
+    this.busy = "Looking for Linear issues";
     cx.notify();
     cx.spawn(async (cx) => {
       if (this.linear === undefined)
         this.linear = await helper(["linear"], null, 25_000).catch(() => []);
-      this.busy = false;
+      this.busy = "";
       if (this.linear.length) this.go("linear", cx);
       else this.start(cx, []);
       cx.notify();
@@ -397,7 +397,9 @@ export default class Space extends View {
     if (this.machine) args.push("--on", this.machine);
     for (const r of linearRows.filter((r) => this.marks.has(r.key)))
       args.push(r.item.kind === "project" ? "--linear-project" : "--linear-issue", r.item.id);
-    this.busy = true;
+    const what =
+      type === "Workspace" ? `${this.repo.split("/").pop()}/${this.bookmark}` : this.target;
+    this.busy = `Starting ${what} on ${this.machineLabel(this.machine)} with ${AGENTS[this.agent]}`;
     this.error = "";
     cx.notify();
     cx.spawn(async (cx) => {
@@ -407,7 +409,7 @@ export default class Space extends View {
       } catch (error) {
         this.error = String(error.message ?? error);
       }
-      this.busy = false;
+      this.busy = "";
       cx.notify();
     });
   }
@@ -468,6 +470,7 @@ export default class Space extends View {
   render() {
     const t = theme();
     if (this.confirm) return this.confirmView(t);
+    if (this.busy) return this.busyView(t);
     const start = this.tab === "start";
     return v_flex()
       .id("space")
@@ -528,6 +531,31 @@ export default class Space extends View {
           !ready,
         ),
       );
+  }
+
+  // Start is under way: only the message and a spinner, no list.
+  busyView(t) {
+    return v_flex()
+      .id("space")
+      .track_focus(this.handle)
+      .on_key_down((e, cx) => this.key(e, cx))
+      .size_full()
+      .p(18)
+      .gap(10)
+      .bg(t.popover)
+      .text_size(13)
+      .text_color(t.foreground)
+      .child(div().text_size(15).font_semibold().child("Start"))
+      .child(div().flex_1())
+      .child(
+        h_flex()
+          .justify_center()
+          .gap(8)
+          .text_color(t.muted)
+          .child(div().frames(SPINNER, 90))
+          .child(`${this.busy}…`),
+      )
+      .child(div().flex_1());
   }
 
   escBadge(t) {
@@ -742,7 +770,6 @@ export default class Space extends View {
   }
 
   hints(t) {
-    if (this.busy) return this.hintLine(t, "working…", true);
     const chips = "^T type · ^M machine · ^G agent";
     let text;
     if (this.tab === "close") {
