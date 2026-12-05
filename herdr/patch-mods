@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Rebuild odsod-<mod> from each shipped Herdr app mod plus
-# $HERDR_MOD_PATCHES/<mod>.patch, and the odsod-main layout from the shipped
-# main layout with those mods swapped in, then filtered by
-# $HERDR_MOD_PATCHES/layout.jq if it exists. The app rewrites its shipped files on
-# every start, so each run picks up upstream changes. A patch that no longer
-# applies fails the run and keeps the last good build.
+# $HERDR_MOD_PATCHES/<mod>.patch and any files in $HERDR_MOD_PATCHES/<mod>/,
+# and the odsod-main layout from the shipped main layout with those mods
+# swapped in, then filtered by $HERDR_MOD_PATCHES/layout.jq if it exists. The
+# app rewrites its shipped files on every start, so each run picks up upstream
+# changes. A patch that no longer applies, or patches a mod the shipped layout
+# no longer uses, fails the run and keeps the last good build. A layout filter
+# that fails or changes nothing keeps the last good layout.
 set -euo pipefail
 
 home="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
@@ -21,6 +23,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 failed=0
 built=()
+used="$(jq -r '[.. | objects | .mod? | strings] | unique[]' "$home/layouts/main.json")"
 
 for patch in "$patches"/*.patch; do
   name="$(basename "$patch" .patch)"
@@ -28,20 +31,37 @@ for patch in "$patches"/*.patch; do
   if [ ! -d "$home/mods/$name" ]; then
     log "ERROR: herdr-app no longer ships mod '$name'" >&2
     failed=1
+  elif ! grep -qxF "$name" <<<"$used"; then
+    # Old mods stay on disk after an upgrade, so the patch can still apply.
+    log "ERROR: the shipped layout no longer uses mod '$name'; port $patch" >&2
+    failed=1
   else
     # Build outside mods/: the app loads every folder there.
     cp -a "$home/mods/$name" "$work/$name"
     if ! patch -s -d "$work/$name" -p1 --fuzz=0 --no-backup-if-mismatch -r - <"$patch"; then
       log "ERROR: $patch no longer applies to the shipped '$name'; fix the patch" >&2
       failed=1
-    elif ! diff -rq "$work/$name" "$out" >/dev/null 2>&1; then
-      mkdir -p "$out"
-      rsync -a --delete "$work/$name/" "$out/"
-      log "Built odsod-$name"
+    else
+      [ -d "$patches/$name" ] && cp -a "$patches/$name/." "$work/$name/"
+      if ! diff -rq "$work/$name" "$out" >/dev/null 2>&1; then
+        mkdir -p "$out"
+        rsync -a --delete "$work/$name/" "$out/"
+        log "Built odsod-$name"
+      fi
     fi
   fi
   # A failed rebuild keeps using the last good build, if there is one.
   [ -d "$out" ] && built+=("$name")
+done
+
+# Builds whose patch is gone: the app would still load them.
+for dir in "$home"/mods/odsod-*; do
+  [ -d "$dir" ] || continue
+  name="${dir##*/odsod-}"
+  if [ ! -f "$patches/$name.patch" ]; then
+    rm -rf "$dir"
+    log "Removed odsod-$name (no patch)"
+  fi
 done
 
 layout="$home/layouts/odsod-main.json"
@@ -49,16 +69,22 @@ jq --args 'walk(
     if type == "object" and (.mod | type) == "string" and (.mod as $m | $ARGS.positional | index($m))
     then .mod = "odsod-" + .mod else . end
   )' "${built[@]}" <"$home/layouts/main.json" >"$work/layout.json"
+layout_ok=1
 if [ -f "$patches/layout.jq" ]; then
-  if jq -f "$patches/layout.jq" <"$work/layout.json" >"$work/layout.filtered.json"; then
-    mv "$work/layout.filtered.json" "$work/layout.json"
-  else
+  if ! jq -f "$patches/layout.jq" <"$work/layout.json" >"$work/layout.filtered.json"; then
     log "ERROR: $patches/layout.jq failed on the shipped layout; fix the filter" >&2
-    failed=1
-    cp "$layout" "$work/layout.json" 2>/dev/null || true
+    layout_ok=0
+  elif jq -e --slurpfile a "$work/layout.json" '. == $a[0]' "$work/layout.filtered.json" >/dev/null; then
+    log "ERROR: $patches/layout.jq changed nothing in the shipped layout; fix the filter" >&2
+    layout_ok=0
+  else
+    mv "$work/layout.filtered.json" "$work/layout.json"
   fi
 fi
-if ! cmp -s "$work/layout.json" "$layout"; then
+if [ "$layout_ok" -eq 0 ]; then
+  # Keep the last good layout; with none, write none.
+  failed=1
+elif ! cmp -s "$work/layout.json" "$layout"; then
   # Write beside the layouts, not in them, then move into place in one step.
   cp "$work/layout.json" "$home/.odsod-main.json.tmp"
   mv "$home/.odsod-main.json.tmp" "$layout"
