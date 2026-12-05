@@ -97,12 +97,17 @@
   `HERDR_RELEASES_URL` at a dead address, so the app finds no update (it would
   stage one beside the mise install). Bump with
   `mise upgrade http:herdr-app`, then restart the app.
-- Herdr mods: shipped mods and layouts overwrite on app start. Patch via
-  `herdr/app/patches/<mod>.patch` (unified diff of `main.js`, `a/` and `b/`
-  prefixes) and `herdr/app/patches/layout.jq`. `herdr:patch-mods` (run by
-  `herdr-patch-mods.path`) rebuilds `odsod-<mod>` and
-  `layouts/odsod-main.json`; a failed patch keeps the last good build and sends
-  a desktop notification.
+- Herdr mods: shipped mods and layouts overwrite on app start. Patch only
+  mods that `layouts/main.json` uses, via `herdr/app/patches/<mod>.patch`
+  (unified diff, `a/` and `b/` prefixes, any files in the mod) and
+  `herdr/app/patches/layout.jq`. Keep hunks small: put odsod logic in sidecar
+  files in `herdr/app/patches/<mod>/`, copied into the build after the patch.
+  `herdr:patch-mods` (run by `herdr-patch-mods.path` on app updates; run it by
+  hand after editing patches) rebuilds `odsod-<mod>` and
+  `layouts/odsod-main.json`, and removes `odsod-*` builds with no patch. A
+  failed patch, a patch for a mod the layout no longer uses, or a `layout.jq`
+  that changes nothing keeps the last good build and sends a desktop
+  notification.
 
 ## Machine Agent
 

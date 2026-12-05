@@ -1,0 +1,366 @@
+--- a/agents.js
++++ b/agents.js
+@@ -1,18 +1,21 @@
+ import { div, image, svg } from "gpui-kit";
+ import { h_flex } from "gpui-base";
+ import { agents, terminals, panes, focused, spaces, hc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
++// odsod: always priority, grouped by repo inside (see odsod.js)
++import { place } from "./spaces.js";
++import { root, useHostname, AGENT_ROW, sortByPlace, groupByPlace, placeHeader } from "./odsod.js";
+ 
+ const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
+ const urgency = status => rank[status] ?? 0;
+ const sections = { blocked: "Needs you", done: "Done", working: "Working", idle: "Idle" };
+-export const groupedBySpace = () => shared("agents.sort") === "grouped";
++export const groupedBySpace = () => false; // odsod: always priority
+ 
+ // Keep the same title rules as the shipped Agents list.
+ const clean = s => (s ?? "").replace(/^(?:\[ [!.] \] |[✋⏳]\uFE0F?(?=\s)|(?!(?:\p{Emoji}\uFE0F|[#*]\u20E3))[^\p{L}\p{N}\p{Ps}\p{Pi}\p{Emoji_Presentation}])+/u, "").trim();
+ 
+-function labelsFor(list) {
++function labelsFor(list, ps = panes()) { // odsod: ps read once by the caller
+   const leads = new Map();
+-  for (const pane of panes()) {
++  for (const pane of ps) {
+     if (!pane.terminal) continue;
+     const lead = leads.get(pane.tab);
+     if (!lead || (!lead.program?.agent && (pane.program?.agent || (!lead.focused && pane.focused)))) leads.set(pane.tab, pane);
+@@ -51,7 +54,7 @@
+ }
+ 
+ function appIcon(program, size, t) {
+-  if (!program?.icon) return null;
++  return null; // odsod: no program icons
+   return program.tint
+     ? svg(program.icon).size(size).flex_none().text_color(t.foreground)
+     : image(program.icon).size(size).flex_none();
+@@ -89,6 +92,8 @@
+     catch { this.changed = {}; }
+     if (!this.changed || typeof this.changed !== "object" || Array.isArray(this.changed)) this.changed = {};
+ 
++    this.hostname = null; // odsod: this computer's agents name it too
++    useHostname(cx, h => { this.hostname = h; });
+     if (persist) cx.timer.every(30000, cx => { if (window()?.visible && agents().length) cx.notify(); });
+   }
+ 
+@@ -184,7 +189,7 @@
+     if (this.persist) localStorage.setItem("agents.changed", JSON.stringify(this.changed));
+   }
+ 
+-  row(t, a, { label, detail }, members, now, byPriority, folded, forced) {
++  row(t, a, { label, detail }, members, now, byPriority, folded, forced, rootInfo) {
+     const toggle = (_e, cx) => {
+       cx.stop_propagation();
+       saveHelperChoices({ ...helperChoices(), [a.address]: !folded });
+@@ -193,10 +198,11 @@
+     const duration = age(now - this.changed[a.address].at);
+     const machine = a.address.includes("/") ? a.address.split("/")[0] : null;
+     const pic = appIcon(a.program, 15, t);
+-    const full = byPriority || a.pinned;
+-    const title = full ? a.space_name || label : detail ?? (/^\d+$/.test(label) ? a.program?.name || label : label);
++    // odsod: a repo header sits above every row; a workspace's row names its workspace.
++    const full = Boolean(rootInfo?.rest);
++    const title = full ? rootInfo.rest || label : detail ?? (/^\d+$/.test(label) ? a.program?.name || label : label);
+     const helperStatus = members.reduce((top, kid) => urgency(kid.status) > urgency(top) ? kid.status : top, null);
+-    return h_flex().id(`agent-${a.address}`).h(30).px(8).gap(7).rounded(7).flex_none().items_center()
++    return h_flex().id(`agent-${a.address}`).h(28).px(8) /* odsod: was 30 */.gap(7).rounded(7).flex_none().items_center()
+       .when(a.focused, el => el.bg(t.selected))
+       .hover(s => s.bg(t.hover)).cursor_pointer()
+       .tooltip([a.space_name, detail, machine].filter(Boolean).join(" · "))
+@@ -211,7 +217,7 @@
+       .child(h_flex().flex_1().min_w(0).items_center().gap(5)
+         .child(div().min_w(0).max_w(full && detail ? 112 : 200).truncate().text_color(a.status === "idle" && !a.focused ? t.muted : t.foreground).child(title))
+         .when(full && Boolean(detail), el => el.child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(`· ${detail}`))))
+-      .when(Boolean(machine), el => el.child(div().text_size(10).text_color(t.dim).child(machine)))
++      .when(Boolean(machine) && !byPriority, el => el.child(div().text_size(10).text_color(t.dim).child(machine))) // odsod: on the repo header
+       .when(members.length > 0, el => el.child(h_flex().id(`helper-fold-${a.address}`).gap(2).flex_none().items_center()
+         .text_size(11.5).text_color(folded ? t[helperStatus] ?? t.dim : t.dim)
+         .when(!forced, btn => btn.h(18).px(3).rounded(4).cursor_pointer()
+@@ -283,6 +289,10 @@
+     if (byPriority) top.sort((a, b) => urgency(b.state) - urgency(a.state)
+       || this.changed[b.agent.address].at - this.changed[a.agent.address].at
+       || b.agent.seq - a.agent.seq);
++    // odsod: a repo's (or space's) agents next to each other in each section, before setAgentOrder.
++    const ps = panes();
++    const roots = new Map(spaces().map(s => [s.id, root(s, place(s, ps))]));
++    if (byPriority) top.splice(0, top.length, ...sortByPlace(top, a => roots.get(a.space)?.key ?? a.space));
+     const pinned = top.filter(item => item.agent.pinned);
+     const rest = top.filter(item => !item.agent.pinned);
+ 
+@@ -295,7 +305,7 @@
+       .child(h_flex().flex_1().min_w(0).justify_end().child(appIcon(a.program, 15, t) ?? div().text_color(a.focused ? t.foreground : t.muted).child(String(i + 1))))
+       .child(mark(t, a.status, true))));
+ 
+-    const titles = labelsFor(ordered.map(({ agent }) => agent));
++    const titles = labelsFor(ordered.map(({ agent }) => agent), ps);
+     const shown = focused()?.agent;
+     const groups = pinned.length ? [{ id: "pinned", label: "Pinned", members: pinned }] : [];
+     for (const item of rest) {
+@@ -305,12 +315,13 @@
+       if (groups.at(-1)?.id === id) groups.at(-1).members.push(item);
+       else groups.push({ id, label: byPriority ? sections[section] : agent.space_name, members: [item], state: byPriority ? section : null });
+     }
+-    return groups.flatMap(({ id, label, members, state }) => {
++    return groups.flatMap(({ id, label, members, state }, n) => {
+       const idle = state === "idle";
+       const open = idle ? this.idleOpen : !this.folded.has(id);
+       const top = members.reduce((top, { agent }) => urgency(agent.status) > urgency(top) ? agent.status : top, null);
+-      const header = h_flex().id(`agent-section-${id}`).mt(4).h(26).px(8).gap(7).flex_none().items_center().text_size(11.5)
+-        .text_color(idle ? t.muted : t[state] ?? t.dim).child(div().font_medium().truncate().child(label))
++      // odsod: section headers on the 4px grid, set apart by sectionGap
++      const header = h_flex().id(`agent-section-${id}`).when(n > 0, el => el.mt(AGENT_ROW.sectionGap)).h(AGENT_ROW.section).pb(AGENT_ROW.sectionPad).px(8).gap(7).flex_none().items_center().text_size(10.5).font_semibold()
++        .text_color(idle ? t.muted : t[state] ?? t.dim).child(div().font_medium().truncate().child(label.toUpperCase()))
+         .when(byPriority || !open, el => el.child(div().text_color(t.dim).child(String(members.length))))
+         .rounded(7).hover(s => s.bg(t.hover)).cursor_pointer()
+         .on_click((_e, cx) => {
+@@ -325,14 +336,15 @@
+         .when(!open && !byPriority && top && top !== "idle", el => el.child(mark(t, top, true)))
+         .when(!open || idle, el => el.child(svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`).size(13).text_color(t.dim)));
+       const choices = helperChoices();
+-      return [header, ...(open ? members.flatMap(({ agent: a }) => {
++      // odsod: a header per repo (or space) above its agents
++      return [header, ...(open ? groupByPlace(members, roots, this.hostname).flatMap((p, pn) => [placeHeader(id, p, pn, t), ...p.items.flatMap(({ agent: a }) => {
+         const kids = helpers.get(a.address);
+         const forced = kids.some(k => k.status === "blocked");
+         // Until the person chooses, the layout's option decides; a helper that needs you always shows.
+         const folded = (choices[a.address] ?? layoutOptions().helpers === "folded") && !forced;
+-        return [this.row(t, a, titles.get(a.address), kids, now, byPriority, folded, forced),
++        return [this.row(t, a, titles.get(a.address), kids, now, byPriority, folded, forced, roots.get(a.space)),
+           ...(folded ? [] : kids.map(k => this.subRow(t, a.address, k, shown, listed, byPriority)))];
+-      }) : [])];
++      })]) : [])];
+     });
+   }
+ }
+--- a/main.js
++++ b/main.js
+@@ -5,6 +5,7 @@
+ import { SidebarMenu, formatShortcut, icon } from "./menus.js";
+ import { SpaceList } from "./spaces.js";
+ import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, sidebarMode, rememberWidth, toggleSidebar } from "./sidebar.js";
++import { odsodFooter } from "./odsod.js"; // odsod
+ 
+ export default class SheetSide extends View {
+   init(_props, cx) {
+@@ -69,6 +70,7 @@
+   }
+ 
+   footer(t, narrow) {
++    return odsodFooter(t, narrow, this.button.bind(this)); // odsod: the old button row
+     const machine = spaces().find(s => s.active)?.machine ?? null;
+     const label = machine ?? "This computer";
+     const openMachines = () => openOverlay({ mod: "sheet-side", kind: "popup", width: 220, height: 320,
+@@ -109,15 +111,15 @@
+       this.narrow = narrow;
+       this.revealSpace();
+     }
+-    return v_flex().size_full().min_h(0).text_size(13)
++    return v_flex().size_full().min_h(0).text_size(12.5) // odsod: was 13
+       .on_window_mouse_move((e, cx) => {
+         if (e.pressed_button !== "left") this.cancelSpaceDrag(cx);
+       })
+-      .when(searchRow, el => el.child(h_flex().flex_none().px(8).child(this.search(t, mac, width))))
+-      .child(this.heading(t, narrow ? "" : "Spaces").mt(1).mx(narrow ? 0 : 8)
++      // odsod: no search row and no heading but on the rail; + and search are in the footer.
++      .when(narrow, el => el.child(this.heading(t, narrow ? "" : "Spaces").mt(1).mx(narrow ? 0 : 8)
+         .when(narrow, el => el.justify_center().px(0))
+-        .child(this.button(t, "sheet-new-space", "plus", "New space", () => run("space.new"))))
+-      .child(v_flex().id("sheet-spaces").flex_1().min_h(0).px(narrow ? 0 : 8)
++        .child(this.button(t, "sheet-new-space", "plus", "New space", () => run("space.new")))))
++      .child(v_flex().id("sheet-spaces").flex_1().min_h(0).px(narrow ? 0 : 8).pt(narrow ? 0 : 13) /* odsod: 13 puts the first ink 20px down */
+         .overflow_y_scrollbar().mode("hover").track_scroll(this.scroll)
+         .on_size_change((_size, cx) => {
+           if (this.spaces.activeAt < 0) return;
+@@ -133,12 +135,11 @@
+     const sort = this.button(t, "sheet-agent-sort", grouped ? "layers" : "clock",
+       `Sort agents: ${grouped ? "Grouped by space" : "Priority"}`,
+       () => openOverlay({ mod: "agents", kind: "popup", width: 200, height: 140, props: { sortMenu: true } }));
+-    return v_flex().size_full().min_h(0).text_size(13)
+-      .when(!narrow, el => el.child(this.heading(t, this.agentsTitle(t)).mx(8).mt(6).child(sort)))
+-      .when(!narrow && agents().length === 0, el => el.child(div().px(16).text_size(12).line_height("18px").text_color(t.dim)
++    return v_flex().size_full().min_h(0).text_size(12.5) // odsod: was 13; no heading, no sort menu
++      .when(!narrow && agents().length === 0, el => el.child(div().px(16).pt(13).text_size(12).line_height("18px").text_color(t.dim)
+         .tooltip("Older versions and agents inside tmux may not report it.")
+         .child("Agents show up here once they report their status.")))
+-      .child(v_flex().id("sheet-agents").flex_1().min_h(0).px(narrow ? 0 : 8)
++      .child(v_flex().id("sheet-agents").flex_1().min_h(0).px(narrow ? 0 : 8).pt(narrow ? 0 : 13) /* odsod */
+         .overflow_y_scrollbar().mode("hover").children(this.agents.rows(t, narrow)))
+       .when(narrow, el => el.child(h_flex().h(28).flex_none().items_center().justify_center()
+         .child(div().id("sheet-agents-expand").text_color(t.dim).hover(s => s.text_color(t.foreground)).tooltip("Expand sidebar")
+--- a/spaces.js
++++ b/spaces.js
+@@ -6,6 +6,8 @@
+ import { div, svg } from "gpui-kit";
+ import { v_flex, h_flex } from "gpui-base";
+ import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions } from "herdr";
++// odsod: repo grouping, machine and vault agents (see odsod.js)
++import { root, useHostname, VAULTS, agentSpace, agentIn, starting, goAgent, byHost, spinner, statusMark, nameAgentTabs, orderSpaces, repoHead, vaultRow } from "./odsod.js";
+ 
+ // Where a space is now: its first terminal's live folder, else where it was made.
+ // `ps`: panes(), read once by the caller (each read copies every pane).
+@@ -129,6 +131,9 @@
+       for (const state of Object.values(this.reconnecting)) state.busy = false;
+     } catch { this.reconnecting = {}; }
+     try { this.folded = new Set(JSON.parse(localStorage.getItem("machines.folded") ?? "[]")); } catch { this.folded = new Set(); }
++    this.naming = {}; // odsod: agent tab renames asked, by tab
++    this.hostname = null; // odsod: this computer's row says its name
++    useHostname(cx, h => { this.hostname = h; });
+     if (checking()) return;
+     this.refreshMachines(cx);
+     cx.timer.every(15000, cx => { if (window()?.visible) this.refreshMachines(cx); });
+@@ -366,25 +371,11 @@
+       const key = locations[i].key;
+       if (!this.shown.has(w.id) && (key in this.git || now - (this.born[w.id] ??= now) > 1500))
+         this.shown.add(w.id);
+-      return { w, i, g: this.git[key] ?? null };
++      return { w, i, g: this.git[key] ?? null, root: root(w, locations[i].cwd) }; // odsod: root
+     });
+-    const mains = new Set(list.filter((r) => r.g && !r.g.linked).map((r) => r.g.repo));
+-    const nested = (r) => r.g?.linked && mains.has(r.g.repo);
+-    const worktrees = new Map();
+-    for (const r of list) {
+-      if (!nested(r)) continue;
+-      if (!worktrees.has(r.g.repo)) worktrees.set(r.g.repo, []);
+-      worktrees.get(r.g.repo).push({ ...r, tree: true });
+-    }
+-    const out = [];
+-    const placed = new Set(); // repos whose worktrees are listed (under the first of its spaces)
+-    for (const r of list) {
+-      if (nested(r)) continue;
+-      out.push({ ...r, tree: false });
+-      if (!r.g || r.g.linked || placed.has(r.g.repo)) continue;
+-      placed.add(r.g.repo);
+-      for (const k of worktrees.get(r.g.repo) ?? []) out.push(k);
+-    }
++    // odsod: grouped by folder (root()), not git; agents' spaces first, drawn as machine rows.
++    const { all, out } = orderSpaces(list, sp);
++    nameAgentTabs(sp, this.naming);
+     // Simulate the batch so later indexes include earlier moves. An attempted
+     // write can lose a sync conflict: allow the echo to settle before retrying.
+     const order = sp.map(w => w.id);
+@@ -404,7 +395,9 @@
+       }
+       this.ordering.machines = [...moved];
+     }
+-    return out.filter(r => this.shown.has(r.w.id));
++    // odsod: headers stay in the list only above a workspace that is shown.
++    const shown = all.filter(r => r.head || this.shown.has(r.w.id));
++    return shown.filter((r, n) => !r.head || shown[n + 1]?.tree);
+   }
+ 
+   // The rows, under a header per machine once one isn't this computer.
+@@ -412,6 +405,7 @@
+     const rows = this.ordered(sp, ms);
+     const fromIndex = this.pressed === null ? -1 : sp.findIndex(s => s.id === this.pressed);
+     const draw = r => {
++      if (r.head) return repoHead(r.head, t, collapsed); // odsod
+       const fill = markFill(t, colors[r.w.id]);
+       return collapsed ? this.compact(r, t, fill) : this.row(r, t, fill, fromIndex, sp);
+     };
+@@ -431,8 +425,9 @@
+       this.activeAt = rows.findIndex(r => r.w.active);
+       return rows.map(draw);
+     }
+-    const machineNames = [null, ...remote];
+-    return machineNames.flatMap((m) => {
++    const machineNames = [null, ...remote].sort(byHost(this.hostname)); // odsod: HOSTS order
++    return machineNames.flatMap((m, at) => {
++      const agentAt = agentSpace(m); // odsod: the machine agent's space is this row
+       const mine = rows.filter((r) => (r.w.machine ?? null) === m);
+       const repair = this.reconnecting[m];
+       const machine = this.machines.find(k => k.name === m) ?? repair?.machine;
+@@ -440,23 +435,22 @@
+       const rebuilt = this.rebuilt(machine) || !!repair;
+       const login = machine?.state === "needs_login" ? `hc machine login ${m}` : null;
+       const folded = this.folded.has(m);
+-      const icon = svg(`mods/workspace-chrome/${m ? "server" : "monitor"}.svg`).size(13).flex_none();
++      const icon = starting(m) ? spinner(t) : svg(`mods/workspace-chrome/${m ? "server" : "monitor"}.svg`).size(13).flex_none(); // odsod: spins while its agent starts
+       const badge = div().absolute().right(-3).bottom(-2).size(6).rounded(3).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);
+       const head = h_flex().id(`machine-${m ?? "local"}`).h(26).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().text_size(11).text_color(t.dim)
+-        .when(collapsed, el => el.mt(4).w(RAIL_CELL).justify_center().rounded(6).tooltip(login ? `${m} needs a login: run ${login}. Click for Copy.` : m ? `${m} · ${connected ? "connected" : (machine?.state ?? "asleep").replace(/_/g, " ")}` : "This computer"))
++        .rounded(7).when(Boolean(agentAt?.active), el => el.bg(t.selected).text_color(t.foreground)).when(!collapsed && at > 0, el => el.mt(24)) // odsod
++        .when(collapsed, el => el.mt(4).w(RAIL_CELL).justify_center().rounded(6).tooltip(login ? `${m} needs a login: run ${login}. Click for Copy.` : m ? `${m} · ${connected ? "connected" : (machine?.state ?? "asleep").replace(/_/g, " ")}` : (this.hostname ?? "This computer")))
+         .cursor_pointer().hover(s => s.bg(t.hover))
+         .on_click((_e, cx) => {
+           if (collapsed && login) { run("app.settings", { section: "machines" }); return; }
+-          folded ? this.folded.delete(m) : this.folded.add(m);
+-          this.save("machines.folded", [...this.folded]);
+-          cx.notify();
++          if (connected) goAgent(m); // odsod: was folding; the chevron folds
+         })
+         .when(machine?.keeps_running_after_logout === false, el => el.child(div().id(`machine-logout-${m}`)
+           .flex_none().text_color(t.blocked).tooltip("Agents stop when you disconnect. Click for the fix.")
+           .on_click((_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "machine-add", kind: "dialog", width: 560 }); }).child("⚠")))
+         .when(!collapsed, el => el.child(icon))
+         .when(collapsed, el => el.child(div().relative().flex_none().child(icon).when(Boolean(m), el => el.child(badge))))
+-        .when(!collapsed, el => el.child(div().flex_1().truncate().child(m ?? "This computer"))
++        .when(!collapsed, el => el.child(div().flex_1().truncate().child(m ?? this.hostname ?? "This computer"))
+           .when(!connected && !rebuilt && !login, el => el.child(div().flex_none().child((machine?.state ?? "asleep").replace(/_/g, " "))))
+           .when(rebuilt, el => el.child(h_flex().flex_none().gap(3).items_center()
+             .child(div().max_w(140).truncate().child(repair?.error || "rebuilt ·"))
+@@ -467,8 +461,11 @@
+               .child(repair?.busy ? "Connecting…" : "Connect"))))
+           .when(connected, el => el.child(div().id(`machine-add-${m ?? "local"}`).flex_none().px(4).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
+             .on_click((_e, cx) => { cx.stop_propagation(); run("space.new", { machine: m ?? "" }); }).child("+")))
+-          .child(div().size(6).rounded(3).flex_none().bg(connected ? t.ansi2 : t.dim))
+-          .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11).flex_none()));
++          // odsod: the chevron folds; the mark is the machine agent's status, else whether the machine answers.
++          .child(div().id(`machine-fold-${m ?? "local"}`).flex_none().p(2).rounded(4).hover(s => s.bg(t.hover).text_color(t.foreground))
++            .on_click((_e, cx) => { cx.stop_propagation(); folded ? this.folded.delete(m) : this.folded.add(m); this.save("machines.folded", [...this.folded]); cx.notify(); })
++            .child(svg(`mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`).size(11)))
++          .child(statusMark(t, connected ? agentIn(m)?.status : null, connected ? t.ansi2 : t.dim)));
+       const empty = h_flex().id(`machine-new-${m ?? "local"}`).h(28).flex_none().px(collapsed ? 0 : 8).gap(7).items_center().rounded(7)
+         .text_size(12).text_color(t.dim).hover(s => s.bg(t.hover).text_color(t.foreground))
+         .on_click(() => run("space.new", { machine: m ?? "" }))
+@@ -486,9 +483,14 @@
+             .text_size(11).text_color(t.foreground).bg(t.raised).cursor_pointer().hover(s => s.bg(t.hover))
+             .on_click((_e, cx) => { cx.stop_propagation(); cx.write_to_clipboard(login); this.copiedLogin = login; cx.notify(); })
+             .child(this.copiedLogin === login ? "Copied" : "Copy")))] : [];
+-      const items = [cell(head), ...guidance, ...(folded ? [] : mine.length ? mine.map(draw) : [loading(m) ? loadingRow(m) : cell(empty)])];
++      // odsod: the vault agents' rows, right under the machine agent's.
++      const vaults = connected && !folded ? VAULTS.map(([name, glyph]) => vaultRow(m, name, glyph, t, collapsed)) : [];
++      const vaultAt = connected && !folded ? VAULTS.findIndex(([name]) => agentSpace(m, name)?.active) : -1;
++      const items = [cell(head), ...vaults, ...guidance, ...(folded ? [] : mine.length ? mine.map(draw) : agentAt ? [] : [loading(m) ? loadingRow(m) : cell(empty)])];
+       const first = folded ? -1 : mine.findIndex(r => r.w.active);
+-      if (first >= 0) this.activeAt = before + 1 + guidance.length + first;
++      if (first >= 0) this.activeAt = before + 1 + vaults.length + guidance.length + first;
++      else if (vaultAt >= 0) this.activeAt = before + 1 + vaultAt;
++      else if (agentAt?.active) this.activeAt = before;
+       before += items.length;
+       return items;
+     });
+@@ -507,7 +509,7 @@
+       const text = a.toLowerCase();
+       return text === fullName || text === label;
+     };
+-    const branch = same(raw) || raw === "master" || raw === "main" ? "" : raw;
++    const branch = same(raw) || raw === "master" || raw === "main" || raw === "(detached)" ? "" : raw; // odsod: jj workspaces are always detached
+     const repo = tree || same(g.name) ? "" : g.name;
+     const where = [repo, branch].filter(Boolean).join(" \u00b7 ");
+     return h_flex()
+@@ -523,7 +525,8 @@
+       .when(g.behind > 0, (el) => el.child(div().flex_none().child(`\u2193${g.behind}`)));
+   }
+ 
+-  row({ w, i, g, tree }, t, fill, fromIndex, sp) {
++  row({ w, i, g, tree, root }, t, fill, fromIndex, sp) {
++    const label = root ? (root.rest ?? root.label) : w.name; // odsod: by its folder: <org>/<repo> or the workspace
+     const on = w.active;
+     const emoji = EMOJI.exec(w.name)?.[0];
+     const letters = lettersOn();
+@@ -573,11 +576,10 @@
+           .gap(9)
+           .items_center()
+           .when(Boolean(tree), el => el.pl(22).child(svg("mods/workspace-chrome/branch.svg").size(13).flex_none().text_color(t.dim)))
+-          .when(!tree && letters, el => el.child(letterMark(w.name, fill, 18, 10.5)))
+-          .when(!tree && !letters, el => el.child(h_flex().w(15).flex_none().items_center().justify_center()
+-            .child(emoji ? div().text_size(13).child(emoji) : div().size(9).rounded(3).bg(fill))))
+-          .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(on ? t.foreground : t.muted).child(emoji && !tree ? w.name.slice(emoji.length).trimStart() : w.name))
+-          .child(g ? this.gitTail(g, tree, w.name, t) : div().flex_1()),
++          // odsod: no space mark; the label; its agents' status last.
++          .child(div().flex_initial().min_w(SIDE_MIN).truncate().text_color(on ? t.foreground : t.muted).child(label))
++          .child(g ? this.gitTail(g, tree || Boolean(root), label, t) : div().flex_1())
++          .when(Boolean(w.status), el => el.child(statusMark(t, w.status))),
+       );
+   }
+ 

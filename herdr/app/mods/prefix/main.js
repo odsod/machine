@@ -35,7 +35,7 @@ const BINDINGS = [
   ["ctrl+p", "Previous tab", "tab.prev"],
   ["ctrl+w", "New tab", "tab.new"],
   ["ctrl+r", "Search scrollback", "terminal.search"],
-  ["ctrl+f", "Goto picker", "mod.open", { name: "odsod-picker" }],
+  ["ctrl+f", "Search or run", "app.palette"],
   ["ctrl+t", "Start a space", "mod.open", { name: "space" }],
   ["ctrl+e", "Close this space", "space", { confirm: true }],
   ["ctrl+g", "Clone a repo", "terminal.open", { argv: ["clone-repo"], name: "clone" }],

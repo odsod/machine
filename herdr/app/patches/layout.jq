@@ -1,11 +1,9 @@
 # The sidebar has no top row, so the spaces list starts at the top. Its buttons
-# sit in a one-row footer as tall as the status bar beside it (28). The tab bar
-# stays the window's drag area.
+# sit in the footer. The tab bar stays the window's drag area. Its toggle hides
+# the sidebar instead of folding it to the rail.
 walk(
   if type == "object" and has("children") then
-    .children |= map(
-      select(.id != "brand")
-      | if .id == "sidebar-footer" then .size.px = 28 else . end
-    )
+    .children |= map(select(.id != "sidebar-top"))
   else . end
 )
+| .options.sidebar_button.default = "hide"
