@@ -25,7 +25,7 @@ peers="$(jq -r --arg skip "${HERDR_SKIP_MACHINES:-}" '
   select(
     .UserID == $self.UserID and
     .Online == true and
-    (.OS == "linux" or .OS == "darwin") and
+    .OS == "linux" and
     .HostName != null and
     .HostName != "" and
     .HostName != $self.HostName and
