@@ -43,7 +43,7 @@
     "ctrl-shift-?": "app.help",
     "ctrl-shift-b": "layout.toggle:sidebar",
     "ctrl-shift-e": "pane.split:down",
-    "ctrl-shift-k": "mod.open:picker",
+    "ctrl-shift-k": "app.palette",
     "ctrl-shift-l": "layout.switch",
     "ctrl-shift-n": "space.new",
     "ctrl-shift-o": "pane.split:right",

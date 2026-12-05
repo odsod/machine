@@ -25,7 +25,7 @@ const ENSURE = `${home()}/.local/bin/herdr-machine-agent`; // homes match across
 const machineOf = (address) => (address.includes("/") ? address.split("/")[0] : null);
 const qualify = (machine, id) => (machine ? `${machine}/${id}` : id);
 const AGENTS = ["machine", "brain", "house", "company"];
-// Agents being started, by space id: {id: ms}. The sidebar (odsod-spaces)
+// Agents being started, by space id: {id: ms}. The sidebar (odsod-sheet-side)
 // spins the agent's row while its id is here.
 const STARTING = "agents.starting";
 const setStarting = (id, on) => {
