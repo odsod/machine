@@ -60,8 +60,10 @@
   `gh auth token` as `GITHUB_TOKEN`; aborts on open PRs on `origin`) and
   updates pins in `mise/conf.d/*.toml`, `mise.lock`, and
   `neovim/nvim-pack-lock.json`. Does not apply changes.
-- `mise run update-skills`: updates vendored global skills in `agents/` and
-  rewrites `agents/.skill-lock.json`.
+- Upstream global skills: declare them in `[skills]` in `mise.toml` (pinned in
+  `mise.lock`; a full `bump` upgrades them). `agents:sync-skills` (run by
+  `apply`) links them into `agents/skills/`; mise keeps those links out of git
+  via `.git/info/exclude`. Never vendor upstream skills or run `npx skills`.
 - After bumping: run `mise run apply`; verify `mise bootstrap --dry-run` has
   no pending work and GPU `/health` answers on `127.0.0.1:8178` and
   `127.0.0.1:8179`. Check the upstream watch lists beside bumped tools in
@@ -70,7 +72,7 @@
   (`defuddle parse https://github.com/jdx/mise/releases/tag/v<version> --md`),
   adopt simplifying features, run `mise upgrade aqua:jdx/mise`, then
   `mise lock --global --upgrade` and `mise install` (`--global` required: this
-  repo is the global config; keeps lockfile format 4).
+  repo is the global config; `[skills]` needs lockfile format 6).
 - `gh-stack`: pinned in `mise.lock` and symlinked by `tools:link` to
   `~/.local/share/gh/extensions/gh-stack`. Never run
   `gh extension install github/gh-stack` (the two writers fight).
