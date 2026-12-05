@@ -66,7 +66,8 @@ desktop-env-refresh
 
 # Stabilize SSH agent socket for tmux session persistence.
 # Remote SSH sessions should keep their forwarded agent; local desktop shells
-# should fall back to the user ssh-agent socket if a forwarded one is absent.
+# use the user ssh-agent socket, even before it listens (as env.sh does):
+# herdr-core terminals can start seconds ahead of socket activation.
 function refresh_ssh_auth_sock
     set -l stable_sock "$HOME/.ssh/auth_sock"
     set -l runtime_sock "/run/user/"(id -u)"/ssh-agent.socket"
@@ -74,7 +75,7 @@ function refresh_ssh_auth_sock
 
     if set -q SSH_AUTH_SOCK[1]; and test "$SSH_AUTH_SOCK" != "$stable_sock" -a -S "$SSH_AUTH_SOCK"
         set chosen_sock "$SSH_AUTH_SOCK"
-    else if not set -q SSH_CONNECTION[1]; and test -S "$runtime_sock"
+    else if not set -q SSH_CONNECTION[1]
         set chosen_sock "$runtime_sock"
     else if test -S "$stable_sock"
         set chosen_sock "$stable_sock"
@@ -95,13 +96,6 @@ end
 # another machine's herdr-core reaching this one, would point it at that
 # machine's forwarded agent, and local programs would follow.
 status is-interactive; and refresh_ssh_auth_sock
-
-# Recover if this shell loaded before the ssh-agent socket existed. herdr-core
-# terminals can start seconds ahead of socket activation and never re-check otherwise.
-function _ssh_auth_sock_recheck --on-event fish_prompt
-    set -q SSH_AUTH_SOCK[1]; and return
-    refresh_ssh_auth_sock
-end
 
 function _ssh_auth_sock_source
     set -l stable_sock "$HOME/.ssh/auth_sock"
