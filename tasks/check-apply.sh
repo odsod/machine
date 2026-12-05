@@ -11,7 +11,6 @@ manual=(
   check
   clean
   fmt
-  update-skills
   google-chrome:icons
   endpoint-verification:discover
   endpoint-verification:verify

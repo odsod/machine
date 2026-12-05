@@ -9,6 +9,8 @@
 
 [settings]
 self_update.auto = true
+# For [skills] below.
+experimental = true
 idiomatic_version_file_enable_tools = [
   "go",
   "java",
@@ -197,6 +199,18 @@ checksum_expr = '"sha256:" + filter(values(fromJSON(body).targets), { #.url == u
 linux-x64 = { url = "https://releases.herdr.dev/app/{{ version }}/herdr-app-linux-x86_64.tar.gz" }
 linux-arm64 = { url = "https://releases.herdr.dev/app/{{ version }}/herdr-app-linux-aarch64.tar.gz" }
 
+# Global agent skills from upstream repos, pinned in mise.lock and bumped by
+# `mise upgrade`. agents:sync-skills links them into agents/skills.
+[skills.linear-cli]
+source = "github:schpet/linear-cli"
+
+[skills.skill-creator]
+source = "github:anthropics/skills"
+
+[skills.slackcli]
+source = "github:shaharia-lab/slackcli"
+path = "plugins/slackcli/skills/slackcli"
+
 [env]
 _.source = "{{ config_source | canonicalize | dirname }}/env.sh"
 REPO_DIR = "{{ config_source | canonicalize | dirname }}"
@@ -347,6 +361,7 @@ depends = [
   "herdr:patch-mods",
   "herdr:machine-agent",
   "agent-browser:setup",
+  "agents:sync-skills",
   "tools:link",
 ]
 run = """
@@ -375,11 +390,10 @@ cd "$REPO_DIR"
 # shfmt does not read .gitignore, so drop ignored trees such as src/.
 shfmt --find . | git check-ignore -nv --stdin | sed -n 's/^::\t//p' | xargs shfmt -w -i 2
 stylua --indent-type Spaces --indent-width 2 .
-ruff check --fix --extend-exclude .agents,agents/skills .
-ruff format --extend-exclude .agents,agents/skills .
+ruff check --fix .
+ruff format .
 mise fmt --all
-# Skip only vendored skills: update-skills rewrites them.
-oxfmt --write $(jq -r '.skills | keys[] | "!agents/skills/\\(.)/**"' agents/.skill-lock.json) '!**/.mise/**' '!**/.agents/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'
+oxfmt --write '!**/.mise/**' '!neovim/nvim-pack-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'
 """
 
 [tasks.check]
@@ -396,11 +410,11 @@ run = [
     """,
     "{ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | xargs fish --no-execute",
     "stylua --indent-type Spaces --indent-width 2 --check .",
-    "ruff check --extend-exclude .agents,agents/skills . && ruff format --check --extend-exclude .agents,agents/skills .",
+    "ruff check . && ruff format --check .",
     "mise fmt --all --check",
     "tasks/check-apply.sh",
-    "oxlint --ignore-pattern '.agents/**' --ignore-pattern 'agents/skills/**' .",
-    "oxfmt --check $(jq -r '.skills | keys[] | \"!agents/skills/\\(.)/**\"' agents/.skill-lock.json) '!**/.mise/**' '!**/.agents/**' '!neovim/nvim-pack-lock.json' '!agents/.skill-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'",
+    "oxlint .",
+    "oxfmt --check '!**/.mise/**' '!neovim/nvim-pack-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'",
     "mise config ls >/dev/null",
     # This file is the global config on hosts and a project config in CI; pin
     # it as global so both check the same tools. Every host is linux-x64.
