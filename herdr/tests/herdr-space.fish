@@ -103,4 +103,14 @@ string match -q -- "*--focus true*" (string join -- " " (cat "$test_root/app-arg
 grep -q 'issues: \[ENG-1, ENG-2\]' "$repo/.linear-context.md"; or fail "start wrote no Linear issues"
 grep -q 'project: proj' "$repo/.linear-context.md"; or fail "start wrote no Linear project"
 
+# prepare code on a plain git clone colocates jj and tracks the default branch
+set -l origin "$test_root/origin.git"
+git init -q --bare -b main "$origin"
+git -C "$repo" push -q "$origin" main:main; or fail "could not seed origin"
+set -l git_rel example.com/org/gitrepo
+git clone -q "$origin" "$HOME/Code/$git_rel"; or fail "could not git clone"
+run_helper prepare code "$git_rel" >/dev/null; or fail "prepare code failed on a git clone"
+jj -R "$HOME/Code/$git_rel" bookmark list --tracked main -T 'name ++ "\n"' | string match -q main
+or fail "prepare code left main@origin untracked"
+
 echo "ok"

@@ -74,6 +74,12 @@ function _ensure_jj_repo_ready --argument-names repo_path
     if not test -d "$repo_path/.jj"
         jj git init --colocate "$repo_path" >/dev/null 2>&1
         or _fail "Failed to initialize jj in $repo_path"
+        # Unlike jj git clone, init leaves the default branch untracked, so
+        # the local bookmark never follows origin.
+        set -l head (git -C "$repo_path" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)
+        if test -n "$head"
+            _jj_repo "$repo_path" bookmark track (string replace origin/ '' -- $head) --remote=origin >/dev/null 2>&1
+        end
     end
     set -l colocation (_jj_repo "$repo_path" git colocation status 2>&1)
     or _fail "$colocation"
