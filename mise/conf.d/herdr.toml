@@ -1,6 +1,6 @@
 [vars]
-# Tailscale peers that run no herdr-core (space-separated host names).
-herdr_skip_machines = "odsod-hx99g"
+# Hosts this repo manages, so they run herdr-core (space-separated host names).
+herdr_machines = "odsod-desktop odsod-x1-carbon"
 
 [dotfiles]
 "~/.config/herdr-app/settings.json/repo" = { source = "../../herdr/app/settings.json", merge = "missing" }
@@ -35,7 +35,7 @@ herdr_skip_machines = "odsod-hx99g"
 [tasks."herdr:sync-machines"]
 description = "Save missing Tailscale peers as Herdr machines"
 depends = ["herdr:setup-core"]
-env = { HERDR_SKIP_MACHINES = "{{vars.herdr_skip_machines}}" }
+env = { HERDR_MACHINES = "{{vars.herdr_machines}}" }
 run = 'exec "$REPO_DIR/herdr/setup-machines.sh"'
 
 [tasks."herdr:setup-core"]
