@@ -1,6 +1,8 @@
-# ADR-0007: Privacy: public repo, private config
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0007: Privacy: public repo, private config
 
 Keep this repo public and generic, and store all private config in private
 repos.

@@ -1,6 +1,8 @@
-# ADR-0009: Machine agents: peers, no leader
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0009: Machine agents: peers, no leader
 
 Run one peer `machine` agent per host with no leader, using this repo and Herdr
 cores as the only state.

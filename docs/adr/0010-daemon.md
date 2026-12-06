@@ -1,6 +1,8 @@
-# ADR-0010: Daemon: owned by odsod/daemon
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0010: Daemon: owned by odsod/daemon
 
 `odsod/daemon` owns the daemon, desktop shortcuts, and inference servers; this
 repo only installs it.

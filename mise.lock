@@ -448,6 +448,12 @@ checksum = "sha256:50c52711edcb3614805b72d254de4bc7dd26347121e67912639215b6f66e7
 url = "https://github.com/pypa/pipx/releases/download/1.19.2/pipx.pyz"
 url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/802813808"
 
+[[tools."pipx:check-jsonschema"]]
+version = "0.40.0"
+backend = "pipx:check-jsonschema"
+specifiers = ["latest"]
+uv = { path = ".mise/locks/pipx-check-jsonschema/0.40.0", digest = "sha256:76ca022c99f110f0caf182e8a33658659c055419d9f7ef30aff6fb98b8faf525" }
+
 [[tools."pipx:idasen"]]
 version = "0.14.0"
 backend = "pipx:idasen"

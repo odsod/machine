@@ -1,6 +1,8 @@
-# ADR-0012: Version control: jj first
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0012: Version control: jj first
 
 Use `jj` colocated with `git` for all version control, with SSH-signed commits
 and one `jj` workspace per task.

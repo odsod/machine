@@ -93,6 +93,8 @@ pipx = "latest"
 lua-language-server = "latest"
 shellcheck = "latest"
 shfmt = "latest"
+# Validates docs frontmatter against docs/*.schema.json (tasks/check-docs.sh).
+"pipx:check-jsonschema" = "latest"
 stylua = "latest"
 
 # npm tools
@@ -401,7 +403,7 @@ description = "Run all linters and format checks"
 output = "summary"
 dir = "{{ env.REPO_DIR }}"
 run = [
-  "mise install node shellcheck shfmt stylua ruff npm:oxfmt npm:oxlint github:fish-shell/fish-shell",
+  "mise install node python uv pipx shellcheck shfmt stylua ruff yq pipx:check-jsonschema npm:oxfmt npm:oxlint github:fish-shell/fish-shell",
   { parallel = [
     """
     sh_files="$(shfmt --find . | git check-ignore -nv --stdin | sed -n 's/^::\t//p')"
@@ -413,6 +415,7 @@ run = [
     "ruff check . && ruff format --check .",
     "mise fmt --all --check",
     "tasks/check-apply.sh",
+    "tasks/check-docs.sh",
     "oxlint .",
     "oxfmt --check '!**/.mise/**' '!neovim/nvim-pack-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'",
     "mise config ls >/dev/null",

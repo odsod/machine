@@ -1,6 +1,8 @@
-# ADR-0002: Platform: Fedora KDE only
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0002: Platform: Fedora KDE only
 
 Target only Fedora with KDE Plasma on Wayland, on `linux-x64`.
 

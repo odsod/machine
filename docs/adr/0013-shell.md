@@ -1,6 +1,8 @@
-# ADR-0013: Shell: fish to type, bash to script
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0013: Shell: fish to type, bash to script
 
 Use `fish` as the interactive shell, and write every script that a program or
 agent runs in `bash`.

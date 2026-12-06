@@ -1,6 +1,8 @@
-# ADR-0008: Multiplexer: Herdr, patched lightly
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0008: Multiplexer: Herdr, patched lightly
 
 Use Herdr as the terminal multiplexer on every host, pinned in `mise` and
 changed only with small patches.

@@ -1,6 +1,8 @@
-# ADR-0003: Provisioning: mise for everything
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0003: Provisioning: mise for everything
 
 Manage all host tools, packages, files, dotfiles, services, and tasks through
 `mise`.
