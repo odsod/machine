@@ -1,4 +1,4 @@
-#!/usr/bin/env fish
+#!/usr/bin/env bash
 # Non-interactive helper for the Herdr app `space` mod. The mod runs it with
 # `exec` on the chosen machine and draws every list itself. Output is JSON.
 #
@@ -23,33 +23,58 @@
 # <kind> is workspace or code. <repo> and <name> are relative to ~/Code:
 # <host>/<org>/<repo>.
 
-source (path dirname (realpath (status filename)))/lib.fish
-or begin
-    echo "Failed to load herdr/lib.fish" >&2
-    exit 1
-end
+# jq filters take $path and friends from --arg, not from the shell.
+# shellcheck disable=SC2016
+set -euo pipefail
+
+script_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+
+# shellcheck source=lib.sh
+source "$script_dir/lib.sh" || {
+  echo "Failed to load herdr/lib.sh" >&2
+  exit 1
+}
 
 # mise shims cost ~0.4s a call and this script makes dozens: use the active
 # tools' real folders instead, and the system's for everything else.
-if command -q mise
-    set -gx PATH (mise bin-paths 2>/dev/null) (string match -v -- '*/mise/shims' $PATH)
-end
+if command -v mise >/dev/null; then
+  mapfile -t _mise_bin_paths < <(mise bin-paths 2>/dev/null)
+  _new_path=("${_mise_bin_paths[@]}")
+  IFS=: read -r -a _path_entries <<<"$PATH"
+  for _entry in "${_path_entries[@]}"; do
+    case "$_entry" in
+    */mise/shims) continue ;;
+    esac
+    _new_path+=("$_entry")
+  done
+  _new_path_string=$(
+    IFS=:
+    printf '%s' "${_new_path[*]}"
+  )
+  PATH="$_new_path_string"
+  export PATH
+fi
 
-set -g workspace_base "$HOME/Workspaces"
-set -q HERDR_SPACE_WORKSPACES; and set workspace_base "$HERDR_SPACE_WORKSPACES"
+workspace_base="$HOME/Workspaces"
+if [ -n "${HERDR_SPACE_WORKSPACES+set}" ]; then
+  workspace_base="$HERDR_SPACE_WORKSPACES"
+fi
 
-function _jj_repo --argument-names repo_path
-    jj --ignore-working-copy -R "$repo_path" $argv[2..-1]
-end
+_jj_repo() {
+  local repo_path="$1"
+  shift
+  jj --ignore-working-copy -R "$repo_path" "$@"
+}
 
-function _has_rev --argument-names repo_path rev
-    _jj_repo "$repo_path" log -r "$rev" --no-graph --limit 1 >/dev/null 2>&1
-end
+_has_rev() {
+  local repo_path="$1" rev="$2"
+  _jj_repo "$repo_path" log -r "$rev" --no-graph --limit 1 >/dev/null 2>&1
+}
 
 # Tab-separated lines on stdin to a JSON array of objects with these keys.
 # Keys ending in "?" are booleans ("1" or "0"); keys ending in "#" are numbers.
-function _tsv_json
-    jq -R -s -c --args '
+_tsv_json() {
+  jq -R -s -c --args '
         ($ARGS.positional) as $keys
         | [split("\n")[] | select(length > 0) | split("\t") as $f
           | [range($keys | length) as $i
@@ -57,57 +82,66 @@ function _tsv_json
              | if ($k | endswith("?")) then {key: $k[:-1], value: ($f[$i] == "1")}
                elif ($k | endswith("#")) then {key: $k[:-1], value: (($f[$i] // "0") | tonumber)}
                else {key: $k, value: ($f[$i] // "")} end]
-          | from_entries]' $argv
-end
+          | from_entries]' "$@"
+}
 
-function _history_file
-    printf '%s\n' "$HOME/.local/state/odsod/machine/workspace-history.tsv"
-end
+_history_file() {
+  printf '%s\n' "$HOME/.local/state/odsod/machine/workspace-history.tsv"
+}
 
-function _record_repo_use --argument-names repo_rel
-    set -l history_file (_history_file)
-    mkdir -p (path dirname "$history_file"); or return 0
-    printf '%s\t%s\n' (date +%s) "$repo_rel" >>"$history_file"
-end
+_record_repo_use() {
+  local repo_rel="$1" history_file
+  history_file=$(_history_file)
+  mkdir -p "$(dirname -- "$history_file")" || return 0
+  printf '%s\t%s\n' "$(date +%s)" "$repo_rel" >>"$history_file"
+}
 
-function _ensure_jj_repo_ready --argument-names repo_path
-    if not test -d "$repo_path/.jj"
-        jj git init --colocate "$repo_path" >/dev/null 2>&1
-        or _fail "Failed to initialize jj in $repo_path"
-    end
-    set -l colocation (_jj_repo "$repo_path" git colocation status 2>&1)
-    or _fail "$colocation"
-    if not string match -rq "currently colocated" -- "$colocation"
-        _jj_repo "$repo_path" git colocation enable >/dev/null 2>&1
-        or _fail "Failed to enable jj/git colocation in $repo_path"
-    end
-end
+_ensure_jj_repo_ready() {
+  local repo_path="$1" colocation
+  if [ ! -d "$repo_path/.jj" ]; then
+    jj git init --colocate "$repo_path" >/dev/null 2>&1 ||
+      _fail "Failed to initialize jj in $repo_path"
+  fi
+  colocation=$(_jj_repo "$repo_path" git colocation status 2>&1) ||
+    _fail "$colocation"
+  if ! grep -q 'currently colocated' <<<"$colocation"; then
+    _jj_repo "$repo_path" git colocation enable >/dev/null 2>&1 ||
+      _fail "Failed to enable jj/git colocation in $repo_path"
+  fi
+}
 
-function _trust --argument-names dir
-    set -l trust (path dirname (realpath (status filename)))/trust-workspace
-    $trust "$dir" >/dev/null
-end
+_trust() {
+  local dir="$1" trust
+  trust="$script_dir/trust-workspace"
+  "$trust" "$dir" >/dev/null
+}
 
-function _emit_space --argument-names path label
-    jq -n -c --arg path "$path" --arg label "$label" '{path: $path, label: $label}'
-end
+_emit_space() {
+  local path="$1" label="$2"
+  jq -n -c --arg path "$path" --arg label "$label" '{path: $path, label: $label}'
+}
 
 # --- Lists ---
 
 # Repos in ~/Code as <host>/<org>/<repo>, one per line.
-function _repo_rels
-    for git_path in (fd --hidden --no-follow -d 4 --min-depth 4 -g '.git' "$HOME/Code" 2>/dev/null)
-        set -l rel (string replace "$HOME/Code/" "" -- (path dirname "$git_path"))
-        string match -rq '^[^/]+/[^/]+/[^/]+$' -- "$rel"; and echo "$rel"
-    end | sort -u
-end
+_repo_rels() {
+  local git_path rel
+  while IFS= read -r git_path; do
+    rel=$(dirname -- "$git_path")
+    rel=${rel#"$HOME/Code/"}
+    if [[ $rel =~ ^[^/]+/[^/]+/[^/]+$ ]]; then
+      printf '%s\n' "$rel"
+    fi
+  done < <(fd --hidden --no-follow -d 4 --min-depth 4 -g '.git' "$HOME/Code" 2>/dev/null) | sort -u
+}
 
-function cmd_repos
-    set -l repos (_repo_rels)
-    set -l history_file (_history_file)
-    test -r "$history_file"; or set history_file /dev/null
-    # Rank by uses in the last 90 days, then by last use, then by name.
-    printf '%s\n' $repos | awk -F '\t' -v now=(date +%s) -v hist="$history_file" '
+cmd_repos() {
+  local repos history_file
+  repos=$(_repo_rels)
+  history_file=$(_history_file)
+  [ -r "$history_file" ] || history_file=/dev/null
+  # Rank by uses in the last 90 days, then by last use, then by name.
+  printf '%s\n' "$repos" | awk -F '\t' -v now="$(date +%s)" -v hist="$history_file" '
         { known[$0] = 1; order[++n] = $0 }
         END {
             while ((getline line < hist) > 0) {
@@ -117,298 +151,457 @@ function cmd_repos
                 if (now - f[1] <= 90 * 86400) score[f[2]]++
             }
             for (i = 1; i <= n; i++) printf "%d\t%d\t%s\n", score[order[i]] + 0, last[order[i]] + 0, order[i]
-        }' | sort -t \t -k1,1nr -k2,2nr -k3,3 | cut -f3 | _tsv_json repo
-end
+        }' | sort -t $'\t' -k1,1nr -k2,2nr -k3,3 | cut -f3 | _tsv_json repo
+}
 
-function cmd_bookmarks --argument-names repo_rel
-    set -l repo_path "$HOME/Code/$repo_rel"
-    test -d "$repo_path/.jj"; or begin
-        echo '[]'
-        return 0
-    end
-    # Local bookmarks, then origin bookmarks with no local one. A bookmark's
-    # epoch is its commit time or its workspace folder's mtime, the newer one.
-    begin
-        _jj_repo "$repo_path" log --no-graph -r 'bookmarks()' \
-            -T 'local_bookmarks.map(|b| b.name() ++ "\t0\t" ++ committer.timestamp().format("%s") ++ "\n").join("")'
-        _jj_repo "$repo_path" log --no-graph -r 'remote_bookmarks(remote=exact:origin)' \
-            -T 'remote_bookmarks.filter(|rb| rb.remote() == "origin" && !local_bookmarks.any(|lb| lb.name() == rb.name())).map(|b| b.name() ++ "\t1\t" ++ committer.timestamp().format("%s") ++ "\n").join("")'
-    end 2>/dev/null | while read -l -d \t name remote epoch
-        test -n "$name"; or continue
-        set -l dir "$workspace_base/$repo_rel/$name"
-        if test -d "$dir"
-            set -l mtime (stat -c '%Y' "$dir")
-            test "$mtime" -gt "$epoch"; and set epoch $mtime
-        end
-        printf '%s\t%s\t%s\n' "$epoch" "$name" "$remote"
-    end | sort -t \t -k1,1nr -k2,2 -u | awk -F '\t' '{ print $2 "\t" $3 "\t" $1 }' \
-        | _tsv_json name 'remote?' 'epoch#'
-end
+cmd_bookmarks() {
+  local repo_rel="${1:-}"
+  local repo_path="$HOME/Code/$repo_rel"
+  local name remote epoch dir mtime
+  if [ ! -d "$repo_path/.jj" ]; then
+    echo '[]'
+    return 0
+  fi
+  # Local bookmarks, then origin bookmarks with no local one. A bookmark's
+  # epoch is its commit time or its workspace folder's mtime, the newer one.
+  {
+    _jj_repo "$repo_path" log --no-graph -r 'bookmarks()' \
+      -T 'local_bookmarks.map(|b| b.name() ++ "\t0\t" ++ committer.timestamp().format("%s") ++ "\n").join("")' || true
+    _jj_repo "$repo_path" log --no-graph -r 'remote_bookmarks(remote=exact:origin)' \
+      -T 'remote_bookmarks.filter(|rb| rb.remote() == "origin" && !local_bookmarks.any(|lb| lb.name() == rb.name())).map(|b| b.name() ++ "\t1\t" ++ committer.timestamp().format("%s") ++ "\n").join("")' || true
+  } 2>/dev/null | while IFS=$'\t' read -r name remote epoch; do
+    [ -n "$name" ] || continue
+    dir="$workspace_base/$repo_rel/$name"
+    if [ -d "$dir" ]; then
+      mtime=$(stat -c '%Y' "$dir") || true
+      if [ "$mtime" -gt "$epoch" ]; then
+        epoch="$mtime"
+      fi
+    fi
+    printf '%s\t%s\t%s\n' "$epoch" "$name" "$remote"
+  done | sort -t $'\t' -k1,1nr -k2,2 -u | awk -F '\t' '{ print $2 "\t" $3 "\t" $1 }' |
+    _tsv_json name 'remote?' 'epoch#'
+}
 
-function cmd_fetch --argument-names repo_rel
-    timeout --kill-after=2s 10s jj --ignore-working-copy -R "$HOME/Code/$repo_rel" git fetch --remote origin >/dev/null 2>&1
-    echo '{}'
-end
+cmd_fetch() {
+  local repo_rel="${1:-}"
+  timeout --kill-after=2s 10s jj --ignore-working-copy -R "$HOME/Code/$repo_rel" git fetch --remote origin >/dev/null 2>&1 || true
+  echo '{}'
+}
 
-function cmd_linear
-    command -q linear; or begin
-        echo '[]'
-        return 0
-    end
-    begin
-        timeout 10 linear issue list -s started -s unstarted --json --no-input 2>/dev/null \
-            | jq -c '.[] | {kind: "issue", id: .identifier, label: "\(.identifier)  \(.title)"}' 2>/dev/null
-        timeout 10 linear project list --json --no-input 2>/dev/null \
-            | jq -c '.[] | select(.status.type | IN("backlog", "planned", "started", "paused"))
-                | {kind: "project", id: .slugId, label: "project: \(.name) (\(.status.name))"}' 2>/dev/null
-    end | jq -s -c .
-end
+cmd_linear() {
+  if ! command -v linear >/dev/null; then
+    echo '[]'
+    return 0
+  fi
+  {
+    timeout 10 linear issue list -s started -s unstarted --json --no-input 2>/dev/null |
+      jq -c '.[] | {kind: "issue", id: .identifier, label: "\(.identifier)  \(.title)"}' 2>/dev/null || true
+    timeout 10 linear project list --json --no-input 2>/dev/null |
+      jq -c '.[] | select(.status.type | IN("backlog", "planned", "started", "paused"))
+                | {kind: "project", id: .slugId, label: "project: \(.name) (\(.status.name))"}' 2>/dev/null || true
+  } | jq -s -c .
+}
 
 # Writes .linear-context.md, which agents/hooks/linear-context.sh reads.
-function cmd_linear_context --argument-names dir project
-    set -l issues $argv[3..-1]
-    test "$project" = -; and set project ""
-    test (count $issues) -gt 0 -o -n "$project"; or return 0
-    test -e "$dir/.linear-context.md"; and return 0
-    begin
-        echo ---
-        echo linear:
-        test -n "$project"; and echo "  project: $project"
-        test (count $issues) -gt 0; and echo "  issues: ["(string join ', ' -- $issues)"]"
-        echo ---
-    end >"$dir/.linear-context.md"
-    echo '{}'
-end
+cmd_linear_context() {
+  local dir="${1:-}" project="${2:-}"
+  local -a issues=("${@:3}")
+  local issue_list="" issue
+  if [ "$project" = '-' ]; then
+    project=""
+  fi
+  if [ "${#issues[@]}" -eq 0 ] && [ -z "$project" ]; then
+    return 0
+  fi
+  if [ -e "$dir/.linear-context.md" ]; then
+    return 0
+  fi
+  for issue in "${issues[@]}"; do
+    issue_list="${issue_list:+$issue_list, }$issue"
+  done
+  {
+    echo ---
+    echo linear:
+    if [ -n "$project" ]; then
+      echo "  project: $project"
+    fi
+    if [ "${#issues[@]}" -gt 0 ]; then
+      echo "  issues: [$issue_list]"
+    fi
+    echo ---
+  } >"$dir/.linear-context.md"
+  echo '{}'
+}
 
 # --- Prepare ---
 
-function _prepare_workspace --argument-names repo_rel selected
-    set -l repo_path "$HOME/Code/$repo_rel"
-    test -d "$repo_path"; or _fail "No repo at $repo_path"
-    _ensure_jj_repo_ready "$repo_path"
+_prepare_workspace() {
+  local repo_rel="$1" selected="$2"
+  local repo_path="$HOME/Code/$repo_rel"
+  local bookmark="$selected" remote_ref="" path known bookmark_names local_exists
+  local base_rev rev out
+  if [ ! -d "$repo_path" ]; then
+    _fail "No repo at $repo_path"
+  fi
+  _ensure_jj_repo_ready "$repo_path"
 
-    set -l bookmark "$selected"
-    set -l remote_ref ""
-    if string match -q -- '*@origin' "$selected"
-        set bookmark (string replace -r '@origin$' '' -- "$selected")
-        set remote_ref "$selected"
-    end
-    string match -rq '^[A-Za-z0-9._/-]+$' -- "$bookmark"
-    or _fail "Invalid bookmark name: $bookmark"
+  if [[ $selected == *@origin ]]; then
+    bookmark="${selected%@origin}"
+    remote_ref="$selected"
+  fi
+  if ! [[ $bookmark =~ ^[A-Za-z0-9._/-]+$ ]]; then
+    _fail "Invalid bookmark name: $bookmark"
+  fi
 
-    set -l path "$workspace_base/$repo_rel/$bookmark"
-    set -l known (_jj_repo "$repo_path" workspace root --name "$bookmark" 2>/dev/null)
-    if test -n "$known"
-        if test -d "$known"
-            set path "$known"
-        else
-            _jj_repo "$repo_path" workspace forget "$bookmark" >/dev/null 2>&1
-        end
-    end
-
-    if test -d "$path"
-        jj --ignore-working-copy -R "$path" root >/dev/null 2>&1
-        or _fail "Path exists but is not a jj workspace: $path"
-        jj -R "$path" workspace update-stale >/dev/null 2>&1
-        or _fail "Failed to refresh stale workspace at $path"
+  path="$workspace_base/$repo_rel/$bookmark"
+  known=$(_jj_repo "$repo_path" workspace root --name "$bookmark" 2>/dev/null) || true
+  if [ -n "$known" ]; then
+    if [ -d "$known" ]; then
+      path="$known"
     else
-        set -l local_exists 0
-        _jj_repo "$repo_path" bookmark list "exact:$bookmark" -T 'name ++ "\n"' 2>/dev/null | string match -q -- "$bookmark"
-        and set local_exists 1
-        test -z "$remote_ref"; and test $local_exists -eq 0; and _has_rev "$repo_path" "$bookmark@origin"
-        and set remote_ref "$bookmark@origin"
-        if test -n "$remote_ref"; and not _has_rev "$repo_path" "$remote_ref"
-            cmd_fetch "$repo_rel" >/dev/null
-        end
+      _jj_repo "$repo_path" workspace forget "$bookmark" >/dev/null 2>&1 || true
+    fi
+  fi
 
-        set -l base_rev
-        if test -n "$remote_ref"
-            _has_rev "$repo_path" "$remote_ref"; or _fail "Missing remote bookmark $remote_ref"
-            set base_rev "$remote_ref"
-        else if test $local_exists -eq 1
-            set base_rev "$bookmark"
-        else
-            for rev in main@origin main @
-                _has_rev "$repo_path" $rev; and set base_rev $rev; and break
-            end
-        end
+  if [ -d "$path" ]; then
+    jj --ignore-working-copy -R "$path" root >/dev/null 2>&1 ||
+      _fail "Path exists but is not a jj workspace: $path"
+    jj -R "$path" workspace update-stale >/dev/null 2>&1 ||
+      _fail "Failed to refresh stale workspace at $path"
+  else
+    local_exists=0
+    bookmark_names=$(_jj_repo "$repo_path" bookmark list "exact:$bookmark" -T 'name ++ "\n"' 2>/dev/null) || true
+    if grep -qxF -- "$bookmark" <<<"$bookmark_names"; then
+      local_exists=1
+    fi
+    if [ -z "$remote_ref" ] && [ "$local_exists" -eq 0 ] &&
+      _has_rev "$repo_path" "$bookmark@origin"; then
+      remote_ref="$bookmark@origin"
+    fi
+    if [ -n "$remote_ref" ] && ! _has_rev "$repo_path" "$remote_ref"; then
+      cmd_fetch "$repo_rel" >/dev/null
+    fi
 
-        mkdir -p (path dirname "$path"); or _fail "Failed to create $(path dirname "$path")"
-        jj -R "$repo_path" workspace update-stale >/dev/null 2>&1
-        or _fail "Failed to refresh stale workspace in $repo_path"
-        set -l out (jj -R "$repo_path" workspace add --name "$bookmark" -r "$base_rev" \
-            --sparse-patterns full "$path" 2>&1)
-        or _fail "Failed to create workspace at $path: $out"
-        if test -n "$remote_ref"
-            jj --ignore-working-copy -R "$path" bookmark track "$bookmark" --remote=origin >/dev/null 2>&1
-        else if test $local_exists -eq 0
-            jj --ignore-working-copy -R "$path" bookmark set "$bookmark" -r @ >/dev/null 2>&1
-            or _fail "Failed to create bookmark $bookmark"
-        end
-    end
+    base_rev=""
+    if [ -n "$remote_ref" ]; then
+      _has_rev "$repo_path" "$remote_ref" || _fail "Missing remote bookmark $remote_ref"
+      base_rev="$remote_ref"
+    elif [ "$local_exists" -eq 1 ]; then
+      base_rev="$bookmark"
+    else
+      for rev in main@origin main @; do
+        if _has_rev "$repo_path" "$rev"; then
+          base_rev="$rev"
+          break
+        fi
+      done
+    fi
 
-    _record_repo_use "$repo_rel"
-    _trust "$path"
-    _emit_space "$path" (path basename "$repo_rel")"/$bookmark"
-end
+    mkdir -p "$(dirname -- "$path")" || _fail "Failed to create $(dirname -- "$path")"
+    jj -R "$repo_path" workspace update-stale >/dev/null 2>&1 ||
+      _fail "Failed to refresh stale workspace in $repo_path"
+    out=$(jj -R "$repo_path" workspace add --name "$bookmark" -r "$base_rev" \
+      --sparse-patterns full "$path" 2>&1) ||
+      _fail "Failed to create workspace at $path: ${out//$'\n'/ }"
+    if [ -n "$remote_ref" ]; then
+      jj --ignore-working-copy -R "$path" bookmark track "$bookmark" --remote=origin >/dev/null 2>&1 || true
+    elif [ "$local_exists" -eq 0 ]; then
+      jj --ignore-working-copy -R "$path" bookmark set "$bookmark" -r @ >/dev/null 2>&1 ||
+        _fail "Failed to create bookmark $bookmark"
+    fi
+  fi
 
-function cmd_prepare --argument-names kind name bookmark
-    test -n "$name"; or _fail "Missing name"
-    switch $kind
-        case workspace
-            test -n "$bookmark"; or _fail "Missing bookmark"
-            _prepare_workspace "$name" "$bookmark"
-        case code
-            set -l path "$HOME/Code/$name"
-            test -d "$path"; or _fail "No repo at $path"
-            _ensure_jj_repo_ready "$path"
-            _record_repo_use "$name"
-            _trust "$path"
-            _emit_space "$path" (string join / -- (string split / -- "$name")[-2..-1])
-        case '*'
-            _fail "Unknown kind: $kind"
-    end
-end
+  _record_repo_use "$repo_rel" || true
+  _trust "$path" || true
+  _emit_space "$path" "$(basename -- "$repo_rel")/$bookmark"
+}
+
+cmd_prepare() {
+  local kind="${1:-}" name="${2:-}" bookmark="${3:-}"
+  local path label
+  if [ -z "$name" ]; then
+    _fail "Missing name"
+  fi
+  case "$kind" in
+  workspace)
+    if [ -z "$bookmark" ]; then
+      _fail "Missing bookmark"
+    fi
+    _prepare_workspace "$name" "$bookmark"
+    ;;
+  code)
+    path="$HOME/Code/$name"
+    if [ ! -d "$path" ]; then
+      _fail "No repo at $path"
+    fi
+    _ensure_jj_repo_ready "$path"
+    _record_repo_use "$name" || true
+    _trust "$path" || true
+    label="$name"
+    if [[ $name == */* ]]; then
+      label="${name%/*}"
+      label="${label##*/}/${name##*/}"
+    fi
+    _emit_space "$path" "$label"
+    ;;
+  *)
+    _fail "Unknown kind: $kind"
+    ;;
+  esac
+}
 
 # --- Start ---
+
+# The options fish's argparse accepted: one or two dashes, a unique prefix of a
+# long name, and --name=value. A bad option prints the same message and exits 1.
+_start_parse() {
+  local -a names=(agent prompt on focus linear-project linear-issue)
+  local token name value matched option options_done=0
+  local -i matches has_value
+  _start_rest=()
+  unset _flag_agent _flag_prompt _flag_on _flag_focus _flag_linear_project
+  _flag_linear_issue=()
+  while [ "$#" -gt 0 ]; do
+    token="$1"
+    shift
+    if [ "$options_done" -eq 0 ] && [ "$token" = "--" ]; then
+      options_done=1
+      continue
+    fi
+    case "$token" in
+    -?*)
+      if [ "$options_done" -ne 0 ]; then
+        _start_rest+=("$token")
+        continue
+      fi
+      name="${token%%=*}"
+      if [ "$name" = "$token" ]; then
+        has_value=0
+        value=""
+      else
+        has_value=1
+        value="${token#*=}"
+      fi
+      name="${name#-}"
+      name="${name#-}"
+      matches=0
+      matched=""
+      for option in "${names[@]}"; do
+        if [[ $option == "$name"* ]]; then
+          matches=$((matches + 1))
+          matched="$option"
+        fi
+      done
+      if [ "$matches" -ne 1 ]; then
+        echo "herdr-space: $token: unknown option" >&2
+        exit 1
+      fi
+      if [ "$matched" = focus ]; then
+        if [ "$has_value" -ne 0 ]; then
+          echo "herdr-space: $token: option does not take an argument" >&2
+          exit 1
+        fi
+        _flag_focus=1
+        continue
+      fi
+      if [ "$has_value" -eq 0 ]; then
+        if [ "$#" -eq 0 ]; then
+          echo "herdr-space: $token: option requires an argument" >&2
+          exit 1
+        fi
+        value="$1"
+        shift
+      fi
+      case "$matched" in
+      agent) _flag_agent="$value" ;;
+      prompt) _flag_prompt="$value" ;;
+      on) _flag_on="$value" ;;
+      linear-project) _flag_linear_project="$value" ;;
+      linear-issue) _flag_linear_issue+=("$value") ;;
+      esac
+      ;;
+    *)
+      _start_rest+=("$token")
+      ;;
+    esac
+  done
+}
 
 # What Ctrl+U Ctrl+T does, in one call: the space mod runs it, and so can any
 # agent. Runs where the Herdr app is; with --on, the folder is made on that
 # machine.
-function cmd_start
-    argparse -n herdr-space 'agent=' 'prompt=' 'on=' focus 'linear-project=' 'linear-issue=+' -- $argv
-    or exit 1
-    set -l agent claude
-    set -q _flag_agent; and set agent $_flag_agent
-    set -l argv_json
-    switch $agent
-        case claude agy pi
-            set argv_json (jq -n -c --arg a $agent '[$a]')
-        case codex
-            set argv_json '["codex","--dangerously-bypass-hook-trust"]'
-        case '*'
-            _fail "Unknown agent: $agent (claude, codex, agy or pi)"
-    end
-    set -l on ""
-    set -q _flag_on; and set on $_flag_on
+cmd_start() {
+  local -a rest
+  local agent=claude argv_json on="" path label out existing focus=false
+  _start_parse "$@"
+  rest=("${_start_rest[@]}")
+  if [ -n "${_flag_agent+set}" ]; then
+    agent="$_flag_agent"
+  fi
+  case "$agent" in
+  claude | agy | pi)
+    argv_json=$(jq -n -c --arg a "$agent" '[$a]')
+    ;;
+  codex)
+    argv_json='["codex","--dangerously-bypass-hook-trust"]'
+    ;;
+  *)
+    _fail "Unknown agent: $agent (claude, codex, agy or pi)"
+    ;;
+  esac
+  if [ -n "${_flag_on+set}" ]; then
+    on="$_flag_on"
+  fi
 
-    # Run a herdr-space subcommand where the folder is.
-    function _there -V on
-        if test -n "$on"
-            hc exec --on "$on" --timeout 120 herdr-space $argv
-        else
-            set -l cmd cmd_(string replace -a - _ $argv[1])
-            $cmd $argv[2..-1]
-        end
-    end
+  # Run a herdr-space subcommand where the folder is.
+  _there() {
+    local cmd
+    if [ -n "$on" ]; then
+      hc exec --on "$on" --timeout 120 herdr-space "$@"
+    else
+      cmd="cmd_${1//-/_}"
+      shift
+      "$cmd" "$@"
+    fi
+  }
 
-    set -l out (_there prepare $argv); or exit 1
-    set -l path (printf '%s' "$out" | jq -r .path)
-    set -l label (printf '%s' "$out" | jq -r .label)
+  out=$(_there prepare "${rest[@]}") || exit 1
+  path=$(printf '%s' "$out" | jq -r .path) || true
+  label=$(printf '%s' "$out" | jq -r .label) || true
 
-    if set -q _flag_linear_project; or set -q _flag_linear_issue
-        set -l project -
-        set -q _flag_linear_project; and set project $_flag_linear_project
-        _there linear-context "$path" "$project" $_flag_linear_issue >/dev/null; or exit 1
-    end
+  if [ -n "${_flag_linear_project+set}" ] || [ "${#_flag_linear_issue[@]}" -gt 0 ]; then
+    local project='-'
+    if [ -n "${_flag_linear_project+set}" ]; then
+      project="$_flag_linear_project"
+    fi
+    _there linear-context "$path" "$project" "${_flag_linear_issue[@]}" >/dev/null || exit 1
+  fi
 
-    set -l existing (herdr-app ls | jq -r --arg f "$path" --arg m "$on" \
-        '.spaces[] | select(.folder == $f and (.machine // "") == $m) | .id' | head -n1)
-    if test -n "$existing"
-        set -q _flag_focus
-        or _fail "Space $existing already runs in $path. Use hc send to reach its agent."
-        herdr-app do space.select --id "$existing" >/dev/null; or _fail "herdr-app could not show $existing"
-        printf '%s\n' "$out"
-        return 0
-    end
-
-    set -l focus false
-    set -q _flag_focus; and set focus true
-    set -l args space.new --name "$label" --folder "$path" --machine "$on" --argv "$argv_json" --focus $focus
-    set -q _flag_prompt; and set -a args --task "$_flag_prompt"
-    herdr-app do $args >/dev/null; or _fail "herdr-app could not start the space"
+  existing=$(herdr-app ls | jq -r --arg f "$path" --arg m "$on" \
+    '.spaces[] | select(.folder == $f and (.machine // "") == $m) | .id' | head -n1) || true
+  if [ -n "$existing" ]; then
+    if [ -z "${_flag_focus+set}" ]; then
+      _fail "Space $existing already runs in $path. Use hc send to reach its agent."
+    fi
+    herdr-app 'do' space.select --id "$existing" >/dev/null || _fail "herdr-app could not show $existing"
     printf '%s\n' "$out"
-end
+    return 0
+  fi
+
+  if [ -n "${_flag_focus+set}" ]; then
+    focus=true
+  fi
+  local -a args=(space.new --name "$label" --folder "$path" --machine "$on" --argv "$argv_json" --focus "$focus")
+  if [ -n "${_flag_prompt+set}" ]; then
+    args+=(--task "$_flag_prompt")
+  fi
+  herdr-app 'do' "${args[@]}" >/dev/null || _fail "herdr-app could not start the space"
+  printf '%s\n' "$out"
+}
 
 # --- Close ---
 
-function _default_root --argument-names path
-    set -l root (_jj_repo "$path" workspace root --name default 2>/dev/null)
-    test -n "$root"; and realpath -m -- "$root"
-end
+_default_root() {
+  local path="$1" root
+  root=$(_jj_repo "$path" workspace root --name default 2>/dev/null) || true
+  [ -n "$root" ] || return 1
+  realpath -m -- "$root"
+}
 
 # The workspace's own name, empty when it is not a jj workspace.
-function _workspace_name --argument-names path
-    _jj_repo "$path" workspace list \
-        -T 'if(self.target().current_working_copy(), self.name(), "") ++ "\n"' 2>/dev/null \
-        | string match -rv '^$' | head -n1
-end
+_workspace_name() {
+  local path="$1" names
+  names=$(_jj_repo "$path" workspace list \
+    -T 'if(self.target().current_working_copy(), self.name(), "") ++ "\n"' 2>/dev/null) || true
+  grep -v '^$' <<<"$names" | head -n1
+}
 
-function cmd_workspaces
-    set -l base (realpath -m -- "$workspace_base")
-    # Each repo's jj workspaces, from its own list: walking ~/Workspaces is slow.
-    for repo_rel in (_repo_rels)
-        set -l repo_path "$HOME/Code/$repo_rel"
-        test -d "$repo_path/.jj"; or continue
-        _jj_repo "$repo_path" workspace list -T 'name ++ "\t" ++ root ++ "\n"' 2>/dev/null \
-            | while read -l -d \t name root
-            test "$name" != default; or continue
-            string match -q -- "$base/*" "$root"; and test -d "$root"; or continue
-            set -l changes (_jj_repo "$root" diff -r @ --summary 2>/dev/null | head -n 8)
-            # Bookmarks on @ or its parent, with whether origin has them.
-            set -l bookmarks (_jj_repo "$root" log --no-graph -r '@ | @-' \
-                -T 'local_bookmarks.map(|b| b.name() ++ "\t" ++ if(b.synced(), "1", "0") ++ "\n").join("")' 2>/dev/null)
-            jq -n -c --arg path "$root" --arg repo "$repo_rel" --arg name "$name" \
-                --argjson epoch (stat -c '%Y' "$root") \
-                --argjson changes (printf '%s\n' $changes | jq -R -s -c 'split("\n") | map(select(length > 0))') \
-                --argjson bookmarks (printf '%s\n' $bookmarks | _tsv_json name 'synced?') \
-                '{path: $path, repo: $repo, name: $name, epoch: $epoch, changes: $changes, bookmarks: $bookmarks}'
-        end
-    end | jq -s -c 'sort_by(-.epoch)'
-end
+cmd_workspaces() {
+  local base repo_rel repo_path name root changes bookmarks names_roots
+  local -a repo_rels=()
+  base=$(realpath -m -- "$workspace_base")
+  mapfile -t repo_rels < <(_repo_rels)
+  # Each repo's jj workspaces, from its own list: walking ~/Workspaces is slow.
+  for repo_rel in "${repo_rels[@]}"; do
+    repo_path="$HOME/Code/$repo_rel"
+    [ -d "$repo_path/.jj" ] || continue
+    names_roots=$(_jj_repo "$repo_path" workspace list -T 'name ++ "\t" ++ root ++ "\n"' 2>/dev/null) || true
+    while IFS=$'\t' read -r name root; do
+      [ "$name" != default ] || continue
+      [[ $root == "$base"/* ]] || continue
+      [ -d "$root" ] || continue
+      changes=$(_jj_repo "$root" diff -r @ --summary 2>/dev/null | head -n 8) || true
+      # Bookmarks on @ or its parent, with whether origin has them.
+      bookmarks=$(_jj_repo "$root" log --no-graph -r '@ | @-' \
+        -T 'local_bookmarks.map(|b| b.name() ++ "\t" ++ if(b.synced(), "1", "0") ++ "\n").join("")' 2>/dev/null) || true
+      jq -n -c --arg path "$root" --arg repo "$repo_rel" --arg name "$name" \
+        --argjson epoch "$(stat -c '%Y' "$root")" \
+        --argjson changes "$(printf '%s\n' "$changes" | jq -R -s -c 'split("\n") | map(select(length > 0))')" \
+        --argjson bookmarks "$(printf '%s\n' "$bookmarks" | _tsv_json name 'synced?')" \
+        '{path: $path, repo: $repo, name: $name, epoch: $epoch, changes: $changes, bookmarks: $bookmarks}' || true
+    done <<<"$names_roots"
+  done | jq -s -c 'sort_by(-.epoch)'
+}
 
-function cmd_remove --argument-names target
-    test -n "$target"; or _fail "Missing path"
-    set -l base (realpath -m -- "$workspace_base")
-    set -l path (realpath -m -- "$target")
-    string match -q -- "$base/*" "$path"; or _fail "Refusing to remove a path outside $base."
-    set -l name (_workspace_name "$path")
-    test -n "$name"; or _fail "Not a jj workspace: $path"
-    set -l root (_default_root "$path")
-    test -n "$root"; or _fail "Could not find the default checkout for $name."
-    test "$name" != default -a "$root" != "$path"; or _fail "Refusing to remove the default jj workspace."
+cmd_remove() {
+  local target="${1:-}"
+  local base path name root out commit
+  if [ -z "$target" ]; then
+    _fail "Missing path"
+  fi
+  base=$(realpath -m -- "$workspace_base")
+  path=$(realpath -m -- "$target")
+  [[ $path == "$base"/* ]] || _fail "Refusing to remove a path outside $base."
+  name=$(_workspace_name "$path") || true
+  [ -n "$name" ] || _fail "Not a jj workspace: $path"
+  root=$(_default_root "$path") || true
+  [ -n "$root" ] || _fail "Could not find the default checkout for $name."
+  if [ "$name" = default ] || [ "$root" = "$path" ]; then
+    _fail "Refusing to remove the default jj workspace."
+  fi
 
-    # Snapshot first: changes on disk land in the working-copy commit, which
-    # stays in the repo after forget.
-    set -l out (jj -R "$path" status --no-pager 2>&1)
-    or _fail "Could not snapshot $name: $out. Nothing was removed."
-    set -l commit (_jj_repo "$path" log -r @ --no-graph -T 'if(empty, "", change_id.short())' 2>/dev/null)
-    set out (_jj_repo "$root" workspace forget "$name" 2>&1)
-    or _fail "Failed to forget jj workspace $name: $out. Nothing was removed."
-    gio trash "$path"
-    or _fail "Forgot jj workspace $name, but could not trash $path. Remove it by hand."
-    jq -n -c --arg name "$name" --arg commit "$commit" '{name: $name, kept: $commit}'
-end
+  # Snapshot first: changes on disk land in the working-copy commit, which
+  # stays in the repo after forget.
+  out=$(jj -R "$path" status --no-pager 2>&1) ||
+    _fail "Could not snapshot $name: ${out//$'\n'/ }. Nothing was removed."
+  commit=$(_jj_repo "$path" log -r @ --no-graph -T 'if(empty, "", change_id.short())' 2>/dev/null) || true
+  out=$(_jj_repo "$root" workspace forget "$name" 2>&1) ||
+    _fail "Failed to forget jj workspace $name: ${out//$'\n'/ }. Nothing was removed."
+  gio trash "$path" ||
+    _fail "Forgot jj workspace $name, but could not trash $path. Remove it by hand."
+  jq -n -c --arg name "$name" --arg commit "$commit" '{name: $name, kept: $commit}'
+}
 
-switch "$argv[1]"
-    case repos
-        cmd_repos
-    case bookmarks
-        cmd_bookmarks $argv[2]
-    case fetch
-        cmd_fetch $argv[2]
-    case prepare
-        cmd_prepare $argv[2..-1]
-    case linear
-        cmd_linear
-    case linear-context
-        cmd_linear_context $argv[2..-1]
-    case workspaces
-        cmd_workspaces
-    case remove
-        cmd_remove $argv[2]
-    case start
-        cmd_start $argv[2..-1]
-    case '*'
-        _fail "Usage: herdr-space repos|bookmarks|fetch|dirs|prepare|start|linear|linear-context|workspaces|remove"
-end
+case "${1:-}" in
+repos)
+  cmd_repos
+  ;;
+bookmarks)
+  cmd_bookmarks "${2:-}"
+  ;;
+fetch)
+  cmd_fetch "${2:-}"
+  ;;
+prepare)
+  cmd_prepare "${@:2}"
+  ;;
+linear)
+  cmd_linear
+  ;;
+linear-context)
+  cmd_linear_context "${@:2}"
+  ;;
+workspaces)
+  cmd_workspaces
+  ;;
+remove)
+  cmd_remove "${2:-}"
+  ;;
+start)
+  cmd_start "${@:2}"
+  ;;
+*)
+  _fail "Usage: herdr-space repos|bookmarks|fetch|dirs|prepare|start|linear|linear-context|workspaces|remove"
+  ;;
+esac

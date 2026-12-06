@@ -1,188 +1,229 @@
-#!/usr/bin/env fish
+#!/usr/bin/env bash
+set -euo pipefail
 
-command -q fzf; or exit 0
+if ! command -v fzf >/dev/null; then
+  exit 0
+fi
 
 # --- Shared helpers ---
 
-source (path dirname (realpath (status filename)))/lib.fish
-or begin
-    echo "Failed to load herdr/lib.fish" >&2
+script_dir=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+
+# shellcheck source=lib.sh
+source "$script_dir/lib.sh" || {
+  echo "Failed to load herdr/lib.sh" >&2
+  exit 1
+}
+
+_fzf_pick_or_query() {
+  local prompt="$1"
+  fzf --prompt="$prompt> " --height=100% --reverse --scheme=history \
+    --print-query --bind='tab:replace-query,enter:replace-query+print-query+accept'
+}
+
+_handle_pick_or_query_status() {
+  local status_code="$1" prompt="$2" raw_value="$3"
+  local -a lines=()
+  local value
+  case "$status_code" in
+  0)
+    return 0
+    ;;
+  1)
+    mapfile -t lines <<<"$raw_value"
+    value=$(_last_non_empty_line "${lines[@]}") || return 1
+    [ -n "$value" ] || return 1
+    return 0
+    ;;
+  130)
+    return 1
+    ;;
+  *)
+    echo "$prompt picker failed (fzf exit $status_code)" >&2
     exit 1
-end
-
-function _fzf_pick_or_query --argument-names prompt
-    fzf --prompt="$prompt> " --height=100% --reverse --scheme=history \
-        --print-query --bind='tab:replace-query,enter:replace-query+print-query+accept'
-end
-
-function _handle_pick_or_query_status --argument-names status_code prompt raw_value
-    switch "$status_code"
-        case 0
-            return 0
-        case 1
-            set -l value (_last_non_empty_line $raw_value)
-            test -n "$value"; and return 0
-            return 1
-        case 130
-            return 1
-        case '*'
-            echo "$prompt picker failed (fzf exit $status_code)" >&2
-            exit 1
-    end
-end
+    ;;
+  esac
+}
 
 # --- Repo discovery ---
 
-function discover_repos
-    if command -q fd
-        set -l repos
-        for git_path in (fd --hidden --follow --glob '.git' --search-path "$HOME/Code" 2>/dev/null)
-            set -l repo_dir (dirname "$git_path")
-            set -l rel (string replace -r "^$HOME/Code/" "" -- "$repo_dir")
-            if string match -rq '^[^/]+/[^/]+/[^/]+$' -- "$rel"
-                set -a repos "$rel"
-            end
-        end
-        printf '%s\n' $repos | sort -u
-    else
-        set repos
-        for host_dir in $HOME/Code/*
-            test -d $host_dir; or continue
-            for org_dir in $host_dir/*
-                test -d $org_dir; or continue
-                for repo_dir in $org_dir/*
-                    test -d $repo_dir; or continue
-                    if test -d $repo_dir/.git; or test -f $repo_dir/.git
-                        set rel (string replace -r "^$HOME/Code/" "" -- $repo_dir)
-                        set -a repos $rel
-                    end
-                end
-            end
-        end
-        printf '%s\n' $repos | sort -u
-    end
-end
+discover_repos() {
+  local git_path repo_dir host_dir org_dir rel
+  if command -v fd >/dev/null; then
+    while IFS= read -r git_path; do
+      repo_dir=$(dirname -- "$git_path")
+      rel=${repo_dir#"$HOME/Code/"}
+      if [[ $rel =~ ^[^/]+/[^/]+/[^/]+$ ]]; then
+        printf '%s\n' "$rel"
+      fi
+    done < <(fd --hidden --follow --glob '.git' --search-path "$HOME/Code" 2>/dev/null) | sort -u
+  else
+    for host_dir in "$HOME"/Code/*; do
+      [ -d "$host_dir" ] || continue
+      for org_dir in "$host_dir"/*; do
+        [ -d "$org_dir" ] || continue
+        for repo_dir in "$org_dir"/*; do
+          [ -d "$repo_dir" ] || continue
+          if [ -d "$repo_dir/.git" ] || [ -f "$repo_dir/.git" ]; then
+            rel=${repo_dir#"$HOME/Code/"}
+            printf '%s\n' "$rel"
+          fi
+        done
+      done
+    done | sort -u
+  fi
+}
 
 # --- Clone logic ---
 
-function _resolve_clone_input --argument-names input
-    set -g _clone_repo_rel ""
-    set -g _clone_url ""
-    set -g _clone_fallback_url ""
+# fish's `string replace` removes the first match only: strip leading slashes,
+# or trailing ones when there are none, then one trailing .git.
+_clean_path() {
+  local path="$1"
+  if [[ $path =~ ^/+ ]]; then
+    path=${path#"${BASH_REMATCH[0]}"}
+  elif [[ $path =~ /+$ ]]; then
+    path=${path%"${BASH_REMATCH[0]}"}
+  fi
+  printf '%s' "${path%.git}"
+}
 
-    # GitHub shorthand: org/repo
-    set -l shorthand (string match -r --groups-only '^([^/]+)/([^/]+)$' -- "$input")
-    if test (count $shorthand) -eq 2
-        set -l org "$shorthand[1]"
-        set -l repo "$shorthand[2]"
-        set -g _clone_repo_rel "github.com/$org/$repo"
-        set -g _clone_url "git@github.com:$org/$repo.git"
-        set -g _clone_fallback_url "https://github.com/$org/$repo.git"
-        return 0
-    end
+# fish's `contains`: exact list membership.
+contains() {
+  local needle="$1" item
+  shift
+  for item in "$@"; do
+    if [ "$item" = "$needle" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
 
-    # Host shorthand: host/org/repo(.git)
-    set -l host_shorthand (string match -r --groups-only '^([^/]+)/([^/]+)/([^/]+?)(?:\.git)?$' -- "$input")
-    if test (count $host_shorthand) -eq 3
-        set -l host "$host_shorthand[1]"
-        set -l org "$host_shorthand[2]"
-        set -l repo "$host_shorthand[3]"
-        set -g _clone_repo_rel "$host/$org/$repo"
-        set -g _clone_url "git@$host:$org/$repo.git"
-        set -g _clone_fallback_url "https://$host/$org/$repo.git"
-        return 0
-    end
+_resolve_clone_input() {
+  local input="$1" host org repo path
+  _clone_repo_rel=""
+  _clone_url=""
+  _clone_fallback_url=""
 
-    # SCP-style URL: git@host:path/to/repo(.git)
-    set -l scp_parts (string match -r --groups-only '^[^@]+@([^:]+):(.+)$' -- "$input")
-    if test (count $scp_parts) -eq 2
-        set -l host "$scp_parts[1]"
-        set -l path "$scp_parts[2]"
-        set path (string replace -r '^/+|/+$' '' -- "$path")
-        set path (string replace -r '\.git$' '' -- "$path")
-        test -n "$path"; or return 1
-        set -g _clone_repo_rel "$host/$path"
-        set -g _clone_url "$input"
-        return 0
-    end
+  # GitHub shorthand: org/repo
+  if [[ $input =~ ^([^/]+)/([^/]+)$ ]]; then
+    org=${BASH_REMATCH[1]}
+    repo=${BASH_REMATCH[2]}
+    _clone_repo_rel="github.com/$org/$repo"
+    _clone_url="git@github.com:$org/$repo.git"
+    _clone_fallback_url="https://github.com/$org/$repo.git"
+    return 0
+  fi
 
-    # URL with scheme: https://host/path/to/repo(.git), ssh://host/path
-    set -l url_parts (string match -r --groups-only '^[a-zA-Z][a-zA-Z0-9+.-]*://([^/]+)/(.+)$' -- "$input")
-    if test (count $url_parts) -eq 2
-        set -l host "$url_parts[1]"
-        set host (string replace -r '^.*@' '' -- "$host")
-        set -l path "$url_parts[2]"
-        set path (string replace -r '^/+|/+$' '' -- "$path")
-        set path (string replace -r '\.git$' '' -- "$path")
-        test -n "$path"; or return 1
-        set -g _clone_repo_rel "$host/$path"
-        set -g _clone_url "$input"
-        return 0
-    end
+  # Host shorthand: host/org/repo(.git)
+  if [[ $input =~ ^([^/]+)/([^/]+)/([^/]+)$ ]]; then
+    host=${BASH_REMATCH[1]}
+    org=${BASH_REMATCH[2]}
+    repo=${BASH_REMATCH[3]%.git}
+    # fish's non-greedy match keeps .git when it is the whole name.
+    if [ -z "$repo" ]; then
+      repo=${BASH_REMATCH[3]}
+    fi
+    _clone_repo_rel="$host/$org/$repo"
+    _clone_url="git@$host:$org/$repo.git"
+    _clone_fallback_url="https://$host/$org/$repo.git"
+    return 0
+  fi
 
-    return 1
-end
+  # SCP-style URL: git@host:path/to/repo(.git)
+  if [[ $input =~ ^[^@]+@([^:]+):(.+)$ ]]; then
+    host=${BASH_REMATCH[1]}
+    path=$(_clean_path "${BASH_REMATCH[2]}")
+    [ -n "$path" ] || return 1
+    _clone_repo_rel="$host/$path"
+    _clone_url="$input"
+    return 0
+  fi
+
+  # URL with scheme: https://host/path/to/repo(.git), ssh://host/path
+  if [[ $input =~ ^[a-zA-Z][a-zA-Z0-9+.-]*://([^/]+)/(.+)$ ]]; then
+    host=${BASH_REMATCH[1]}
+    host=${host##*@}
+    path=$(_clean_path "${BASH_REMATCH[2]}")
+    [ -n "$path" ] || return 1
+    _clone_repo_rel="$host/$path"
+    _clone_url="$input"
+    return 0
+  fi
+
+  return 1
+}
 
 # --- Main ---
 
-set -l already_cloned (discover_repos)
-set -l suggestions
-if command -q gh
-    printf "  Fetching GitHub repos..."
-    set -l tmpdir (mktemp -d)
-    gh api user --jq '.login' > "$tmpdir/_user" 2>/dev/null &
-    gh api user/orgs --jq '.[].login' > "$tmpdir/_orgs" 2>/dev/null &
-    wait
-    set -l all_owners (cat "$tmpdir/_user") (cat "$tmpdir/_orgs")
-    for owner in $all_owners
-        gh repo list "$owner" --limit 200 --json nameWithOwner \
-            --jq '.[].nameWithOwner' > "$tmpdir/$owner" 2>/dev/null &
-    end
-    wait
-    printf "\r\033[K"
-    for owner in $all_owners
-        for repo in (cat "$tmpdir/$owner" 2>/dev/null)
-            if not contains -- "github.com/$repo" $already_cloned
-                set -a suggestions "$repo"
-            end
-        end
-    end
-    rm -rf "$tmpdir"
-end
+mapfile -t already_cloned < <(discover_repos)
+suggestions=()
+if command -v gh >/dev/null; then
+  printf "  Fetching GitHub repos..."
+  tmpdir=$(mktemp -d)
+  gh api user --jq '.login' >"$tmpdir/_user" 2>/dev/null &
+  gh api user/orgs --jq '.[].login' >"$tmpdir/_orgs" 2>/dev/null &
+  wait
+  all_owners=()
+  while IFS= read -r owner; do
+    all_owners+=("$owner")
+  done <"$tmpdir/_user"
+  while IFS= read -r owner; do
+    all_owners+=("$owner")
+  done <"$tmpdir/_orgs"
+  for owner in "${all_owners[@]}"; do
+    gh repo list "$owner" --limit 200 --json nameWithOwner \
+      --jq '.[].nameWithOwner' >"$tmpdir/$owner" 2>/dev/null &
+  done
+  wait
+  printf "\r\033[K"
+  for owner in "${all_owners[@]}"; do
+    while IFS= read -r repo; do
+      if ! contains "github.com/$repo" "${already_cloned[@]}"; then
+        suggestions+=("$repo")
+      fi
+    done < <(cat "$tmpdir/$owner" 2>/dev/null)
+  done
+  rm -rf -- "$tmpdir"
+fi
 
-set -l picked
-if test (count $suggestions) -gt 0
-    set picked (printf '%s\n' $suggestions | _fzf_pick_or_query Clone)
+picked=""
+status_code=0
+if [ "${#suggestions[@]}" -gt 0 ]; then
+  picked=$(printf '%s\n' "${suggestions[@]}" | _fzf_pick_or_query Clone) || status_code=$?
 else
-    set picked (printf '\n' | _fzf_pick_or_query Clone)
-end
+  picked=$(printf '\n' | _fzf_pick_or_query Clone) || status_code=$?
+fi
 
-set -l status_code $status
-_handle_pick_or_query_status "$status_code" Clone "$picked"; or exit 0
+_handle_pick_or_query_status "$status_code" Clone "$picked" || exit 0
 
-set -l value (_last_non_empty_line $picked)
-test -n "$value"; or exit 0
+picked_lines=()
+mapfile -t picked_lines <<<"$picked"
+value=""
+if [ "${#picked_lines[@]}" -gt 0 ]; then
+  value=$(_last_non_empty_line "${picked_lines[@]}") || true
+fi
+[ -n "$value" ] || exit 0
 
-_resolve_clone_input "$value"
-or _fail "Unsupported repository format: $value"
+_resolve_clone_input "$value" || _fail "Unsupported repository format: $value"
 
-set -l dest "$HOME/Code/$_clone_repo_rel"
+dest="$HOME/Code/$_clone_repo_rel"
 
-if test -e "$dest"
-    echo "Already exists: $dest"
-    exit 0
-end
+if [ -e "$dest" ]; then
+  echo "Already exists: $dest"
+  exit 0
+fi
 
-mkdir -p (dirname "$dest")
-or _fail "Failed to create destination parent for $dest"
+mkdir -p "$(dirname -- "$dest")" || _fail "Failed to create destination parent for $dest"
 
-if not jj git clone "$_clone_url" "$dest" 2>&1
-    if test -n "$_clone_fallback_url"
-        jj git clone "$_clone_fallback_url" "$dest" 2>&1
-        or _fail "Failed to clone repository via SSH and HTTPS."
-    else
-        _fail "Failed to clone repository: $_clone_url"
-    end
-end
+if ! jj git clone "$_clone_url" "$dest" 2>&1; then
+  if [ -n "$_clone_fallback_url" ]; then
+    jj git clone "$_clone_fallback_url" "$dest" 2>&1 ||
+      _fail "Failed to clone repository via SSH and HTTPS."
+  else
+    _fail "Failed to clone repository: $_clone_url"
+  fi
+fi
 
 echo "Cloned to $dest"
