@@ -16,22 +16,26 @@
 
 - File: `adr/NNNN-<topic>.md`, four-digit sequence, lowercase topic slug.
 - Title: `ADR-NNNN: <Topic>: <stance>` (topic first, stance in 2 to 4 words),
-  followed by a one-sentence principle under the status line.
+  followed by a one-sentence principle.
 - One topic per ADR. Write one for a choice that is expensive to reverse, or
   that agents would otherwise argue again.
-- Status line: `Proposed | Accepted | Superseded by ADR-NNNN · YYYY-MM-DD`. Add
-  `· Supersedes ADR-NNNN` only when it applies.
-- Lifecycle: `Proposed` → `Accepted` → `Superseded by ADR-NNNN`. Edit a
-  Proposed ADR freely. After Accepted, change only the status line; a new ADR
-  replaces it. Never delete an ADR.
-- A change that contradicts an Accepted ADR needs a new ADR first. Propose it
+- Attributes live in YAML frontmatter, checked by `tasks/check-docs.sh`
+  against `adr.schema.json`.
+- A merged ADR is in force; the pull request is the proposal. Never delete an
+  ADR. To replace one, merge a new ADR with `supersedes`, and set
+  `superseded_by` in the old one. Change nothing else in a merged ADR.
+- A change that contradicts a merged ADR needs a new ADR first. Propose it
   and stop for the owner's approval.
 - `Cost` holds only downsides; put upsides in `Why`.
 
 ```markdown
-# ADR-NNNN: <Topic>: <stance>
+---
+date: YYYY-MM-DD
+supersedes: [ADR-NNNN] # only when it applies
+superseded_by: ADR-NNNN # only when it applies
+---
 
-Proposed · YYYY-MM-DD · Supersedes ADR-NNNN
+# ADR-NNNN: <Topic>: <stance>
 
 <One sentence: the principle.>
 
@@ -55,9 +59,11 @@ Proposed · YYYY-MM-DD · Supersedes ADR-NNNN
 Example:
 
 ```markdown
-# ADR-0004: Apply: one idempotent command
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0004: Apply: one idempotent command
 
 `mise run apply` brings a host to the state of the repo, and a rerun changes
 nothing.
@@ -89,16 +95,20 @@ nothing.
   living description: edit it in place when the feature changes, in the same
   commit as the change.
 - A PRD describes the experience the owner gets, not the tools behind it. Name
-  tools only in the Design links (and only where a behavior cannot be stated
+  tools only in `design` (and only where a behavior cannot be stated
   otherwise). Ask: would this PRD still hold if we swapped the tool?
-- Lifecycle: `Draft` → `Accepted`.
+- Attributes live in YAML frontmatter, checked against `prd.schema.json`.
+  `design` lists the ADRs behind the feature.
+- A merged PRD describes the feature as it is. Only describe behavior that
+  exists.
 
 ```markdown
-# PRD: <Feature>
+---
+updated: YYYY-MM-DD
+design: [ADR-NNNN, ADR-NNNN]
+---
 
-- Status: Draft | Accepted
-- Updated: YYYY-MM-DD
-- Design: [ADR-NNNN](../adr/NNNN-<slug>.md), …
+# PRD: <Feature>
 
 ## Problem
 

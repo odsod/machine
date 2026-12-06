@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PRD frontmatter",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["updated", "design"],
+  "properties": {
+    "updated": { "type": "string", "format": "date" },
+    "design": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^ADR-[0-9]{4}$" }
+    }
+  }
+}

@@ -1,6 +1,8 @@
-# ADR-0001: Decision records: short ADRs and PRDs
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0001: Decision records: short ADRs and PRDs
 
 Record architecture principles in short ADRs and user features in short PRDs so
 agents keep settled choices.

@@ -1,6 +1,8 @@
-# ADR-0006: Versions: pinned, bumped on purpose
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0006: Versions: pinned, bumped on purpose
 
 Pin managed tools and files, and change pins only through explicit bump
 commits.

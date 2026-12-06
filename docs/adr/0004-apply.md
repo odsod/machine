@@ -1,6 +1,8 @@
-# ADR-0004: Apply: one idempotent command
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0004: Apply: one idempotent command
 
 `mise run apply` brings a host to the state of the repo, and a rerun changes
 nothing.

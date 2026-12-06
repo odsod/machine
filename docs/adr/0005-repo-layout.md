@@ -1,6 +1,8 @@
-# ADR-0005: Repo layout: one fragment per topic
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0005: Repo layout: one fragment per topic
 
 Split config into topic fragments under `mise/conf.d/` with one-way data flow
 into `<topic>/`.

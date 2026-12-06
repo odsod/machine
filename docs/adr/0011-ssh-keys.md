@@ -1,6 +1,8 @@
-# ADR-0011: SSH keys: post-quantum first
+---
+date: 2026-12-06
+---
 
-Proposed · 2026-12-06
+# ADR-0011: SSH keys: post-quantum first
 
 Require post-quantum hybrid SSH key exchange now, keep RSA keys until one ML-DSA
 rotation, and manage authorized keys here.
