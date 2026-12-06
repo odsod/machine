@@ -84,8 +84,8 @@ function _ensure_jj_repo_ready --argument-names repo_path
 end
 
 function _trust --argument-names dir
-    set -l fish (status fish-path)
-    $fish (path dirname (realpath (status filename)))/trust-workspace "$dir" >/dev/null
+    set -l trust (path dirname (realpath (status filename)))/trust-workspace
+    $trust "$dir" >/dev/null
 end
 
 function _emit_space --argument-names path label
