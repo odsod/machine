@@ -1,11 +1,12 @@
-#!/usr/bin/env fish
-
+#!/usr/bin/env bash
 # herdr-core terminals outlive the desktop session that started them, and they
 # get the display but not KDE_SESSION_VERSION, so xdg-open falls back to the
 # KDE 3 kfmclient. Always take the desktop environment from the user manager.
-set -l desktop_run (status dirname)/desktop-run
-if test -x "$desktop_run"
-    exec "$desktop_run" /usr/bin/xdg-open $argv
-end
+set -euo pipefail
 
-systemd-run --user --wait --collect --quiet --same-dir -- /usr/bin/xdg-open $argv
+desktop_run="$(dirname "$(realpath "$0")")/desktop-run"
+if [ -x "$desktop_run" ]; then
+  exec "$desktop_run" /usr/bin/xdg-open "$@"
+fi
+
+exec systemd-run --user --wait --collect --quiet --same-dir -- /usr/bin/xdg-open "$@"
