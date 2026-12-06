@@ -88,6 +88,9 @@ nothing.
 - File: `prd/<feature>.md`, lowercase kebab case, no number. A PRD is a
   living description: edit it in place when the feature changes, in the same
   commit as the change.
+- A PRD describes the experience the owner gets, not the tools behind it. Name
+  tools only in the Design links (and only where a behavior cannot be stated
+  otherwise). Ask: would this PRD still hold if we swapped the tool?
 - Lifecycle: `Draft` → `Accepted`.
 
 ```markdown
