@@ -16,10 +16,10 @@ if [ "$backend_state" != "Running" ]; then
   exit 0
 fi
 
-# Peers in HERDR_SKIP_MACHINES (space-separated) run no herdr-core: a media
-# server, say. Skip them, or every apply warns that they could not be added.
-peers="$(jq -r --arg skip "${HERDR_SKIP_MACHINES:-}" '
-  ($skip | split(" ") | map(select(. != ""))) as $skipped |
+# Only peers in HERDR_MACHINES (space-separated) run herdr-core. Other peers
+# (servers, phones) are skipped, so apply does not warn about them.
+peers="$(jq -r --arg allow "${HERDR_MACHINES:-}" '
+  ($allow | split(" ") | map(select(. != ""))) as $allowed |
   .Self as $self |
   (.Peer // {})[] |
   select(
@@ -29,7 +29,7 @@ peers="$(jq -r --arg skip "${HERDR_SKIP_MACHINES:-}" '
     .HostName != null and
     .HostName != "" and
     .HostName != $self.HostName and
-    (.HostName as $h | $skipped | index($h) | not)
+    (.HostName as $h | $allowed | index($h))
   ) |
   .HostName
 ' <<<"$status_json" | sort -u)"
