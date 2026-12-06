@@ -131,3 +131,11 @@
   of assuming it.
 - Delegate long reads, builds, and edits to child agents (`hc --skill`) and ask
   for short reports.
+
+## Docs
+
+- `docs/adr/`: architecture principles (the why).
+- `docs/prd/`: user features (what the owner observes).
+- `AGENTS.md` holds the how; ADRs hold the why. Never repeat a rule across both.
+- Read `docs/AGENTS.md` for the format and lifecycle before you write or edit a
+  doc.
