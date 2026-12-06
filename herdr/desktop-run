@@ -1,26 +1,25 @@
-#!/usr/bin/env fish
-
+#!/usr/bin/env bash
 # herdr-core terminals outlive the desktop session that started them. Take the
 # display and D-Bus address from the user manager, not the stale environment.
-if test (count $argv) -eq 0
-    echo "Usage: desktop-run <command> [argument ...]" >&2
-    exit 2
-end
+set -euo pipefail
 
-if command -q systemctl
-    set -l manager_env (systemctl --user show-environment 2>/dev/null)
-    set -l names \
-        DISPLAY WAYLAND_DISPLAY XAUTHORITY \
-        XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE \
-        DESKTOP_SESSION DBUS_SESSION_BUS_ADDRESS \
-        KDE_FULL_SESSION KDE_SESSION_VERSION QT_WAYLAND_RECONNECT
+if [ "$#" -eq 0 ]; then
+  echo "Usage: desktop-run <command> [argument ...]" >&2
+  exit 2
+fi
 
-    for name in $names
-        set -l line (string match "$name=*" $manager_env)
-        if test -n "$line"
-            set -gx $name (string replace "$name=" "" -- $line)
-        end
-    end
-end
+if command -v systemctl >/dev/null; then
+  manager_env="$(systemctl --user show-environment 2>/dev/null || true)"
+  for name in \
+    DISPLAY WAYLAND_DISPLAY XAUTHORITY \
+    XDG_RUNTIME_DIR XDG_CURRENT_DESKTOP XDG_SESSION_DESKTOP XDG_SESSION_TYPE \
+    DESKTOP_SESSION DBUS_SESSION_BUS_ADDRESS \
+    KDE_FULL_SESSION KDE_SESSION_VERSION QT_WAYLAND_RECONNECT; do
+    line="$(grep -m1 "^$name=" <<<"$manager_env" || true)"
+    if [ -n "$line" ]; then
+      export "$name=${line#"$name="}"
+    fi
+  done
+fi
 
-exec $argv
+exec "$@"
