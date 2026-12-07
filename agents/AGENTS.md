@@ -213,5 +213,6 @@ before you work there. If a clone is missing, run
 - "update `<name>`": `jj git fetch` and rebase first, follow the ingest or
   change workflow in its `AGENTS.md`, then commit and open a PR. Never push
   `main`.
-- `brain`: the `daemon` recorder writes into it; commit recorder output with
-  your ingest. `main` merges fast-forward only; see its "Commit format".
+- `brain`: the `daemon` recorder writes into `inbox/`, which is untracked, so
+  jj never hides it; commit only `raw/` and `wiki/`. `main` merges
+  fast-forward only; see its "Commit format".
