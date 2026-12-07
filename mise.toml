@@ -411,6 +411,10 @@ run = [
     echo "$sh_files" | xargs shfmt -d -i 2
     """,
     "{ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | xargs fish --no-execute",
+    """
+    bad="$({ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | grep -v '^fish/' || true)"
+    [ -z "$bad" ] || { printf 'fish outside fish/ (ADR-0013, write bash):\n%s\n' "$bad"; exit 1; }
+    """,
     "stylua --indent-type Spaces --indent-width 2 --check .",
     "ruff check . && ruff format --check .",
     "mise fmt --all --check",

@@ -19,7 +19,7 @@
 - `env.sh` is sourced by `mise`, KDE (`~/.config/plasma-workspace/env/`), and
   login shells (`~/.profile`): keep it POSIX `sh`.
 - Write executable scripts in `bash` (ADR-0013). Use `fish` only for
-  interactive config in `fish/`. Port a `fish` script when you change it.
+  interactive config in `fish/`; `mise run check` fails on `fish` elsewhere.
 - Store runtime builds, source trees, archives, and model weights in
   `~/.local/share/odsod/machine/data/`, never in the repo.
 - `[bootstrap.services]` manages system units only; set up `--user` units with
