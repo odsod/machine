@@ -17,8 +17,8 @@ checksum = "blake3:93c80776f40b649df9abcecb62bc928cbb022cff6ca1ebc2f1c61bbe82536
 [[skills.slackcli]]
 source = "github:shaharia-lab/slackcli"
 path = "plugins/slackcli/skills/slackcli"
-commit = "525677959b1372b5c0bfa946c177f33e4c5901c9"
-checksum = "blake3:5d31feed4c2b31fdf5f656bce9c696774353e54242b14d2cd5fa5d3531fafaac"
+commit = "1176df5c4129afea021e59a7e82ae72f09ebc223"
+checksum = "blake3:ddcbf445a61983089bf24f666afee0147b2bf6796601d478f92894bc15184233"
 
 [[tools.antigravity-cli]]
 version = "1.5.25"
@@ -42,14 +42,14 @@ url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/835014343"
 provenance = "github-attestations"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.3"
+version = "2026.12.4"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.3"]
+specifiers = ["2026.12.4"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha256:17e3120b67781b93da3d49c0dc62e287f2576e338b32f5d1c3095c9de7d2ba1e"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.3/mise-v2026.12.3-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/831889000"
+checksum = "sha512:f6b70e79c75a5305cb8c9a994ecf0242cc128301b961be0abab7033db8734ca45a7dc81b11609819bbc077cc64c39847523cfefecafae0ca734a77d1c2440765"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.4/mise-v2026.12.4-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/840558000"
 provenance = "minisign"
 
 [[tools.awscli]]
@@ -219,14 +219,14 @@ url = "https://github.com/schpet/linear-cli/releases/download/v4.0.0/linear-x86_
 url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/814100914"
 
 [[tools."github:shaharia-lab/slackcli"]]
-version = "0.19.3"
+version = "0.20.0"
 backend = "github:shaharia-lab/slackcli"
 specifiers = ["latest"]
 
 [tools."github:shaharia-lab/slackcli"."platforms.linux-x64"]
-checksum = "sha256:2d16ad5c1a05773cfbefb3002f596c3794ca11c3e9f5ef05bf65c297e5fc2b18"
-url = "https://github.com/shaharia-lab/slackcli/releases/download/v0.19.3/slackcli-linux"
-url_api = "https://api.github.com/repos/shaharia-lab/slackcli/releases/assets/776578634"
+checksum = "sha256:b7fe5b07ffff2eb13677c615fbd1663b0afba7f45a4406c88780e6e568b518ef"
+url = "https://github.com/shaharia-lab/slackcli/releases/download/v0.20.0/slackcli-linux"
+url_api = "https://api.github.com/repos/shaharia-lab/slackcli/releases/assets/837885792"
 
 [[tools."github:traefik/yaegi"]]
 version = "0.16.3"
@@ -439,14 +439,14 @@ url = "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-linux-x6
 url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/827051935"
 
 [[tools.pipx]]
-version = "1.19.2"
+version = "1.19.3"
 backend = "aqua:pypa/pipx"
 specifiers = ["latest"]
 
 [tools.pipx."platforms.linux-x64"]
-checksum = "sha256:50c52711edcb3614805b72d254de4bc7dd26347121e67912639215b6f66e74b7"
-url = "https://github.com/pypa/pipx/releases/download/1.19.2/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/802813808"
+checksum = "sha256:dab2d8942088008e3fc9e7d7b20a4618df210e6af1f8fe6d277d9177f65f8f1f"
+url = "https://github.com/pypa/pipx/releases/download/1.19.3/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/842113480"
 
 [[tools."pipx:check-jsonschema"]]
 version = "0.40.0"
