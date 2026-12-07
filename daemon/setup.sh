@@ -24,7 +24,7 @@ installed="$(odsodctl version --json 2>/dev/null | jq -r '"\(.source) \(.commit)
 if [ "$installed" != "git $commit" ]; then
   step "uv tool install $commit"
   uv tool install --force --python "$DAEMON_PYTHON" \
-    "odsod-daemon[bench] @ git+$url@$commit" || fail "uv tool install"
+    "odsod-daemon[bench,diarize] @ git+$url@$commit" || fail "uv tool install"
 fi
 
 # Linger keeps the user manager, and so the pipeline and retention timer,
