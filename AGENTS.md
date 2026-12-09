@@ -95,10 +95,9 @@
   `herdr-core` in `~/.local/bin` to the pinned build and warns on a stale core.
   Restart by hand at a safe point with `hc server restart` (terminals survive;
   streams reattach).
-- Herdr app (`http:herdr-app`): `mise` owns updates. `env.sh` points
-  `HERDR_RELEASES_URL` at a dead address, so the app finds no update (it would
-  stage one beside the mise install). Bump with
-  `mise upgrade http:herdr-app`, then restart the app.
+- Herdr app (`http:herdr-app`): `mise` owns updates. `env.sh` sets
+  `HERDR_APP_NO_UPDATE=1`, so the app never stages an update beside the mise
+  install. Bump with `mise upgrade http:herdr-app`, then restart the app.
 - Herdr mods: shipped mods and layouts overwrite on app start. Patch only
   mods that `layouts/main.json` uses, via `herdr/app/patches/<mod>.patch`
   (unified diff, `a/` and `b/` prefixes, any files in the mod) and
