@@ -181,6 +181,8 @@ version_expr = 'fromJSON(body) | filter({ any(#.assets, { #.name startsWith "Obs
 # Watch after bumping (adopt, then drop the line):
 # - herdrdev/herdr-app#666 pane.equalize: bind in herdr/app/keys.json (#540).
 # - herdrdev/herdr-app#551 pane.arrange presets, like tmux select-layout.
+# - herdrdev/herdr-app#1121 cursor blink: bash and fish already send blinking
+#   cursor shapes; check that the prompt cursor blinks.
 [tools."http:herdr-core"]
 version = "latest"
 version_list_url = "https://releases.herdr.dev/core/latest.json"
@@ -417,7 +419,7 @@ run = [
     "{ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | xargs fish --no-execute",
     """
     bad="$({ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | grep -v '^fish/' || true)"
-    [ -z "$bad" ] || { printf 'fish outside fish/ (ADR-0013, write bash):\n%s\n' "$bad"; exit 1; }
+    [ -z "$bad" ] || { printf 'fish outside fish/ (ADR-0014, write bash):\n%s\n' "$bad"; exit 1; }
     """,
     "stylua --indent-type Spaces --indent-width 2 --check .",
     "ruff check . && ruff format --check .",
@@ -432,5 +434,3 @@ run = [
     'MISE_GLOBAL_CONFIG_FILE="$REPO_DIR/mise.toml" mise lock --global --check',
   ] },
 ]
-
-
