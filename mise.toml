@@ -52,7 +52,7 @@ run_auto_install = false
 ls_global = false
 
 [tools]
-"aqua:jdx/mise" = "2026.12.4"
+"aqua:jdx/mise" = "2026.12.5"
 
 # Languages: major prefixes, not latest (avoids silent 24→26 / 3.12→3.14)
 go = "1.27"
@@ -202,9 +202,12 @@ checksum_expr = '"sha256:" + filter(values(fromJSON(body).targets), { #.url == u
 linux-x64 = { url = "https://releases.herdr.dev/app/{{ version }}/herdr-app-linux-x86_64.tar.gz" }
 
 # Global agent skills from upstream repos, pinned in mise.lock and bumped by
-# `mise upgrade`. agents:sync-skills links them into agents/skills.
+# `mise upgrade`. agents:sync-skills links them into agents/skills. A skill
+# that ships with a tool follows its releases (`version`), so it matches the
+# tool's version.
 [skills.linear-cli]
 source = "github:schpet/linear-cli"
+version = "latest"
 
 [skills.skill-creator]
 source = "github:anthropics/skills"
@@ -212,6 +215,7 @@ source = "github:anthropics/skills"
 [skills.slackcli]
 source = "github:shaharia-lab/slackcli"
 path = "plugins/slackcli/skills/slackcli"
+version = "latest"
 
 [env]
 _.source = "{{ config_source | canonicalize | dirname }}/env.sh"
