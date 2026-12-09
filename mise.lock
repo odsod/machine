@@ -5,7 +5,9 @@ lockfile_version = 6
 [[skills.linear-cli]]
 source = "github:schpet/linear-cli"
 path = "skills/linear-cli"
-commit = "c8d98b7b0189458644c7f624dfd4a081e3e3ec68"
+version = "latest"
+tag = "v4.1.0"
+commit = "da42f569a842b7cba29198d544dfc5349f6e48df"
 checksum = "blake3:219df0fa70e0df23cd6f292b3b1fe8cbfb3a2e49d9a9ce1f5999a5e2892d4872"
 
 [[skills.skill-creator]]
@@ -17,49 +19,52 @@ checksum = "blake3:93c80776f40b649df9abcecb62bc928cbb022cff6ca1ebc2f1c61bbe82536
 [[skills.slackcli]]
 source = "github:shaharia-lab/slackcli"
 path = "plugins/slackcli/skills/slackcli"
-commit = "1176df5c4129afea021e59a7e82ae72f09ebc223"
-checksum = "blake3:ddcbf445a61983089bf24f666afee0147b2bf6796601d478f92894bc15184233"
+version = "latest"
+tag = "v0.20.0"
+commit = "c3b7d5585d777431f635cab016b397581c608575"
+checksum = "blake3:d5f1957858713379838a1e01881ed161d2765534ac68cb96a11f386999b2f4c8"
 
 [[tools.antigravity-cli]]
-version = "1.5.25"
+version = "1.5.27"
 backend = "aqua:google-antigravity/antigravity-cli"
 specifiers = ["latest"]
 
 [tools.antigravity-cli."platforms.linux-x64"]
-checksum = "sha256:1b46028b579c9e14ddff352caa5d921a4e9c6bd81cdfa936ab4c48ec5c217210"
-url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_linux_x64.tar.gz"
-url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521324"
+checksum = "sha256:7265b9b1ce68fce4e5b29e12bcfbb2c67a04c675d5b1f7698ed6d693e93422d2"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.27/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/852896997"
 
 [[tools."aqua:astral-sh/ty"]]
-version = "1.2.0"
+version = "1.3.0"
 backend = "aqua:astral-sh/ty"
 specifiers = ["latest"]
 
 [tools."aqua:astral-sh/ty"."platforms.linux-x64"]
-checksum = "sha256:0a87791fed72d42e92779072b89538cfe512cd0157c7078ca5dad9594fbcbe13"
-url = "https://github.com/astral-sh/ty/releases/download/1.2.0/ty-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/835014343"
+checksum = "sha256:34f62e8e200cbfd73b360b5ac499b6607afc3295e0edb451578f22161f5ef26e"
+url = "https://github.com/astral-sh/ty/releases/download/1.3.0/ty-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/847476503"
 provenance = "github-attestations"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.4"
+version = "2026.12.5"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.4"]
+specifiers = ["2026.12.5"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha512:f6b70e79c75a5305cb8c9a994ecf0242cc128301b961be0abab7033db8734ca45a7dc81b11609819bbc077cc64c39847523cfefecafae0ca734a77d1c2440765"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.4/mise-v2026.12.4-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/840558000"
+checksum = "sha256:1a1413b809cc756184053f8e589b3d92acbcae04e447946fc217b64d5d46ea1f"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.5/mise-v2026.12.5-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/845182193"
 provenance = "minisign"
 
 [[tools.awscli]]
-version = "2.43.3"
+version = "2.43.5"
 backend = "aqua:aws/aws-cli"
 specifiers = ["latest"]
 
 [tools.awscli."platforms.linux-x64"]
-checksum = "blake3:d46a2f02192a3bdb9d034ba6fcc103c32daa01d9f2bbbc048fa18cd8c2b9a550"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.3.zip"
+checksum = "sha256:79708dd15abac523dbc878ee4354169651b35c3b7590794402ce9bfe01117606"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.5.zip"
 
 [[tools.buf]]
 version = "1.76.0"
@@ -73,24 +78,26 @@ url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/828462891"
 provenance = "minisign"
 
 [[tools.claude]]
-version = "2.1.337"
+version = "2.1.340"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:9aabbc5c3ee3c6e3bc2af573ee547ce209f6d5d763cf27096693d6da6b9bd978"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.337/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/833128892"
+checksum = "sha256:78d0fe2d0c5ce23278fff9b14e3cb1e907f3bbc4026d3538c41d6e12c099aecd"
+checksum_source = "mise-versions"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.340/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/852097835"
 
 [[tools.codex]]
-version = "0.174.0"
+version = "0.175.0"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools.codex."platforms.linux-x64"]
-checksum = "sha256:c354d08714521549f1b7f68de00c1eceab1672ef621f421e803ba056a7a51013"
-url = "https://github.com/openai/codex/releases/download/rust-v0.174.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/830027365"
+checksum = "sha256:b9ee41b79c26c8317001828fc6dd4ea30b38c8b191ec53ae8d56bf3148672281"
+checksum_source = "mise-versions"
+url = "https://github.com/openai/codex/releases/download/rust-v0.175.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/853223576"
 
 [[tools.eza]]
 version = "0.23.5"
@@ -136,13 +143,13 @@ url = "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linu
 url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/720590794"
 
 [[tools.gcloud]]
-version = "594.0.1"
+version = "595.0.0"
 backend = "vfox:mise-plugins/vfox-gcloud"
 specifiers = ["latest"]
 
 [tools.gcloud."platforms.linux-x64"]
-checksum = "sha256:5f8cd9fade09784bde9e15dcfac29736e1a8041e43e5e6a2d8e5f12fd28a828b"
-url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-594.0.1-linux-x86_64.tar.gz"
+checksum = "sha256:f1e20a5f24164526fca490be51be6314d8281cb812c14e471f8f98c690a09db4"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-595.0.0-linux-x86_64.tar.gz"
 
 [[tools.gh]]
 version = "2.106.1"
@@ -209,14 +216,15 @@ url = "https://github.com/ludviglundgren/qbittorrent-cli/releases/download/v2.3.
 url_api = "https://api.github.com/repos/ludviglundgren/qbittorrent-cli/releases/assets/460628304"
 
 [[tools."github:schpet/linear-cli"]]
-version = "4.0.0"
+version = "4.1.0"
 backend = "github:schpet/linear-cli"
 specifiers = ["latest"]
 
 [tools."github:schpet/linear-cli"."platforms.linux-x64"]
-checksum = "sha256:e18939429e57de9a2d8cf5f450a384aba02df264fe94b7e4d981484afd218032"
-url = "https://github.com/schpet/linear-cli/releases/download/v4.0.0/linear-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/814100914"
+checksum = "sha256:adef06a1bd7735f964561ac74a3a53f2478d82af7302c45e47f871821a347d9a"
+checksum_source = "mise-versions"
+url = "https://github.com/schpet/linear-cli/releases/download/v4.1.0/linear-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/851912971"
 
 [[tools."github:shaharia-lab/slackcli"]]
 version = "0.20.0"
@@ -239,13 +247,13 @@ url = "https://github.com/traefik/yaegi/releases/download/v0.16.3/yaegi_v0.16.3_
 url_api = "https://api.github.com/repos/traefik/yaegi/releases/assets/713124444"
 
 [[tools.go]]
-version = "1.27.4"
+version = "1.27.5"
 backend = "core:go"
 specifiers = ["1.27"]
 
 [tools.go."platforms.linux-x64"]
-checksum = "sha256:7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
-url = "https://dl.google.com/go/go1.27.4.linux-amd64.tar.gz"
+checksum = "sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+url = "https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz"
 
 [[tools."go:golang.org/x/tools/gopls"]]
 version = "0.24.0"
@@ -263,13 +271,13 @@ backend = "go:mvdan.cc/gofumpt"
 specifiers = ["latest"]
 
 [[tools."http:herdr-app"]]
-version = "0.1.20"
+version = "0.1.21"
 backend = "http:herdr-app"
 specifiers = ["latest"]
 
 [tools."http:herdr-app"."platforms.linux-x64"]
-checksum = "sha256:d52ba97b72b319e0457bccf97489cbea5b636fdbfbf8e50732fb7d17c2bcd2d4"
-url = "https://releases.herdr.dev/app/0.1.20/herdr-app-linux-x86_64.tar.gz"
+checksum = "sha256:bcd5055b2309268cdd9e7fa4b6ddfa3e3abc5c6ffb133dcbe61cea44a4a51d35"
+url = "https://releases.herdr.dev/app/0.1.21/herdr-app-linux-x86_64.tar.gz"
 
 [[tools."http:herdr-core"]]
 version = "0.1.23"
@@ -387,8 +395,8 @@ specifiers = ["latest"]
 repository = "github.com/kepano/defuddle"
 
 [[tools."npm:oxfmt"]]
-version = "0.81.0"
-aube = { path = ".mise/locks/npm-oxfmt/0.81.0", digest = "sha256:f5ce8443939e5c8ac1b4a53f915abd71d5b5703321dba9269e363616ccffcc10" }
+version = "0.82.0"
+aube = { path = ".mise/locks/npm-oxfmt/0.82.0", digest = "sha256:e6bc909c647bae25cc737d11c27fdde46a28f36a1d1cfa1739a65a851677efcf" }
 backend = "npm:oxfmt"
 specifiers = ["latest"]
 
@@ -396,8 +404,8 @@ specifiers = ["latest"]
 repository = "github.com/oxc-project/oxc"
 
 [[tools."npm:oxlint"]]
-version = "1.96.0"
-aube = { path = ".mise/locks/npm-oxlint/1.96.0", digest = "sha256:e8323c3229826f87c8f78d190cad035036fd1083297788b57b42b5dac7d24bed" }
+version = "1.97.0"
+aube = { path = ".mise/locks/npm-oxlint/1.97.0", digest = "sha256:5f5b2fc2d70c16fe9b75f4de3d008dd4a11d155b11eaf2242ab108d662055811" }
 backend = "npm:oxlint"
 specifiers = ["latest"]
 
@@ -405,8 +413,8 @@ specifiers = ["latest"]
 repository = "github.com/oxc-project/oxc"
 
 [[tools."npm:pnpm"]]
-version = "12.26.0"
-aube = { path = ".mise/locks/npm-pnpm/12.26.0", digest = "sha256:7be1eac0179874c1306bc0c02df97252cc0527278b776ae99fbdb1f1c7dc2f9d" }
+version = "12.28.0"
+aube = { path = ".mise/locks/npm-pnpm/12.28.0", digest = "sha256:2df3e2d796b8782a26cc8e4c38d807988f8e69c8d365b6b0ce79050d31e5844e" }
 backend = "npm:pnpm"
 specifiers = ["latest"]
 
@@ -439,14 +447,15 @@ url = "https://github.com/earendil-works/pi/releases/download/v1.8.0/pi-linux-x6
 url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/827051935"
 
 [[tools.pipx]]
-version = "1.19.3"
+version = "1.19.4"
 backend = "aqua:pypa/pipx"
 specifiers = ["latest"]
 
 [tools.pipx."platforms.linux-x64"]
-checksum = "sha256:dab2d8942088008e3fc9e7d7b20a4618df210e6af1f8fe6d277d9177f65f8f1f"
-url = "https://github.com/pypa/pipx/releases/download/1.19.3/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/842113480"
+checksum = "sha256:174fa1f30fc00ded76940dcf86911843d349c8b5ecd2d8c126c73888b0837a7e"
+checksum_source = "mise-versions"
+url = "https://github.com/pypa/pipx/releases/download/1.19.4/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/853842845"
 
 [[tools."pipx:check-jsonschema"]]
 version = "0.40.0"
@@ -524,13 +533,13 @@ url = "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.6.0/stylua-l
 url_api = "https://api.github.com/repos/JohnnyMorganz/StyLua/releases/assets/628184959"
 
 [[tools.usage]]
-version = "7.5.0"
+version = "7.6.0"
 backend = "packslip:github.com/jdx/usage"
 specifiers = ["latest"]
 
 [tools.usage."platforms.linux-x64"]
-checksum = "sha256:b9968b6f7d94d5eae0541fba65f1eb5b7c01ba5c47b04654b4e1edcc73611cde"
-url = "https://github.com/jdx/usage/releases/download/v7.5.0/usage-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:52a3ccd6dc782c8a96dc16ee6984ff687f652f4f5467d5486dd4a2897a4f566b"
+url = "https://github.com/jdx/usage/releases/download/v7.6.0/usage-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
 repository_ids = { repository = "677629099" }
 
