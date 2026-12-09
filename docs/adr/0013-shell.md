@@ -1,5 +1,6 @@
 ---
 date: 2026-12-06
+superseded_by: ADR-0014
 ---
 
 # ADR-0013: Shell: fish to type, bash to script

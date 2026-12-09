@@ -1,0 +1,16 @@
+# bash is the login shell (ADR-0014). fish stays installed until every host
+# has rebooted into bash; then remove fish/ and mise/conf.d/fish.toml.
+[bootstrap.user]
+login_shell = "/usr/bin/bash"
+
+[dotfiles]
+"~/.bash_profile" = "../../bash/bash_profile.bash"
+"~/.bashrc" = "../../bash/bashrc.bash"
+"~/.inputrc" = "../../bash/inputrc"
+"~/.config/bash" = "../../bash"
+"~/.local/share/bash-completion/completions" = "../../bash/completions"
+
+# Fedora seeds ~/.bashrc and ~/.bash_profile from /etc/skel, and a link never
+# replaces a real file. Remove them only while they are unedited skel copies.
+[bootstrap.hooks.pre-dotfiles]
+run = 'for f in .bashrc .bash_profile; do if [ -f "$HOME/$f" ] && [ ! -L "$HOME/$f" ] && cmp -s "/etc/skel/$f" "$HOME/$f"; then rm "$HOME/$f"; fi; done'
