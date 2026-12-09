@@ -10,5 +10,10 @@
   "ui_font": "Inter",
   "font_ligatures": false,
   "clipboard_write": true,
-  "telemetry": false
+  "telemetry": false,
+  "layouts": {
+    "odsod-main": {
+      "sidebar_button": "hide"
+    }
+  }
 }
