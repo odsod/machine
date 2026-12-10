@@ -32,10 +32,10 @@ local function apply_first_code_action(bufnr, action_kind)
     return
   end
 
-  local params = vim.lsp.util.make_range_params(0)
+  local params = vim.lsp.util.make_range_params(0, clients[1].offset_encoding)
   params.context = {
     only = { action_kind },
-    diagnostics = vim.diagnostic.get(bufnr),
+    diagnostics = vim.lsp.diagnostic.from(vim.diagnostic.get(bufnr)),
     triggerKind = vim.lsp.protocol.CodeActionTriggerKind.Invoked,
   }
 

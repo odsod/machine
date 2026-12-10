@@ -2,20 +2,14 @@ local M = {}
 local save_actions = require("odsod.lsp.save_actions")
 
 function M.setup()
-  -- Global defaults for all LSP servers.
-  vim.lsp.config("*", {
-    root_markers = { ".jj", ".git" },
-  })
-
-  -- Enable all servers
+  -- Each lsp/<name>.lua holds the full server config (no nvim-lspconfig).
   vim.lsp.enable({
     "ty",
     "ruff",
     "oxfmt",
     "oxlint",
-    "tsgo",
+    "tsc",
     "bashls",
-    "fish_lsp",
     "lua_ls",
     "gopls",
     "yamlls",

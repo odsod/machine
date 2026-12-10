@@ -1,3 +1,5 @@
 return {
-  root_markers = { "pyproject.toml", ".jj", ".git" },
+  cmd = { "ty", "server" },
+  filetypes = { "python" },
+  root_markers = { { "ty.toml", "pyproject.toml" }, { ".jj", ".git" } },
 }
