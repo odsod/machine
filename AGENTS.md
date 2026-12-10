@@ -78,8 +78,9 @@
 - `gh-stack`: pinned in `mise.lock` and symlinked by `tools:link` to
   `~/.local/share/gh/extensions/gh-stack`. Never run
   `gh extension install github/gh-stack` (the two writers fight).
-- `slackcli`: never run `slackcli update`, even when the skill suggests it
-  (replaces the mise binary and desyncs `mise.lock`).
+- Upstream skills that fight mise (own installs or self-updates): patch them
+  with `patches` in `[skills]` (files in `agents/patches/`, `git diff` paths
+  relative to the skill). A bump fails when a patch stops applying: refresh it.
 - Desktop apps: pin RPM-only apps in `[vars]` in `mise/conf.d/<app>.toml`; use
   `http:` tools in `mise.toml` for direct downloads.
 - odsod-daemon: the `odsod/daemon` repo owns the daemon, its global
