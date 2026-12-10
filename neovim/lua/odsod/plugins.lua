@@ -15,7 +15,6 @@ function M.setup()
     "https://github.com/shaunsingh/nord.nvim",
     "https://github.com/nvim-tree/nvim-tree.lua",
     "https://github.com/ibhagwan/fzf-lua",
-    "https://github.com/numToStr/Comment.nvim",
     "https://github.com/nvim-treesitter/nvim-treesitter",
   })
 
@@ -43,9 +42,6 @@ function M.setup()
   -- Fuzzy finder
   require("odsod.ui.fzf").setup()
 
-  -- Comments
-  require("Comment").setup({})
-
   -- Treesitter
   local ts = require("nvim-treesitter")
   ts.setup()
@@ -58,6 +54,12 @@ function M.setup()
     "proto",
     "python",
     "yaml",
+  })
+  -- nvim-treesitter (main) installs parsers but does not start highlighting.
+  vim.api.nvim_create_autocmd("FileType", {
+    callback = function(ev)
+      pcall(vim.treesitter.start, ev.buf)
+    end,
   })
 end
 
