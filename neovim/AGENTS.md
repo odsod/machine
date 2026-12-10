@@ -2,7 +2,7 @@
 
 ## Conventions
 
-- Target native Neovim 0.11+ built-ins before adding plugins.
+- Target native Neovim 0.13+ built-ins before adding plugins.
 - Keep `init.lua` thin; place modules under `lua/odsod/` (`odsod.core.*`,
   `odsod.ui.*`, `odsod.lsp.*`) and per-server overrides in `lsp/<server>.lua`.
 - Configure global LSP defaults with `vim.lsp.config("*", ...)` and activate

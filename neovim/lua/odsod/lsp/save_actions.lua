@@ -77,7 +77,7 @@ function M.setup(bufnr)
   vim.b[bufnr].lsp_save_actions = true
 
   vim.api.nvim_create_autocmd("BufWritePre", {
-    buffer = bufnr,
+    buf = bufnr,
     callback = function()
       local filetype = vim.bo[bufnr].filetype
       local import_action = import_action_by_filetype[filetype]

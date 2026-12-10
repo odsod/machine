@@ -218,8 +218,6 @@ source = "github:anthropics/skills"
 source = "github:shaharia-lab/slackcli"
 path = "plugins/slackcli/skills/slackcli"
 version = "latest"
-# The global config root is ~, so patch paths start there.
-patches = ["~/Code/github.com/odsod/machine/agents/patches/slackcli.patch"]
 
 [env]
 _.source = "{{ config_source | canonicalize | dirname }}/env.sh"

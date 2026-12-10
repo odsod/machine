@@ -4,7 +4,6 @@ function M.setup()
   local opt = vim.opt
   opt.cursorline = true
   opt.expandtab = true
-  opt.hidden = true
   opt.ignorecase = true
   opt.number = true
   opt.shiftwidth = 2
@@ -14,7 +13,7 @@ function M.setup()
   opt.wildmode = "list:longest,full"
   opt.shortmess = "atI"
   opt.mouse = ""
-  opt.autoread = true
+  opt.updatetime = 250
 end
 
 return M

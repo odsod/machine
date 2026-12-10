@@ -59,7 +59,11 @@ local function lsp_segment()
   for _, client in ipairs(clients) do
     names[#names + 1] = client.name
   end
-  return " lsp:" .. table.concat(names, ",")
+  local progress = vim.ui.progress_status()
+  if progress ~= "" then
+    progress = " " .. progress
+  end
+  return " lsp:" .. table.concat(names, ",") .. progress
 end
 
 local function statusline()
