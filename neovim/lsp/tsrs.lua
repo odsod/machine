@@ -1,6 +1,6 @@
--- TypeScript 7 (native Go port) serves LSP from tsc itself.
+-- tsrs: Rust port of the TypeScript 7 language server (oxc-project/tsrs).
 return {
-  cmd = { "tsc", "--lsp", "--stdio" },
+  cmd = { "tsrs", "--lsp", "--stdio" },
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
   root_markers = { { "tsconfig.json", "jsconfig.json", "package.json" }, { ".jj", ".git" } },
 }

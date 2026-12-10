@@ -8,7 +8,7 @@ function M.setup()
     "ruff",
     "oxfmt",
     "oxlint",
-    "tsc",
+    "tsrs",
     "bashls",
     "lua_ls",
     "gopls",

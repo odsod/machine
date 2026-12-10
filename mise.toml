@@ -115,6 +115,7 @@ stylua = "latest"
 "npm:oxfmt" = { version = "latest", node = "26" }
 "npm:oxlint" = { version = "latest", node = "26" }
 "npm:pnpm" = "latest"
+"npm:tsrs" = { version = "latest", node = "26" }
 "npm:typescript" = { version = "latest", node = "26" }
 "npm:yaml-language-server" = { version = "latest", node = "26" }
 
