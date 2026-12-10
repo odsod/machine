@@ -418,6 +418,15 @@ specifiers = ["latest"]
 [tools."npm:pnpm".provenance]
 repository = "github.com/pnpm/pnpm"
 
+[[tools."npm:tsrs"]]
+version = "7.1.0-rc.3"
+aube = { path = ".mise/locks/npm-tsrs/7.1.0-rc.3", digest = "sha256:dab9f4366a2edd597f16b1cc1b3a46908b815c56af806f9c77cd3f4c01d6a2a6" }
+backend = "npm:tsrs"
+specifiers = ["latest"]
+
+[tools."npm:tsrs".provenance]
+repository = "github.com/oxc-project/tsrs"
+
 [[tools."npm:typescript"]]
 version = "7.0.2"
 aube = { path = ".mise/locks/npm-typescript/7.0.2", digest = "sha256:3d06b3b23564c68cdad7815c356edb1506fab1c42bfb8c54234134fd9650ec17" }
