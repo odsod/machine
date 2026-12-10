@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Log gcloud in on a Herdr machine with no browser. The remote gcloud waits
+# with --no-browser; this computer runs --remote-bootstrap, opens the browser
+# for consent, and the callback line goes back over hc. No credential file
+# leaves the remote machine.
+#
+# Usage: gcloud-auth-login <machine> [adc]
+set -euo pipefail
+
+if [ $# -lt 1 ] || [ $# -gt 2 ] || { [ $# -eq 2 ] && [ "$2" != adc ]; }; then
+  echo "usage: gcloud-auth-login <machine> [adc]" >&2
+  exit 2
+fi
+machine=$1
+sub=(auth login)
+[ "${2:-}" = adc ] && sub=(auth application-default login)
+
+log() { echo "[gcloud-auth-login] $*" >&2; }
+
+remote=$(hc run --bg --json --no-notify --on "$machine" -- gcloud "${sub[@]}" --no-browser | jq -r .address)
+tmp=$(mktemp -d)
+trap 'hc kill "$remote" >/dev/null 2>&1 || true; hc rm "$remote" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+
+# Read first: wait --output only sees text printed after it starts.
+url_in() { hc read "$remote" --lines 100 | grep -o 'https://accounts.google.com[^" ]*' | head -1 || true; }
+url=$(url_in)
+if [ -z "$url" ]; then
+  hc wait "$remote" --output accounts.google.com --timeout 60 >/dev/null || true
+  url=$(url_in)
+fi
+if [ -z "$url" ]; then
+  log "No consent URL from gcloud on $machine. Its output:"
+  hc read "$remote" --lines 100 >&2
+  exit 1
+fi
+
+# Run in this terminal so gcloud's prompt and the browser reach the person;
+# script(1) keeps a real tty and saves the output.
+log "Approve the login in the browser."
+script -qfec "$(printf '%q ' gcloud "${sub[@]}" --remote-bootstrap="$url")" "$tmp/local"
+line=$(grep -ao 'https://localhost:[0-9]*/?[^ "[:cntrl:]]*' "$tmp/local" | head -1 || true)
+if [ -z "$line" ]; then
+  log "No callback line from the local gcloud."
+  exit 1
+fi
+
+hc send "$remote" "$line" >/dev/null
+hc wait "$remote" --timeout 120 >/dev/null || true
+hc read "$remote" --lines 20 | grep -v -e 'accounts.google.com' -e 'localhost:' >&2 || true
