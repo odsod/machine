@@ -1,4 +1,7 @@
 return {
+  cmd = { "gopls" },
+  filetypes = { "go", "gomod", "gowork", "gotmpl" },
+  root_markers = { { "go.work" }, { "go.mod" }, { ".jj", ".git" } },
   settings = {
     gopls = {
       gofumpt = true,
