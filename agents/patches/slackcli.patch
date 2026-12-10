@@ -1,0 +1,55 @@
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -1,6 +1,6 @@
+ ---
+ name: slackcli
+-description: Read, send, search, and manage Slack workspaces with the slackcli binary. Installs slackcli if missing and checks or proposes authentication first. Use whenever the user mentions Slack or pastes a slack.com link.
++description: Read, send, search, and manage Slack workspaces with the slackcli binary. Checks that slackcli is installed and checks or proposes authentication first. Use whenever the user mentions Slack or pastes a slack.com link.
+ argument-hint: "[what to do in Slack]"
+ ---
+ 
+@@ -15,25 +15,10 @@
+ command -v slackcli && slackcli --version
+ ```
+ 
+-Passes: go to phase 2. Fails: first check `ls ~/.local/bin/slackcli` (installed
+-but off `PATH`; fix `PATH`, do not reinstall). Otherwise ask the user with
+-AskUserQuestion before installing. Never `sudo`, never system directories.
+-
+-- **Homebrew** (recommended if `brew` exists): `brew tap shaharia-lab/tap && brew install slackcli`
+-- **Binary to `~/.local/bin`**: asset from `uname -sm`: Linux x86_64
+-  `slackcli-linux`, Linux arm64 `slackcli-linux-arm64`, Darwin x86_64
+-  `slackcli-macos`, Darwin arm64 `slackcli-macos-arm64`.
+-  ```bash
+-  A=slackcli-linux; B=https://github.com/shaharia-lab/slackcli/releases/latest/download; T=$(mktemp -d)
+-  curl -fsSL "$B/$A" -o "$T/$A" && curl -fsSL "$B/checksums.txt" -o "$T/checksums.txt"
+-  (cd "$T" && grep " $A\$" checksums.txt | sha256sum -c -)   # macOS: shasum -a 256 -c
+-  chmod +x "$T/$A" && mkdir -p ~/.local/bin && mv "$T/$A" ~/.local/bin/slackcli
+-  ```
+-  Checksum mismatch: stop, do not install. Tell the user if `~/.local/bin` is not on `PATH`.
+-- **Windows**: point to https://github.com/shaharia-lab/slackcli/releases/latest (`slackcli-windows.exe`).
+-- **Skip**: stop and say what was not done.
+-
+-Confirm with `slackcli --version`.
++Passes: go to phase 2. Fails: mise installs slackcli
++(`github:shaharia-lab/slackcli` in the `machine` repo). Never install it
++another way. Tell the user to run `mise run apply` in the `machine` repo, and
++stop.
+ 
+ ## 2. Authenticated?
+ 
+@@ -52,10 +37,10 @@
+   for a `Browser` profile try `slackcli auth login-auto --headless` first, else
+   propose authentication (`hint` has the command). `unknown command`, or a last
+   line that is not JSON, means the binary predates `team info` or JSON errors:
+-  probe with `slackcli conversations list --limit=1` instead and, once
+-  authenticated, offer `slackcli update` (Homebrew: `brew upgrade slackcli`),
+-  since the reference in phase 3 describes the latest release. Other codes are
+-  not auth problems; report and continue.
++  probe with `slackcli conversations list --limit=1` instead and tell the user
++  the binary is behind the reference in phase 3. Never run `slackcli update`:
++  mise owns the binary (`mise run bump slackcli`). Other codes are not auth
++  problems; report and continue.
+ - Several workspaces and the request does not say which: ask, or use the
+   default and say so.
+ 
