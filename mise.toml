@@ -280,6 +280,7 @@ REPO_DIR = "{{ config_source | canonicalize | dirname }}"
 # Flatpak
 "flatpak:com.spotify.Client" = "latest"
 "flatpak:hu.irl.cameractrls" = "latest"
+"flatpak:org.jeffvli.feishin" = "latest"
 
 [bootstrap.users.odsod]
 group = "odsod"
