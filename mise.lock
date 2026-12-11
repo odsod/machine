@@ -212,6 +212,16 @@ checksum = "sha256:5ee3681db38a20fbe7189fdb3c32f245dc8c7fef3e14deb643a7cf80ef3db
 url = "https://github.com/ludviglundgren/qbittorrent-cli/releases/download/v2.3.0/qbittorrent-cli_2.3.0_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/ludviglundgren/qbittorrent-cli/releases/assets/460628304"
 
+[[tools."github:pimalaya/himalaya"]]
+version = "3.0.0"
+backend = "github:pimalaya/himalaya"
+specifiers = ["latest"]
+
+[tools."github:pimalaya/himalaya"."platforms.linux-x64"]
+checksum = "sha256:508514408465f03578b36d2c57e7ad5bbcfd023193931d7524a3a36664a2128b"
+url = "https://github.com/pimalaya/himalaya/releases/download/v3.0.0/himalaya.x86_64-linux.tgz"
+url_api = "https://api.github.com/repos/pimalaya/himalaya/releases/assets/796965050"
+
 [[tools."github:schpet/linear-cli"]]
 version = "4.1.0"
 backend = "github:schpet/linear-cli"
