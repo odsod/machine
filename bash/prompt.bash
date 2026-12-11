@@ -20,43 +20,18 @@ __prompt_vcs() {
   local dir=$PWD out
   while [[ -n $dir ]]; do
     if [[ -d $dir/.jj ]]; then
-      out=$(jj log -r @ --no-graph --ignore-working-copy -T 'separate(" ", change_id.shortest(8), bookmarks.map(|b| b.name()).join(" "), if(conflict, "[×]"), if(description == "", "[∅]"))' 2>/dev/null)
-      [[ -n $out ]] && __prompt_badge '129;161;193' " $out"
+      out=$(jj log -r @ --no-graph --ignore-working-copy -T 'separate(" ", change_id.shortest(8), bookmarks.map(|b| b.name()).join(" "))' 2>/dev/null)
+      [[ -n $out ]] && __prompt_badge '129;161;193' "$out"
       return
     fi
     if [[ -e $dir/.git ]]; then
       out=$(git branch --show-current 2>/dev/null)
       [[ -n $out ]] || out=$(git rev-parse --short HEAD 2>/dev/null)
-      [[ -n $out ]] && __prompt_badge '129;161;193' " $out"
+      [[ -n $out ]] && __prompt_badge '129;161;193' "$out"
       return
     fi
     dir=${dir%/*}
   done
-}
-
-__prompt_gcloud() {
-  local project=${CLOUDSDK_CORE_PROJECT-} cfg line
-  if [[ -z $project && -f ~/.config/gcloud/active_config ]]; then
-    read -r cfg <~/.config/gcloud/active_config
-    if [[ -n $cfg && -f ~/.config/gcloud/configurations/config_$cfg ]]; then
-      while IFS= read -r line; do
-        if [[ $line == "project = "* ]]; then
-          project=${line#project = }
-          break
-        fi
-      done <~/.config/gcloud/configurations/config_"$cfg"
-    fi
-  fi
-  [[ -n $project ]] && __prompt_badge '129;161;193' "󱇶  $project"
-}
-
-__prompt_docker() {
-  local ctx=${DOCKER_CONTEXT-} json
-  if [[ -z $ctx && -f ~/.docker/config.json ]]; then
-    IFS= read -r -d '' json <~/.docker/config.json
-    [[ $json =~ \"currentContext\"[[:space:]]*:[[:space:]]*\"([^\"]+)\" ]] && ctx=${BASH_REMATCH[1]}
-  fi
-  [[ -n $ctx && $ctx != default ]] && __prompt_badge '136;192;208' " $ctx"
 }
 
 # A prompt at the top of the screen gets no empty line above it: the first
@@ -87,14 +62,7 @@ __prompt() {
   __c '235;203;139'
   __ps1+="$REPLY${PWD/#"$HOME"/\~}"
   __prompt_vcs
-  [[ -n ${VIRTUAL_ENV-} ]] && __prompt_badge '163;190;140' " ${VIRTUAL_ENV##*/}"
-
-  local tf_ws=${TF_WORKSPACE-}
-  [[ -z $tf_ws && -f .terraform/environment ]] && read -r tf_ws <.terraform/environment
-  [[ -n $tf_ws && $tf_ws != default ]] && __prompt_badge '180;142;173' " $tf_ws"
-
-  __prompt_gcloud
-  __prompt_docker
+  [[ -n ${VIRTUAL_ENV-} ]] && __prompt_badge '163;190;140' "${VIRTUAL_ENV##*/}"
 
   # Execution duration (>= 2 s)
   if [[ -n $duration ]] && ((duration >= 2000)); then
