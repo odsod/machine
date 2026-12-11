@@ -35,14 +35,14 @@ url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1
 url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/859219671"
 
 [[tools."aqua:astral-sh/ty"]]
-version = "1.3.0"
+version = "1.4.0"
 backend = "aqua:astral-sh/ty"
 specifiers = ["latest"]
 
 [tools."aqua:astral-sh/ty"."platforms.linux-x64"]
-checksum = "sha256:34f62e8e200cbfd73b360b5ac499b6607afc3295e0edb451578f22161f5ef26e"
-url = "https://github.com/astral-sh/ty/releases/download/1.3.0/ty-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/847476503"
+checksum = "sha256:73f8cb4e670ea6467568dc3d2314b8180794b32fe8cfa61e983465df8598dc15"
+url = "https://github.com/astral-sh/ty/releases/download/1.4.0/ty-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/862406911"
 provenance = "github-attestations"
 
 [[tools."aqua:jdx/mise"]]
@@ -77,24 +77,24 @@ url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/828462891"
 provenance = "minisign"
 
 [[tools.claude]]
-version = "2.1.341"
+version = "2.1.345"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:524fc7cbeff59b7a862634f3aabe953f3597c8c381fab92e1ffaf06e149c483f"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.341/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/856635621"
+checksum = "sha256:51a298e7c13d1665b51c1515db0dcd66e78b7284bc044e277a3dac49bbf6cf91"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.345/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/861754876"
 
 [[tools.codex]]
-version = "0.176.0"
+version = "0.177.0"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools.codex."platforms.linux-x64"]
-checksum = "sha256:e8f305734e438d802d01acf23e05583025c0469b83816fb7012a26fb2bf83c1e"
-url = "https://github.com/openai/codex/releases/download/rust-v0.176.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/862058044"
+checksum = "sha256:7bf8e24fce34ac461b4b4feb99030831ed083ee39c3a326faadf57b75eefae14"
+url = "https://github.com/openai/codex/releases/download/rust-v0.177.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/863005750"
 
 [[tools.eza]]
 version = "0.23.5"
@@ -149,14 +149,14 @@ checksum = "sha256:f1e20a5f24164526fca490be51be6314d8281cb812c14e471f8f98c690a09
 url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-595.0.0-linux-x86_64.tar.gz"
 
 [[tools.gh]]
-version = "2.106.1"
+version = "2.107.0"
 backend = "aqua:cli/cli"
 specifiers = ["latest"]
 
 [tools.gh."platforms.linux-x64"]
-checksum = "sha256:1bbab1a7006c882dcfb729ea48dd592958b0a681b38da26692018f941955266d"
-url = "https://github.com/cli/cli/releases/download/v2.106.1/gh_2.106.1_linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/cli/cli/releases/assets/829690864"
+checksum = "sha256:3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270"
+url = "https://github.com/cli/cli/releases/download/v2.107.0/gh_2.107.0_linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/cli/cli/releases/assets/862566893"
 provenance = "github-attestations"
 
 [[tools."github:Feel-ix-343/markdown-oxide"]]
@@ -410,8 +410,8 @@ specifiers = ["latest"]
 repository = "github.com/oxc-project/oxc"
 
 [[tools."npm:pnpm"]]
-version = "12.28.0"
-aube = { path = ".mise/locks/npm-pnpm/12.28.0", digest = "sha256:2df3e2d796b8782a26cc8e4c38d807988f8e69c8d365b6b0ce79050d31e5844e" }
+version = "12.29.0"
+aube = { path = ".mise/locks/npm-pnpm/12.29.0", digest = "sha256:182ba4bfa142a6be9efaaebef0e34e911d94bc0a616d06670b4e7b32f095d6cf" }
 backend = "npm:pnpm"
 specifiers = ["latest"]
 
@@ -443,14 +443,14 @@ specifiers = ["latest"]
 repository = "github.com/redhat-developer/yaml-language-server"
 
 [[tools.pi]]
-version = "1.9.0"
+version = "1.9.1"
 backend = "aqua:earendil-works/pi"
 specifiers = ["latest"]
 
 [tools.pi."platforms.linux-x64"]
-checksum = "sha256:fd0226bf0c1d11de33d7915d61fabc06f06c0549e9a5f2d4d936636a0293e842"
-url = "https://github.com/earendil-works/pi/releases/download/v1.9.0/pi-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/857194989"
+checksum = "sha256:14ec898a01f6d0b7ab5a7ce4f91727a34f643ad4061bf1da33bdf3b9a0b242a0"
+url = "https://github.com/earendil-works/pi/releases/download/v1.9.1/pi-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/862390869"
 
 [[tools.pipx]]
 version = "1.20.0"
