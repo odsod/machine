@@ -32,24 +32,8 @@
   (NFS automount). `Scan <date>.pdf` files have no text layer: OCR page 1
   (`pdftoppm -r 100 -f 1 -l 1` + `tesseract -l swe+eng`) to find a document.
 - Web: `defuddle parse <url> --md --frontmatter -l en` first.
-- Interactive or auth sites: plain `agent-browser`. It attaches to the shared
-  AgentBrowser Chrome: shared logins, one pinned tab per session (its
-  `launched browser` line still means it attached).
-  - Always pass
-    `--session "$(agent-browser session id --scope worktree --prefix <role>)"`.
-    After the first `open`, run `tab keep live`: clicks in a background tab
-    can miss. When done, run `tab close`, then `close`.
-  - Need the user (BankID, CAPTCHA, a choice): run
-    `agent-browser-chrome attention --session <s> --message "<what to do>"`,
-    say it in chat too, then `wait --url '<glob>' --timeout 300000`.
-  - Attach fails: Chrome starts on demand, so run
-    `agent-browser-chrome start`, then retry.
-  - Each host has its own AgentBrowser Chrome and logins; a session starts on
-    your host's. User says "use my laptop browser": run
-    `agent-browser-chrome use <host> --session <s>` (`<host>` from
-    `hc machine ls`, or `hostname` to come back). It moves the current URL to
-    a new tab there; `attention` follows. After `close`, the next session
-    starts on your host again.
+- Interactive or auth sites: plain `agent-browser` on the shared AgentBrowser
+  Chrome. Load `/agent-browser` first.
 - Public URL for a local port: `tailscale funnel --bg --https=8443 <port>`;
   stop with `tailscale funnel --https=8443 off`. Never `cloudflared` or `ngrok`.
 - No cloud Artifacts: write repo deliverables where asked and temp files in
