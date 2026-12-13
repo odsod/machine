@@ -176,6 +176,15 @@ url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v{{ ver
 version_list_url = "https://api.github.com/repos/obsidianmd/obsidian-releases/releases?per_page=20"
 version_expr = 'fromJSON(body) | filter({ any(#.assets, { #.name startsWith "Obsidian-" && #.name endsWith ".AppImage" }) }) | map({ trimPrefix(#.tag_name, "v") })'
 
+# Music Assistant desktop app (client for http://music.lan). Its release tags
+# have no "v" prefix.
+[tools."http:music-assistant"]
+version = "latest"
+version_order = "semver"
+url = "https://github.com/music-assistant/desktop-app/releases/download/{{ version }}/Music.Assistant_{{ version }}_amd64.AppImage"
+version_list_url = "https://api.github.com/repos/music-assistant/desktop-app/releases?per_page=20"
+version_expr = 'fromJSON(body) | filter({ !#.prerelease && any(#.assets, { #.name endsWith "_amd64.AppImage" }) }) | map({ #.tag_name })'
+
 # No upstream version list: bump the version label by hand.
 [tools."http:gwscli"]
 version = "1.0.6"

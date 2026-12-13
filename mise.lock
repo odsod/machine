@@ -303,6 +303,15 @@ specifiers = ["latest"]
 checksum = "sha256:c2779a183d8dae5183e08a3492b7fcb24e95d5da26386428365a884a9c02066d"
 url = "https://releases.herdr.dev/core/0.1.23/herdr-core-linux-x86_64.tar.gz"
 
+[[tools."http:music-assistant"]]
+version = "0.8.2"
+backend = "http:music-assistant"
+specifiers = ["latest"]
+
+[tools."http:music-assistant"."platforms.linux-x64"]
+checksum = "blake3:714a2fec27e1e5220b7010452be4787a48f96ea0e8b0c45969e67c33b8b1d46a"
+url = "https://github.com/music-assistant/desktop-app/releases/download/0.8.2/Music.Assistant_0.8.2_amd64.AppImage"
+
 [[tools."http:obsidian"]]
 version = "1.15.1"
 backend = "http:obsidian"
