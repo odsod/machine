@@ -106,6 +106,17 @@ checksum = "sha256:35c70c5c43c29108075e58b893234c67ef585f0b53a7eaf8e9e7d4eec9f33
 url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228887"
 
+[[tools.fnox]]
+version = "1.52.0"
+backend = "packslip:github.com/jdx/fnox"
+specifiers = ["latest"]
+
+[tools.fnox."platforms.linux-x64"]
+checksum = "sha256:5263f0ce4cfdebc9f7461baddfd3ff1303f75395ec549f412872aa2d9966ee48"
+url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
+repository_ids = { repository = "1078762196" }
+
 [[tools."forgejo:gitea/tea"]]
 version = "0.16.0"
 backend = "forgejo:gitea/tea"
@@ -190,18 +201,6 @@ url = "https://github.com/github/gh-stack/releases/download/v0.3.0/linux-amd64"
 url_api = "https://api.github.com/repos/github/gh-stack/releases/assets/679826777"
 provenance = "github-attestations"
 
-[[tools."github:googleworkspace/cli"]]
-version = "0.22.5"
-backend = "github:googleworkspace/cli"
-specifiers = ["latest"]
-
-[tools."github:googleworkspace/cli"."platforms.linux-x64"]
-checksum = "sha256:de78ecdbd2f1a84cca0063a7ecbc440240fc14b6ebccbb17f4646b792a8c5c1f"
-url = "https://github.com/googleworkspace/cli/releases/download/v0.22.5/google-workspace-cli-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/googleworkspace/cli/releases/assets/385726985"
-provenance = "github-attestations"
-provenance_verified = true
-
 [[tools."github:ludviglundgren/qbittorrent-cli"]]
 version = "2.3.0"
 backend = "github:ludviglundgren/qbittorrent-cli"
@@ -276,6 +275,15 @@ specifiers = ["latest"]
 version = "0.12.0"
 backend = "go:mvdan.cc/gofumpt"
 specifiers = ["latest"]
+
+[[tools."http:gwscli"]]
+version = "1.0.6"
+backend = "http:gwscli"
+specifiers = ["1.0.6"]
+
+[tools."http:gwscli"."platforms.linux-x64"]
+checksum = "blake3:745ce9b8d12e5328c02ede19d734e95af9ceeb7cbfd5f9b0366f746b14109001"
+url = "https://dl.google.com/workspace-cli/linux/gwscli"
 
 [[tools."http:herdr-app"]]
 version = "0.1.21"
