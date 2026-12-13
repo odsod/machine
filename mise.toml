@@ -127,7 +127,6 @@ sudo install -m 0755 "$(mise where github:fish-shell/fish-shell)/fish" /usr/loca
 """ } }
 # tools:link links the install dir as a local gh extension.
 "github:github/gh-stack" = { version = "latest", bin = "gh-stack" }
-"github:googleworkspace/cli" = "latest"
 "github:ludviglundgren/qbittorrent-cli" = "latest"
 "github:pimalaya/himalaya" = "latest"
 "github:schpet/linear-cli" = "latest"
@@ -176,6 +175,12 @@ version_order = "semver"
 url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v{{ version }}/Obsidian-{{ version }}.AppImage"
 version_list_url = "https://api.github.com/repos/obsidianmd/obsidian-releases/releases?per_page=20"
 version_expr = 'fromJSON(body) | filter({ any(#.assets, { #.name startsWith "Obsidian-" && #.name endsWith ".AppImage" }) }) | map({ trimPrefix(#.tag_name, "v") })'
+
+# No upstream version list: bump the version label by hand.
+[tools."http:gwscli"]
+version = "1.0.6"
+url = "https://dl.google.com/workspace-cli/linux/gwscli"
+bin = "gwscli"
 
 # Herdr app and herdr-core: releases.herdr.dev only. latest.json names the
 # newest version; manifest.json holds each target's sha256. env.sh turns off
