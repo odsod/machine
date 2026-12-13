@@ -7,12 +7,18 @@
 #     Start the service and raise the window (Meta+1).
 #   agent-browser-chrome start
 #     Start the service only (idempotent). Agents use this.
+#   agent-browser-chrome use <host> --session <name>
+#     Point the session at the AgentBrowser Chrome on <host> (this host or an
+#     `hc machine ls` name). Moves the current URL to a new tab there. A remote
+#     browser is reached through an SSH forward on a fixed local port.
 #   agent-browser-chrome attention --session <name> --message <text>
-#     Keep the session's tab live and show a desktop notification. Show brings
-#     that tab to the front and raises the window. Returns at once.
+#     Keep the session's tab live and show a desktop notification on the host
+#     of the session's browser. Show brings that tab to the front and raises
+#     the window. Returns at once.
 set -eu
 
 UNIT=agent-browser-chrome.service
+PORT=9223
 # tab keep live needs 0.45.0. A repo that pins an older agent-browser gets
 # a clear error instead of a misread tab label.
 MIN_VERSION=0.45.0
@@ -26,17 +32,73 @@ check_version() {
   fi
 }
 
-start() {
-  systemctl --user start "$UNIT"
+wait_port() {
   for _ in $(seq 1 50); do
-    curl -s http://localhost:9223/json/version >/dev/null 2>&1 && return 0
+    curl -sf "http://127.0.0.1:$1/json/version" >/dev/null 2>&1 && return 0
     sleep 0.2
   done
-  echo "agent-browser-chrome: Chrome did not answer on port 9223" >&2
+  echo "agent-browser-chrome: no browser answered on port $1" >&2
   exit 1
 }
 
-attention() {
+start() {
+  systemctl --user start "$UNIT"
+  wait_port "$PORT"
+}
+
+# The local port that reaches the browser on host $1: 9223 here, a fixed
+# port per remote host otherwise.
+host_port() {
+  if [ "$1" = "$(hostname)" ]; then
+    echo "$PORT"
+  else
+    echo $((9300 + $(printf %s "$1" | cksum | cut -d' ' -f1) % 100))
+  fi
+}
+
+# Start the browser on host $1 and print the local port that reaches it.
+browser_port() {
+  host="$1"
+  port="$(host_port "$host")"
+  if [ "$port" = "$PORT" ]; then
+    start
+    echo "$port"
+    return
+  fi
+  target="$(hc machine ls --json | jq -r --arg h "$host" \
+    '.machines[] | select(.name == $h and (.via | not)) | .target')"
+  if [ -z "$target" ]; then
+    echo "agent-browser-chrome: $host is not this host or an SSH machine in hc machine ls" >&2
+    exit 1
+  fi
+  hc exec --on "$host" -- agent-browser-chrome start >/dev/null
+  forward="agent-browser-forward-$host"
+  if ! systemctl --user is-active --quiet "$forward"; then
+    systemctl --user reset-failed "$forward" 2>/dev/null || true
+    systemd-run --user --unit="$forward" --collect --quiet \
+      -p Restart=always -p RestartSec=5 \
+      ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes \
+      -o ServerAliveInterval=15 -L "127.0.0.1:$port:127.0.0.1:$PORT" "$target"
+  fi
+  wait_port "$port"
+  echo "$port"
+}
+
+# The host of the browser that session $1 uses.
+session_host() {
+  port="$(agent-browser --session "$1" get cdp-url | sed -E 's|^[a-z]+://[^:]+:([0-9]+).*|\1|')"
+  if [ "$port" = "$PORT" ]; then
+    hostname
+    return
+  fi
+  for host in $(hc machine ls --json | jq -r '.machines[].name'); do
+    [ "$(host_port "$host")" = "$port" ] && echo "$host" && return
+  done
+  echo "agent-browser-chrome: no host uses port $port" >&2
+  exit 1
+}
+
+parse_args() {
   session=
   message=
   while [ $# -gt 0 ]; do
@@ -55,27 +117,61 @@ attention() {
       ;;
     esac
   done
+}
+
+use() {
+  host="${1:-}"
+  [ $# -gt 0 ] && shift
+  parse_args "$@"
+  if [ -z "$host" ] || [ -z "$session" ]; then
+    echo "usage: agent-browser-chrome use <host> --session <name>" >&2
+    exit 2
+  fi
+  check_version
+  url="$(agent-browser --session "$session" get url 2>/dev/null)" || url=
+  case "$url" in
+  http*) ;;
+  *) url=about:blank ;;
+  esac
+  port="$(browser_port "$host")"
+  agent-browser --session "$session" tab close >/dev/null 2>&1 || true
+  agent-browser --session "$session" close >/dev/null 2>&1 || true
+  agent-browser --session "$session" connect "$port" >/dev/null
+  agent-browser --session "$session" tab new "$url" >/dev/null
+  agent-browser --session "$session" tab keep live >/dev/null
+  echo "$session now uses the browser on $host ($url)"
+}
+
+attention() {
+  parse_args "$@"
   if [ -z "$session" ] || [ -z "$message" ]; then
     echo "usage: agent-browser-chrome attention --session <name> --message <text>" >&2
     exit 2
   fi
   check_version
-  start
+  host="$(session_host "$session")"
+  [ "$host" = "$(hostname)" ] && start
   agent-browser --session "$session" tab keep live >/dev/null
   target="$(agent-browser --session "$session" tab list --json |
     jq -r '[.data.tabs[] | select(.active)][0].targetId // empty')"
   title="$(agent-browser --session "$session" get title 2>/dev/null || true)"
-  setsid "$0" _notify "${title:-Agent Browser}" "$message" "$session" "$target" \
-    </dev/null >/dev/null 2>&1 &
+  if [ "$host" = "$(hostname)" ]; then
+    setsid "$0" _notify "${title:-Agent Browser}" "$message" "$target" \
+      </dev/null >/dev/null 2>&1 &
+  else
+    hc exec --on "$host" -- systemd-run --user --collect --quiet \
+      agent-browser-chrome _notify "${title:-Agent Browser}" "$message" "$target"
+  fi
 }
 
-# Runs detached: wait for the click, then show the tab and raise the window.
+# Runs detached on the browser's host: wait for the click, then show the tab
+# and raise the window.
 notify() {
   action="$(notify-send --app-name "Agent Browser" --expire-time=0 \
     --action=default=Show "$1" "$2")"
   [ "$action" = default ] || exit 0
-  if [ -n "$4" ]; then
-    agent-browser --session "$3" tab "$4" >/dev/null 2>&1 || true
+  if [ -n "$3" ]; then
+    curl -s "http://127.0.0.1:$PORT/json/activate/$3" >/dev/null 2>&1 || true
   fi
   raise
 }
@@ -94,12 +190,16 @@ _notify)
   shift
   notify "$@"
   ;;
+use)
+  shift
+  use "$@"
+  ;;
 attention)
   shift
   attention "$@"
   ;;
 *)
-  echo "usage: agent-browser-chrome [start | attention --session <name> --message <text>]" >&2
+  echo "usage: agent-browser-chrome [start | use <host> --session <name> | attention --session <name> --message <text>]" >&2
   exit 2
   ;;
 esac

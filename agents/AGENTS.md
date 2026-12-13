@@ -44,6 +44,12 @@
     say it in chat too, then `wait --url '<glob>' --timeout 300000`.
   - Attach fails: Chrome starts on demand, so run
     `agent-browser-chrome start`, then retry.
+  - Each host has its own AgentBrowser Chrome and logins; a session starts on
+    your host's. User says "use my laptop browser": run
+    `agent-browser-chrome use <host> --session <s>` (`<host>` from
+    `hc machine ls`, or `hostname` to come back). It moves the current URL to
+    a new tab there; `attention` follows. After `close`, the next session
+    starts on your host again.
 - Public URL for a local port: `tailscale funnel --bg --https=8443 <port>`;
   stop with `tailscale funnel --https=8443 off`. Never `cloudflared` or `ngrok`.
 - No cloud Artifacts: write repo deliverables where asked and temp files in
