@@ -3,7 +3,7 @@
 # Plasma 6.8 and later: "shadow" selects a shadow-only KDecoration style.
 set -euo pipefail
 
-rules=(chrome-apps slack spotify keepassxc obsidian herdr-app agent-browser)
+rules=(chrome-apps slack spotify keepassxc obsidian herdr-app music-assistant agent-browser)
 
 write_rule() {
   local id=$1 description=$2 wmclass=$3 wmclassmatch=$4
@@ -22,13 +22,15 @@ write_rule() {
 # frame through the odsod KWin script. Spotify is a Flatpak that draws its own
 # UI but still gets a Breeze titlebar. KeePassXC (Qt) and Obsidian (Electron)
 # also get a Breeze titlebar that covers their own chrome. The Herdr app draws
-# its own titlebar (layout `titlebar: none`).
+# its own titlebar (layout `titlebar: none`). Music Assistant (WebKitGTK) gets
+# a Breeze titlebar above its own UI.
 write_rule chrome-apps "Window settings for Chrome app windows" '^chrome-.*__-' 3
 write_rule slack "Window settings for Slack" slack 1
 write_rule spotify "Window settings for Spotify" com.spotify.Client 1
 write_rule keepassxc "Window settings for KeePassXC" org.keepassxc.KeePassXC 1
 write_rule obsidian "Window settings for Obsidian" md.obsidian.Obsidian 1
 write_rule herdr-app "Window settings for Herdr" herdr-app 1
+write_rule music-assistant "Window settings for Music Assistant" music-assistant-companion 1
 
 # The AgentBrowser Chrome starts on demand for agents, so its windows open
 # minimized (minimizerule 3: apply initially). agent-browser-chrome raises it.
