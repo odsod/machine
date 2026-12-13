@@ -8,9 +8,13 @@
 unset ODSOD_MACHINE
 # shellcheck source=env.sh
 . ~/.profile
-# Drop the duplicate PATH entries that the second read adds.
+# Drop the duplicate PATH entries that the second read adds. Also drop the
+# parent's mise tool paths and session: with them, `mise activate` keeps the
+# shims first, and each tool call pays ~85 ms for the shim.
+unset __MISE_DIFF __MISE_SESSION __MISE_ORIG_PATH
 __path='' __dir=''
 while IFS= read -r -d : __dir; do
+  [[ $__dir == "$HOME"/.local/share/mise/installs/* ]] && continue
   [[ :$__path: == *:"$__dir":* ]] || __path+=${__path:+:}$__dir
 done <<<"$PATH:"
 PATH=$__path
