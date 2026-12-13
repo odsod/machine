@@ -81,8 +81,14 @@ replace = true
 "dnf:x265" = "latest"
 
 [tasks."media:setup"]
-description = "Install media codecs (ffmpeg swap, group upgrade)"
+description = "Install media codecs (ffmpeg swap, multimedia group)"
+# Install only: `dnf group upgrade` upgraded every group package on each apply
+# and once left KDE Frameworks half upgraded under a running Plasma.
 run = """
-sudo dnf swap -y ffmpeg-free ffmpeg --allowerasing || true
-sudo dnf group upgrade -y multimedia
+if rpm -q --quiet ffmpeg-free; then
+  sudo dnf swap -y ffmpeg-free ffmpeg --allowerasing
+fi
+if ! dnf -q group info multimedia 2>/dev/null | grep -q '^Installed *: yes'; then
+  sudo dnf group install -y multimedia
+fi
 """
