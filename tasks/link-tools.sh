@@ -31,6 +31,17 @@ obsidian="$(mise where http:obsidian)"
 link "$(echo "$obsidian"/Obsidian-*.AppImage)" "$bin/obsidian-app"
 # The obsidian wrapper extracts obsidian-cli next to the AppImage on first use.
 [ -e "$obsidian/obsidian-cli" ] && link "$obsidian/obsidian-cli" "$bin/obsidian-cli"
+music_assistant="$(mise where http:music-assistant)"
+link "$(echo "$music_assistant"/Music.Assistant_*.AppImage)" "$bin/music-assistant"
+# The launcher icon ships only inside the AppImage; extract it once per version.
+icon="$music_assistant/music-assistant-companion.png"
+if [ ! -e "$icon" ]; then
+  tmp="$(mktemp -d)"
+  (cd "$tmp" && "$bin/music-assistant" --appimage-extract usr/share/icons/hicolor/128x128/apps/music-assistant-companion.png >/dev/null)
+  install -m 644 "$tmp/squashfs-root/usr/share/icons/hicolor/128x128/apps/music-assistant-companion.png" "$icon"
+  rm -rf "$tmp"
+fi
+link "$icon" "$data/icons/hicolor/128x128/apps/music-assistant-companion.png"
 link "$(mise where http:herdr-app)/herdr-app.svg" "$data/icons/hicolor/scalable/apps/herdr-app.svg"
 # gh runs `gh stack` only from its extension dir. A symlinked dir is a local
 # extension, which `gh extension upgrade` refuses to touch.
