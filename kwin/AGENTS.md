@@ -43,6 +43,9 @@ and rounded corners, with no titlebar. Run `mise run kwin:window-rules`, or
   its own custom frame and window buttons.
 - `herdr-app`: exact `wmclass` match on `herdr-app`, the Wayland `app_id` the
   app sets for itself. The layout draws its own titlebar (`titlebar: none`).
+- `music-assistant`: exact `wmclass` match on `music-assistant-companion`, the
+  Wayland `app_id` of the Music Assistant desktop app. This drops its Breeze
+  titlebar.
 - `agent-browser`: exact `wmclass` match on `AgentBrowser`, the class the
   on-demand agent Chrome sets. Opens minimized (apply initially), not
   shadow-only; `agent-browser-chrome` raises it.
