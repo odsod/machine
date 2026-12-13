@@ -40,7 +40,7 @@ Close a worker as soon as its last unit is accepted.
 | Kind     | Default model              | Give it                                                                           | Do not give it alone                    | Context reset             |
 | -------- | -------------------------- | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------- |
 | `claude` | Opus 5.5                   | orchestrate, design, architecture                                                 | bulk or multimodal grind                | `/compact`, then `/clear` |
-| `codex`  | Sol 6.1                    | fallback for Opus 5.5 (unavailable, rate-limited, or stuck)                       | bulk or multimodal grind                | `/compact`, then `/new`   |
+| `codex`  | Sol 6.2                    | fallback for Opus 5.5 (unavailable, rate-limited, or stuck)                       | bulk or multimodal grind                | `/compact`, then `/new`   |
 | `agy`    | Gemini 4 Neon (Medium)     | co-design, write, adversarial review, multimodal or large corpus (fans subagents) | long-horizon orchestrate or merge       | `/compact`, then `/clear` |
 | `agy`    | Gemini 4 Hydrogen (Medium) | web research                                                                      | design, review, or write                | `/compact`, then `/clear` |
 | `pi`     | DeepSeek V4.1 Flash        | grind: implement, refactor, run tests and smoke tests                             | design or review without a second agent | `/new`                    |
@@ -191,9 +191,11 @@ Something you cannot close safely (unique work, a process the user owns): name i
 
 The orchestrator makes the final call. Implementation starts from `design.md` only.
 
+Co-design before the user reviews the plan, never after. The plan you present for approval (plan mode or a plan file) is the merged and checked `design.md`. Never put co-design in a plan as a step after approval.
+
 **Council.** For design, RFCs, or competing hypotheses. Not for a single-file edit. Start one worker per member, named `<team>-<role or hypothesis>`. Prime each member. Each writes `<role>.md`. The orchestrator checks the claims and writes one answer. No majority vote.
 
-**Isolated reviewer.** For an adversarial gate, or when each review must load fat style skills plus `AGENTS.md`. Not for one or two reviews, or when review is only "matches the brief." Use Gemini 4 Neon, Opus 5.5, or Sol 6.1, never `pi`. Never reuse the `codesign` agent: start a fresh one, so it does not defend a plan it wrote. Spawn it when the first implement unit lands. Prime it, and tell it to load the stack style skills, read `AGENTS.md` on the touched paths, write `review.md`, and stop. The orchestrator reads `review.md` and never loads the style corpus.
+**Isolated reviewer.** For an adversarial gate, or when each review must load fat style skills plus `AGENTS.md`. Not for one or two reviews, or when review is only "matches the brief." Use Gemini 4 Neon, Opus 5.5, or Sol 6.2, never `pi`. Never reuse the `codesign` agent: start a fresh one, so it does not defend a plan it wrote. Spawn it when the first implement unit lands. Prime it, and tell it to load the stack style skills, read `AGENTS.md` on the touched paths, write `review.md`, and stop. The orchestrator reads `review.md` and never loads the style corpus.
 
 **Review each stack apart.** A diff over backend and frontend gets one review unit per stack, never one review of the mixed diff. Each unit loads its stack's style skills and reads every `AGENTS.md` from the repo root down to each touched path. A data stack (dbt, Python, warehouse SQL) is a stack of its own.
 
