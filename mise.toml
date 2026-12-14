@@ -449,6 +449,6 @@ run = [
     "mise config ls >/dev/null",
     # This file is the global config on hosts and a project config in CI; pin
     # it as global so both check the same tools.
-    'MISE_GLOBAL_CONFIG_FILE="$REPO_DIR/mise.toml" mise lock --global --check',
+    'MISE_GLOBAL_CONFIG_FILE="$REPO_DIR/mise.toml" mise lock --global --check --quiet',
   ] },
 ]
