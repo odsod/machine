@@ -2,9 +2,7 @@
 Type=Application
 Name=Music Assistant
 Comment=Music Assistant desktop app
-# WebKitGTK DMA-BUF rendering blanks or freezes the window on Fedora
-# (music-assistant/desktop-app#207, #270).
-Exec=env WEBKIT_DISABLE_DMABUF_RENDERER=1 music-assistant
+Exec=music-assistant
 Icon=music-assistant-companion
 Terminal=false
 Categories=AudioVideo;Audio;Player;
