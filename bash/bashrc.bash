@@ -20,7 +20,7 @@ done <<<"$PATH:"
 PATH=$__path
 unset __path __dir
 
-[[ $- == *i* ]] || return
+if [[ $- != *i* ]]; then return; fi
 [[ -n ${CURSOR_AGENT-} ]] && return
 
 # Per-host history, as fish does. Write each command at once.
