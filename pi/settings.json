@@ -2,8 +2,7 @@
   "defaultProvider": "opencode-go",
   "defaultModel": "deepseek-v4.1-flash",
   "modelThinkingLevels": {
-    "opencode-go/deepseek-v4.1-flash": "high",
-    "opper/deepinfra/deepseek-v4.1-flash-1017": "high"
+    "opencode-go/deepseek-v4.1-flash": "high"
   },
   "theme": "nord-claude",
   "quietStartup": true,
