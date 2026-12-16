@@ -6,8 +6,8 @@ lockfile_version = 6
 source = "github:schpet/linear-cli"
 path = "skills/linear-cli"
 version = "latest"
-tag = "v4.1.0"
-commit = "da42f569a842b7cba29198d544dfc5349f6e48df"
+tag = "v4.2.2"
+commit = "753b96ed57e1d3b2c7781441752382a54f3a7052"
 checksum = "blake3:219df0fa70e0df23cd6f292b3b1fe8cbfb3a2e49d9a9ce1f5999a5e2892d4872"
 
 [[skills.skill-creator]]
@@ -25,14 +25,14 @@ commit = "4f8a03f5aa7cae65e4d107b4b0dc325319c79350"
 checksum = "blake3:33e8a8524a215445dc266e6dcefe106cbe60994f5c1bbdc0eb62bb06490bfdfd"
 
 [[tools.antigravity-cli]]
-version = "1.5.30"
+version = "1.5.32"
 backend = "aqua:google-antigravity/antigravity-cli"
 specifiers = ["latest"]
 
 [tools.antigravity-cli."platforms.linux-x64"]
-checksum = "sha256:716f4af3c71492cb6b42a71bce39cce7f861c301f6919ba5348c295adb036060"
-url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.30/agy_cli_linux_x64.tar.gz"
-url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/869181953"
+checksum = "sha256:e27ebe5049e0dd31d5d7340ac02375e15cacc892e879050343ad2446ffb35a5b"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.32/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/889107120"
 
 [[tools."aqua:astral-sh/ty"]]
 version = "1.4.0"
@@ -46,24 +46,24 @@ url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/862406911"
 provenance = "github-attestations"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.7"
+version = "2026.12.9"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.7"]
+specifiers = ["2026.12.9"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha512:ab5bc0727ea65a30683c64549f08d141988f94379496216dd1c86f632eca83826b833e5148988e5a29d518548e493e54bf8c1192b6ba3957e06fadc58cebcf25"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.7/mise-v2026.12.7-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/869849499"
+checksum = "sha512:205ba6a88b28aeddc05c3f0b313c49a406d158156383521af8dbd9e657dfa4aeeba743ada079d9dd1e4778ea9eb83acfc60d98bab9801ccbb6c0d4ff04a15e47"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.9/mise-v2026.12.9-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/884763842"
 provenance = "minisign"
 
 [[tools.awscli]]
-version = "2.43.7"
+version = "2.44.1"
 backend = "aqua:aws/aws-cli"
 specifiers = ["latest"]
 
 [tools.awscli."platforms.linux-x64"]
-checksum = "blake3:402787e520234e052eee0b1a027484487b550d16d1f5652ad5d0c9df419842a3"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.43.7.zip"
+checksum = "blake3:976acd59023d851dc3640b464bf8a121964fa6264fc2b578303f70cc0a3efc08"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.1.zip"
 
 [[tools.buf]]
 version = "1.76.0"
@@ -77,24 +77,24 @@ url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/828462891"
 provenance = "minisign"
 
 [[tools.claude]]
-version = "2.1.346"
+version = "2.1.348"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:60f9a09285b5e4cc8dad9c9851a59ddd9d51012f6cb5b6fa0e2584fc29f1ad6e"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.346/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/866312469"
+checksum = "sha256:cbad4fd9a2d657e8af899831a7259fae24016aa88c3c8ccd0f67059c1fcfb42d"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.348/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/886125554"
 
 [[tools.codex]]
-version = "0.177.4"
+version = "0.178.0"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools.codex."platforms.linux-x64"]
-checksum = "sha256:5723c51c71532ed4b14f842a1378b1662ec893164613f639aa61a6bdb13248e9"
-url = "https://github.com/openai/codex/releases/download/rust-v0.177.4/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/871942982"
+checksum = "sha256:493626d618ba486c9322d273f475d28ab55d45301c4827f148b702a39377a84d"
+url = "https://github.com/openai/codex/releases/download/rust-v0.178.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/887396945"
 
 [[tools.eza]]
 version = "0.23.5"
@@ -107,13 +107,13 @@ url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64
 url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228887"
 
 [[tools.fnox]]
-version = "1.52.0"
+version = "1.53.0"
 backend = "packslip:github.com/jdx/fnox"
 specifiers = ["latest"]
 
 [tools.fnox."platforms.linux-x64"]
-checksum = "sha256:5263f0ce4cfdebc9f7461baddfd3ff1303f75395ec549f412872aa2d9966ee48"
-url = "https://github.com/jdx/fnox/releases/download/v1.52.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:d5fdcf4c3a99918ae9dbf4fbfae4d3e047826b562fc8aeb06b35169f8bd8efd6"
+url = "https://github.com/jdx/fnox/releases/download/v1.53.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 repository_ids = { repository = "1078762196" }
 
@@ -141,23 +141,23 @@ url = "https://github.com/antonmedv/fx/releases/download/40.0.2/fx_linux_amd64"
 url_api = "https://api.github.com/repos/antonmedv/fx/releases/assets/772277704"
 
 [[tools.fzf]]
-version = "0.75.0"
+version = "0.76.0"
 backend = "aqua:junegunn/fzf"
 specifiers = ["latest"]
 
 [tools.fzf."platforms.linux-x64"]
-checksum = "sha256:0d6640f83582d991cf429754baad64b07e3a4e439a6019670f4b91da1314141c"
-url = "https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/720590794"
+checksum = "sha256:7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5"
+url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721166"
 
 [[tools.gcloud]]
-version = "595.0.0"
+version = "596.0.0"
 backend = "vfox:mise-plugins/vfox-gcloud"
 specifiers = ["latest"]
 
 [tools.gcloud."platforms.linux-x64"]
-checksum = "sha256:f1e20a5f24164526fca490be51be6314d8281cb812c14e471f8f98c690a09db4"
-url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-595.0.0-linux-x86_64.tar.gz"
+checksum = "sha256:aed142da5aad202cd0205c9b6ea6c7b91e1d6c832508401f9784c16564249fce"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.0-linux-x86_64.tar.gz"
 
 [[tools.gh]]
 version = "2.107.0"
@@ -222,15 +222,14 @@ url = "https://github.com/pimalaya/himalaya/releases/download/v3.0.0/himalaya.x8
 url_api = "https://api.github.com/repos/pimalaya/himalaya/releases/assets/796965050"
 
 [[tools."github:schpet/linear-cli"]]
-version = "4.1.0"
+version = "4.2.2"
 backend = "github:schpet/linear-cli"
 specifiers = ["latest"]
 
 [tools."github:schpet/linear-cli"."platforms.linux-x64"]
-checksum = "sha256:adef06a1bd7735f964561ac74a3a53f2478d82af7302c45e47f871821a347d9a"
-checksum_source = "mise-versions"
-url = "https://github.com/schpet/linear-cli/releases/download/v4.1.0/linear-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/851912971"
+checksum = "sha256:b44da01b7a20d8d154b04cd50c425ba7ccdd82590074b81a78ea512fa81fe4f4"
+url = "https://github.com/schpet/linear-cli/releases/download/v4.2.2/linear-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/882714420"
 
 [[tools."github:shaharia-lab/slackcli"]]
 version = "0.21.0"
@@ -392,8 +391,8 @@ checksum = "sha256:a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc
 url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz"
 
 [[tools."npm:agent-browser"]]
-version = "0.45.0"
-aube = { path = ".mise/locks/npm-agent-browser/0.45.0", digest = "sha256:57d8e184ac8ee6ca389ea457c407664f9c43b630fbda156349844f802c778abc" }
+version = "0.45.1"
+aube = { path = ".mise/locks/npm-agent-browser/0.45.1", digest = "sha256:9abfff86600d1185c20bd9908b127a19179cbc61decc2d30f440079b920b45e5" }
 backend = "npm:agent-browser"
 specifiers = ["latest"]
 
@@ -419,8 +418,8 @@ specifiers = ["latest"]
 repository = "github.com/kepano/defuddle"
 
 [[tools."npm:oxfmt"]]
-version = "0.82.0"
-aube = { path = ".mise/locks/npm-oxfmt/0.82.0", digest = "sha256:e6bc909c647bae25cc737d11c27fdde46a28f36a1d1cfa1739a65a851677efcf" }
+version = "0.83.0"
+aube = { path = ".mise/locks/npm-oxfmt/0.83.0", digest = "sha256:1bc46e1d5ff8038ba265c18c8160d12397168d4f7ea6411f0ee5db32b7c1d3b9" }
 backend = "npm:oxfmt"
 specifiers = ["latest"]
 
@@ -428,8 +427,8 @@ specifiers = ["latest"]
 repository = "github.com/oxc-project/oxc"
 
 [[tools."npm:oxlint"]]
-version = "1.97.0"
-aube = { path = ".mise/locks/npm-oxlint/1.97.0", digest = "sha256:5f5b2fc2d70c16fe9b75f4de3d008dd4a11d155b11eaf2242ab108d662055811" }
+version = "1.98.0"
+aube = { path = ".mise/locks/npm-oxlint/1.98.0", digest = "sha256:08176e56ebd471454848065d9995e8c78ff6a1bf3f29c7db5e4f08be3f73daf5" }
 backend = "npm:oxlint"
 specifiers = ["latest"]
 
@@ -446,8 +445,8 @@ specifiers = ["latest"]
 repository = "github.com/pnpm/pnpm"
 
 [[tools."npm:tsrs"]]
-version = "7.1.0-rc.4"
-aube = { path = ".mise/locks/npm-tsrs/7.1.0-rc.4", digest = "sha256:9bffdf6fabbfdf711b91928930d08631fd3629eff7a23b1d0663cdb56d0593bd" }
+version = "7.1.0-rc.5"
+aube = { path = ".mise/locks/npm-tsrs/7.1.0-rc.5", digest = "sha256:59fdf0a4d51f6a9fe864e3291c0f0e7c3fe0b117ffb6d40138571efd6a1501e7" }
 backend = "npm:tsrs"
 specifiers = ["latest"]
 
@@ -480,14 +479,14 @@ url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-x
 url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/867551058"
 
 [[tools.pipx]]
-version = "1.21.3"
+version = "1.21.5"
 backend = "aqua:pypa/pipx"
 specifiers = ["latest"]
 
 [tools.pipx."platforms.linux-x64"]
-checksum = "sha256:10d236ff632619ddfb818eb54c1b4f9b11952578119ceb61669b584420eb8a40"
-url = "https://github.com/pypa/pipx/releases/download/1.21.3/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/872701968"
+checksum = "sha256:e9e7b6e179824caac1cc97210d357f1d65a4bb697d0c1d934bda3d0a418a1655"
+url = "https://github.com/pypa/pipx/releases/download/1.21.5/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/882455222"
 
 [[tools."pipx:check-jsonschema"]]
 version = "0.40.0"
@@ -576,14 +575,14 @@ signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-c
 repository_ids = { repository = "677629099" }
 
 [[tools.uv]]
-version = "0.13.15"
+version = "0.13.16"
 backend = "aqua:astral-sh/uv"
 specifiers = ["latest"]
 
 [tools.uv."platforms.linux-x64"]
-checksum = "sha256:0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab"
-url = "https://github.com/astral-sh/uv/releases/download/0.13.15/uv-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/869648597"
+checksum = "sha256:26978cb79bfc8ce241cbe9d991003bd83a261c4e585d54c8a02901ee4783f806"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.16/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/888527844"
 provenance = "github-attestations"
 
 [[tools.yq]]
