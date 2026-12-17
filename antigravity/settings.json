@@ -1,8 +1,10 @@
 {
+  "agentMode": "",
   "allowNonWorkspaceAccess": true,
   "altScreenMode": "always",
   "artifactReviewPolicy": "always-proceed",
   "colorScheme": "terminal",
+  "enableTerminalSandbox": false,
   "gcp": {
     "project": "way-platform-ai",
     "location": "global"
