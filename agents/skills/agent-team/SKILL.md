@@ -187,7 +187,9 @@ Something you cannot close safely (unique work, a process the user owns): name i
 2. Spawn a primed Neon with role `codesign`. Tell it to read `design-input.md`, write `codesign.md`, and stop.
 3. Write your own draft to `orchestrator-design.md` before you read `codesign.md`.
 4. Merge both into `design.md`. List each disagreement and the choice you made, with the reason.
-5. Send `codesign` one check of `design.md`: what the merge lost or got wrong. Fix or reject each point in Handoff. Then close `codesign`.
+5. Send `codesign` one check of `design.md`: what the merge lost, got wrong, or left more complex than needed. Fix or reject each point in Handoff. Then close `codesign`.
+
+Challenge the design for simplicity: cleaner architecture, alignment with standards, less tech debt, and fewer special cases. Co-design is not a pass to find and plug three more edge cases in the current shape; replace the shape when a simpler one removes them.
 
 The orchestrator makes the final call. Implementation starts from `design.md` only.
 
@@ -195,7 +197,7 @@ Co-design before the user reviews the plan, never after. The plan you present fo
 
 **Council.** For design, RFCs, or competing hypotheses. Not for a single-file edit. Start one worker per member, named `<team>-<role or hypothesis>`. Prime each member. Each writes `<role>.md`. The orchestrator checks the claims and writes one answer. No majority vote.
 
-**Isolated reviewer.** For an adversarial gate, or when each review must load fat style skills plus `AGENTS.md`. Not for one or two reviews, or when review is only "matches the brief." Use Gemini 4 Neon, Opus 5.5, or Sol 6.2, never `pi`. Never reuse the `codesign` agent: start a fresh one, so it does not defend a plan it wrote. Spawn it when the first implement unit lands. Prime it, and tell it to load the stack style skills, read `AGENTS.md` on the touched paths, write `review.md`, and stop. The orchestrator reads `review.md` and never loads the style corpus.
+**Isolated reviewer.** For an adversarial gate, or when each review must load fat style skills plus `AGENTS.md`. Not for one or two reviews, or when review is only "matches the brief." Use Gemini 4 Neon, Opus 5.5, or Sol 6.2, never `pi`. Never reuse the `codesign` agent: start a fresh one, so it does not defend a plan it wrote. Spawn it when the first implement unit lands. Prime it, and tell it to load the stack style skills, read `AGENTS.md` on the touched paths, write `review.md`, and stop. Focus the review on simplicity first: cleaner architecture, alignment with standards, less tech debt, and fewer special cases. Challenge the design instead of plugging extra edge cases into a complex shape. The orchestrator reads `review.md` and never loads the style corpus.
 
 **Review each stack apart.** A diff over backend and frontend gets one review unit per stack, never one review of the mixed diff. Each unit loads its stack's style skills and reads every `AGENTS.md` from the repo root down to each touched path. A data stack (dbt, Python, warehouse SQL) is a stack of its own.
 
