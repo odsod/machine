@@ -9,7 +9,7 @@
 
 [settings]
 self_update.auto = true
-# For [skills] below.
+# For [skills] and verify_installs below.
 experimental = true
 idiomatic_version_file_enable_tools = [
   "go",
@@ -20,6 +20,8 @@ idiomatic_version_file_enable_tools = [
   "terraform",
 ]
 lockfile = true
+# Verify unpacked tool trees against mise.lock on install and `mise doctor`.
+verify_installs = true
 # Every host is linux-x64: lock only that platform.
 lockfile_platforms = ["linux-x64"]
 # The bump flow takes releases the day they ship, so keep the cooldown off.
