@@ -31,8 +31,11 @@ specifiers = ["latest"]
 
 [tools.antigravity-cli."platforms.linux-x64"]
 checksum = "sha256:773d7e6bdcd48d5d522e09ffa100b56d3247a95d570f41ad72fe4ce4dd2f963b"
+checksum_source = "mise-versions"
 url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.1/agy_cli_linux_x64.tar.gz"
 url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/903205274"
+tree = "v1-sha256:674d0935d0e594fc58752a7e6f649fd85cbb998dc24853908047b692db855acf"
+tree_source = "mise-versions"
 
 [[tools."aqua:astral-sh/ty"]]
 version = "1.5.0"
@@ -44,6 +47,7 @@ checksum = "sha256:de0fbbcdecc1de7c6afc6f27719e342786113836ee1dc493c998b5a311e95
 url = "https://github.com/astral-sh/ty/releases/download/1.5.0/ty-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/astral-sh/ty/releases/assets/895252428"
 provenance = "github-attestations"
+tree = "v1-sha256:9d76f6737f99df9195347280cc4d8f3bf8ba7c07b7227f9ddc310e260062b1db"
 
 [[tools."aqua:jdx/mise"]]
 version = "2026.12.12"
@@ -51,10 +55,11 @@ backend = "aqua:jdx/mise"
 specifiers = ["2026.12.12"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha512:1e31cdf774faa180100e9d2c7cbfd6ed9b322045fa15506641cfb26e07b02be7a3a686577fef13fb783c4d2038917e2fb07513b0c203b956f75ccd58e4c3c889"
+checksum = "sha256:c5aa34194e0c71f0b6d405f7a1582dfac14026a53289a97757e10e670577411a"
 url = "https://github.com/jdx/mise/releases/download/v2026.12.12/mise-v2026.12.12-linux-x64-musl.tar.gz"
 url_api = "https://api.github.com/repos/jdx/mise/releases/assets/901994267"
 provenance = "minisign"
+tree = "v1-sha256:9fbffb87bd689a9e2cf77813168fd4a49bef8b48a9446ee430756e0f62f6a6c9"
 
 [[tools.awscli]]
 version = "2.44.5"
@@ -62,8 +67,9 @@ backend = "aqua:aws/aws-cli"
 specifiers = ["latest"]
 
 [tools.awscli."platforms.linux-x64"]
-checksum = "blake3:7daa1ee3be0bc837ec06da4531d51774977870cbc11cd52ceda8db3ac5152732"
+checksum = "sha256:3a82acac31f98f4d89e09ac9d2ced10ec21a1092608d433f5b4949bac2688aa5"
 url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.5.zip"
+tree = "v1-sha256:d323cc0a382bd52697256ac97a070c0d4ff152c89a00d8da0984860af6ae2cd6;options=fbba0a8ee67346df"
 
 [[tools.buf]]
 version = "1.76.0"
@@ -75,6 +81,7 @@ checksum = "sha256:438d5cb18211b3109897eeb2b5665c4e34a649613cbec305f3088417a4e07
 url = "https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Linux-x86_64.tar.gz"
 url_api = "https://api.github.com/repos/bufbuild/buf/releases/assets/828462891"
 provenance = "minisign"
+tree = "v1-sha256:26d3e37b6b120aea7a5888d417454fb45dddff421b3878035c81451de2635b35"
 
 [[tools.claude]]
 version = "2.1.353"
@@ -83,8 +90,11 @@ specifiers = ["latest"]
 
 [tools.claude."platforms.linux-x64"]
 checksum = "sha256:5b9c482edaf2426a923bfe0c1aa54f5742c1bbf7c910cadf230574ae3841cad4"
+checksum_source = "mise-versions"
 url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-linux-x64.tar.gz"
 url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902175780"
+tree = "v1-sha256:de6d1ea0b4a52b1d4090bc9286c88738d2e778e4d9b505f1f4105593703c0c2e"
+tree_source = "mise-versions"
 
 [[tools.codex]]
 version = "0.179.0"
@@ -96,6 +106,7 @@ checksum = "sha256:415bdd1152999b6d54c36986fb8f0b6fcf0ed6dfd1fdeab6f3137273cf1eb
 url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
 url_api = "https://api.github.com/repos/openai/codex/releases/assets/898230484"
 provenance = "cosign"
+tree = "v1-sha256:13b340b1b0fed057fb3c26c7af47eb014b4456c82999a89f2063def48526c8d9"
 
 [[tools.eza]]
 version = "0.23.5"
@@ -104,8 +115,10 @@ specifiers = ["latest"]
 
 [tools.eza."platforms.linux-x64"]
 checksum = "sha256:35c70c5c43c29108075e58b893234c67ef585f0b53a7eaf8e9e7d4eec9f339b4"
+checksum_source = "mise-versions"
 url = "https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228887"
+tree = "v1-sha256:a2bb98db5bb68a6861a655448f7687d7a4ceeeddfa2122d9339c3bc26e91bedb"
 
 [[tools.fnox]]
 version = "1.54.0"
@@ -116,6 +129,8 @@ specifiers = ["latest"]
 checksum = "sha256:ce30a18f373b16e6a5eff53641fe223863589b13a5b572c6e12872cc8d33f9ce"
 url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
+tree = "v1-sha256:9c966d0c170645dbcc2e31fb172689f08176b09655d57b4eb315f6ca268de14f;options=8701ec49f0739e1a"
+tree_source = "mise-versions"
 repository_ids = { repository = "1078762196" }
 
 [[tools."forgejo:gitea/tea"]]
@@ -130,6 +145,7 @@ api_url = "https://gitea.com/api/v1"
 checksum = "sha256:9c142c8a0b31485eea2387031c1c404f12b7141075eb4ffbd7ced49441590636"
 url = "https://gitea.com/gitea/tea/releases/download/v0.16.0/tea-0.16.0-linux-amd64"
 url_api = "https://gitea.com/attachments/268de7f7-d240-4259-8515-f94bc351d1cc"
+tree = "v1-sha256:0f37122345c64cead4e3c9cc3a99043e6a002b90ce5c571ed09ab5e64aff8ffd;options=a7bd30f7cca9f2b1"
 
 [[tools.fx]]
 version = "40.0.2"
@@ -138,8 +154,10 @@ specifiers = ["latest"]
 
 [tools.fx."platforms.linux-x64"]
 checksum = "sha256:1bafc3685d531a2440cdf14d756d7aa396b1ed401eb51dda90148685e4eba9a8"
+checksum_source = "mise-versions"
 url = "https://github.com/antonmedv/fx/releases/download/40.0.2/fx_linux_amd64"
 url_api = "https://api.github.com/repos/antonmedv/fx/releases/assets/772277704"
+tree = "v1-sha256:1290892cba3a9244b6906a3f27515bcd6892a87e4e486943743479678304176a"
 
 [[tools.fzf]]
 version = "0.76.0"
@@ -148,8 +166,10 @@ specifiers = ["latest"]
 
 [tools.fzf."platforms.linux-x64"]
 checksum = "sha256:7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5"
+checksum_source = "mise-versions"
 url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721166"
+tree = "v1-sha256:1e259e1861b55640c9be5daf791520ce9044bb50ba313860e6192dc09a5b7055"
 
 [[tools.gcloud]]
 version = "596.0.1"
@@ -170,6 +190,7 @@ checksum = "sha256:09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f6
 url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606262"
 provenance = "github-attestations"
+tree = "v1-sha256:260e30e9601cc38ace81ea2834e806a955b5e0efff56d81d1096dd326ec2cab1"
 
 [[tools."github:Feel-ix-343/markdown-oxide"]]
 version = "0.25.12"
@@ -178,8 +199,10 @@ specifiers = ["latest"]
 
 [tools."github:Feel-ix-343/markdown-oxide"."platforms.linux-x64"]
 checksum = "sha256:ad4248cf5d3f0e9d9f120b579501c45dad9c46bfcb4ddec36d2cb85d68a58828"
+checksum_source = "mise-versions"
 url = "https://github.com/Feel-ix-343/markdown-oxide/releases/download/v0.25.12/markdown-oxide-v0.25.12-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/Feel-ix-343/markdown-oxide/releases/assets/460775096"
+tree = "v1-sha256:df6692534dd81e6dfd18390926df3fe56b44331f5582b16dfc3f9d8392cb3158"
 
 [[tools."github:fish-shell/fish-shell"]]
 version = "4.9.3"
@@ -201,6 +224,7 @@ checksum = "sha256:957e822cfa7e435cd84a297cd96c419b58e51e3ac58be249762c24bd9e450
 url = "https://github.com/github/gh-stack/releases/download/v0.3.0/linux-amd64"
 url_api = "https://api.github.com/repos/github/gh-stack/releases/assets/679826777"
 provenance = "github-attestations"
+tree = "v1-sha256:99ee5497dab6f0bfd6768a326210ffeab4254fff1782b745836294b428ebb6ab;options=c961eccc56cf7ca3"
 
 [[tools."github:ludviglundgren/qbittorrent-cli"]]
 version = "2.3.0"
@@ -209,8 +233,10 @@ specifiers = ["latest"]
 
 [tools."github:ludviglundgren/qbittorrent-cli"."platforms.linux-x64"]
 checksum = "sha256:5ee3681db38a20fbe7189fdb3c32f245dc8c7fef3e14deb643a7cf80ef3db4a0"
+checksum_source = "mise-versions"
 url = "https://github.com/ludviglundgren/qbittorrent-cli/releases/download/v2.3.0/qbittorrent-cli_2.3.0_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/ludviglundgren/qbittorrent-cli/releases/assets/460628304"
+tree = "v1-sha256:d1fd9f518cb6698503519591f8ca7c241efaf0430df743e086b34dd94ffb4220"
 
 [[tools."github:pimalaya/himalaya"]]
 version = "3.0.0"
@@ -219,8 +245,10 @@ specifiers = ["latest"]
 
 [tools."github:pimalaya/himalaya"."platforms.linux-x64"]
 checksum = "sha256:508514408465f03578b36d2c57e7ad5bbcfd023193931d7524a3a36664a2128b"
+checksum_source = "mise-versions"
 url = "https://github.com/pimalaya/himalaya/releases/download/v3.0.0/himalaya.x86_64-linux.tgz"
 url_api = "https://api.github.com/repos/pimalaya/himalaya/releases/assets/796965050"
+tree = "v1-sha256:66d21618bac137cf25c69c8d665546ddfd747074b3bc157b1904537fb48cd762"
 
 [[tools."github:schpet/linear-cli"]]
 version = "4.2.2"
@@ -229,8 +257,10 @@ specifiers = ["latest"]
 
 [tools."github:schpet/linear-cli"."platforms.linux-x64"]
 checksum = "sha256:b44da01b7a20d8d154b04cd50c425ba7ccdd82590074b81a78ea512fa81fe4f4"
+checksum_source = "mise-versions"
 url = "https://github.com/schpet/linear-cli/releases/download/v4.2.2/linear-x86_64-unknown-linux-gnu.tar.xz"
 url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/882714420"
+tree = "v1-sha256:b047266e6978422eb0a07a99defdee975d80bcc4697f5e2299def6516ef36776"
 
 [[tools."github:shaharia-lab/slackcli"]]
 version = "0.21.0"
@@ -239,8 +269,10 @@ specifiers = ["latest"]
 
 [tools."github:shaharia-lab/slackcli"."platforms.linux-x64"]
 checksum = "sha256:08ca9321b73f3640a52eb95836fb5746f76d9d687603a76a11e483c80e091d5f"
+checksum_source = "mise-versions"
 url = "https://github.com/shaharia-lab/slackcli/releases/download/v0.21.0/slackcli-linux"
 url_api = "https://api.github.com/repos/shaharia-lab/slackcli/releases/assets/871425552"
+tree = "v1-sha256:ffa4bd8c62b5cefe40394a4cedee18ee8cd33b2438767de1f89970f12f19c0fa"
 
 [[tools."github:traefik/yaegi"]]
 version = "0.16.3"
@@ -249,8 +281,10 @@ specifiers = ["latest"]
 
 [tools."github:traefik/yaegi"."platforms.linux-x64"]
 checksum = "sha256:edd92c07e89144b10556d1986eb18ab98d5aea7caf0ce64f91e8a5ba56405f8c"
+checksum_source = "mise-versions"
 url = "https://github.com/traefik/yaegi/releases/download/v0.16.3/yaegi_v0.16.3_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/traefik/yaegi/releases/assets/713124444"
+tree = "v1-sha256:5a674ea3eb8535c271bd21dfa7ec043323492514c2ef52fc9d0cb93f3ca9a20a"
 
 [[tools.go]]
 version = "1.27.5"
@@ -260,6 +294,7 @@ specifiers = ["1.27"]
 [tools.go."platforms.linux-x64"]
 checksum = "sha256:174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
 url = "https://dl.google.com/go/go1.27.5.linux-amd64.tar.gz"
+tree = "v1-sha256:361c27ddaf4831674e01abc7d18f98ddc3ca35849a8034d0d78565305c659ee8"
 
 [[tools."go:golang.org/x/tools/gopls"]]
 version = "0.25.0"
@@ -282,7 +317,7 @@ backend = "http:gwscli"
 specifiers = ["1.0.6"]
 
 [tools."http:gwscli"."platforms.linux-x64"]
-checksum = "blake3:745ce9b8d12e5328c02ede19d734e95af9ceeb7cbfd5f9b0366f746b14109001"
+checksum = "sha256:0df5230489498a73983fde3f1671068e801bee21ef93fc64dc6e186c902f0150"
 url = "https://dl.google.com/workspace-cli/linux/gwscli"
 
 [[tools."http:herdr-app"]]
@@ -293,6 +328,7 @@ specifiers = ["latest"]
 [tools."http:herdr-app"."platforms.linux-x64"]
 checksum = "sha256:bcd5055b2309268cdd9e7fa4b6ddfa3e3abc5c6ffb133dcbe61cea44a4a51d35"
 url = "https://releases.herdr.dev/app/0.1.21/herdr-app-linux-x86_64.tar.gz"
+tree = "v1-sha256:8751d1cf5b3a3c8465d05c4d82f9a4b0d22ce42f4b012a2b9bcbe7a20f7f7a7b;options=d4ddbac24a61f341"
 
 [[tools."http:herdr-core"]]
 version = "0.1.23"
@@ -302,6 +338,7 @@ specifiers = ["latest"]
 [tools."http:herdr-core"."platforms.linux-x64"]
 checksum = "sha256:c2779a183d8dae5183e08a3492b7fcb24e95d5da26386428365a884a9c02066d"
 url = "https://releases.herdr.dev/core/0.1.23/herdr-core-linux-x86_64.tar.gz"
+tree = "v1-sha256:19a151ae0068a9cba7094e964b7098c24e64fee899eea813530e570f49515476;options=421ee8ca656664ed"
 
 [[tools."http:music-assistant"]]
 version = "0.8.3"
@@ -309,7 +346,7 @@ backend = "http:music-assistant"
 specifiers = ["latest"]
 
 [tools."http:music-assistant"."platforms.linux-x64"]
-checksum = "blake3:dd4f917559005ae8255e540f7c78c956f62a4c7bc7d43ac672f9bf744bdfe898"
+checksum = "sha256:41a1b9368e3c180cf5ed2f8ebd9c5fd6f2fb229b61db1f635895f50d5fb34152"
 url = "https://github.com/music-assistant/desktop-app/releases/download/0.8.3/Music.Assistant_0.8.3_amd64.AppImage"
 
 [[tools."http:obsidian"]]
@@ -318,7 +355,7 @@ backend = "http:obsidian"
 specifiers = ["latest"]
 
 [tools."http:obsidian"."platforms.linux-x64"]
-checksum = "blake3:d0cb08a7aa0ea94deb56c0ff337086ac6306d736147b7b52088b7ec13a8da205"
+checksum = "sha256:515ff49bb263d08841069adc46002dae94562e5041fb7762b3a1dcb7be10a51a"
 url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.AppImage"
 
 [[tools."http:soap-ui"]]
@@ -330,8 +367,9 @@ specifiers = ["latest"]
 strip_components = "1"
 
 [tools."http:soap-ui"."platforms.linux-x64"]
-checksum = "blake3:4aa33cc825da7e7ae01e8c9b8fef222622bd170bf72c012f54fa17ec9f5f46be"
+checksum = "sha256:b33681108e4cd12fe41eeb01e9eff19d49eb46a1dc23b0d89cd33f665ca77075"
 url = "https://dl.eviware.com/soapuios/5.10.1/SoapUI-5.10.1-linux-bin.tar.gz"
+tree = "v1-sha256:989cd7341cc987738bdaf826da515caffa347cef0d686b6638c443b1c8515639;options=3194d1788dc8acdd"
 
 [[tools.hyperfine]]
 version = "2.0.0"
@@ -340,8 +378,10 @@ specifiers = ["latest"]
 
 [tools.hyperfine."platforms.linux-x64"]
 checksum = "sha256:ae2beda2ac99c098427e4f755244552daf20e514422889cca6d44421e2d93c87"
+checksum_source = "mise-versions"
 url = "https://github.com/sharkdp/hyperfine/releases/download/v2.0.0/hyperfine-v2.0.0-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/sharkdp/hyperfine/releases/assets/619831673"
+tree = "v1-sha256:421592f28511b0952a459c42ec40bbe4412de35398be25af4614e9f3da3b1bfe"
 
 [[tools.jj]]
 version = "0.48.0"
@@ -350,8 +390,10 @@ specifiers = ["latest"]
 
 [tools.jj."platforms.linux-x64"]
 checksum = "sha256:8b9f6a597d9c06a6e12cc4462438ce0b19c8bf493344423f8d66a099601ffd2e"
+checksum_source = "mise-versions"
 url = "https://github.com/jj-vcs/jj/releases/download/v0.48.0/jj-v0.48.0-x86_64-unknown-linux-musl.tar.gz"
 url_api = "https://api.github.com/repos/jj-vcs/jj/releases/assets/828663007"
+tree = "v1-sha256:2e212adca50f2cae1ea4c751a68aa73b991fdd875a4212b98f70dd79f5f5dc03"
 
 [[tools.jwt]]
 version = "6.2.0"
@@ -362,6 +404,7 @@ specifiers = ["latest"]
 checksum = "sha256:bf5cb1f120842cbc4df003d6694e0951e93f47be78c03f8e747629bdfd0796df"
 url = "https://github.com/mike-engel/jwt-cli/releases/download/6.2.0/jwt-linux-musl.tar.gz"
 url_api = "https://api.github.com/repos/mike-engel/jwt-cli/releases/assets/209429616"
+tree = "v1-sha256:191a115ef8e621e90a99208c131bd9fff55cec557667fde59db0e4567f55921d"
 
 [[tools.lua-language-server]]
 version = "3.19.4"
@@ -370,8 +413,10 @@ specifiers = ["latest"]
 
 [tools.lua-language-server."platforms.linux-x64"]
 checksum = "sha256:a43117ea088ff99c5b312e57c2d491d5fe4d31c9014550778d95aee1e356a558"
+checksum_source = "mise-versions"
 url = "https://github.com/LuaLS/lua-language-server/releases/download/3.19.4/lua-language-server-3.19.4-linux-x64.tar.gz"
 url_api = "https://api.github.com/repos/LuaLS/lua-language-server/releases/assets/873950917"
+tree = "v1-sha256:f6d9ddd9e622aa4316f6bac9ef56f93d24ce28d506bee60beee43874647658db"
 
 [[tools.neovim]]
 version = "0.13.0"
@@ -390,6 +435,7 @@ specifiers = ["26"]
 [tools.node."platforms.linux-x64"]
 checksum = "sha256:1866b4e5a0116e006cdffd40c32980429760613406df18fa5e8900efd0a662cd"
 url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz"
+tree = "v1-sha256:9de857c02c89981c479ad04d4f28ae3ac085aec34548f5d2381fda19cebcd3eb"
 
 [[tools."npm:agent-browser"]]
 version = "0.45.1"
@@ -476,8 +522,10 @@ specifiers = ["latest"]
 
 [tools.pi."platforms.linux-x64"]
 checksum = "sha256:9d3ab63c88f9974b74526b206592f50b2ef6e5858a5016d174a0234b28a6bd82"
+checksum_source = "mise-versions"
 url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-x64.tar.gz"
 url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/867551058"
+tree = "v1-sha256:12b673aba8aa696f1c01a46025602434d0c59ff5440c0e194b046e067202ab2d"
 
 [[tools.pipx]]
 version = "1.21.8"
@@ -486,8 +534,10 @@ specifiers = ["latest"]
 
 [tools.pipx."platforms.linux-x64"]
 checksum = "sha256:afaade148c3be3c8c5f031e2ad5421c0172325ec478d03dd8ffa0d6742f0f7fe"
+checksum_source = "mise-versions"
 url = "https://github.com/pypa/pipx/releases/download/1.21.8/pipx.pyz"
 url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/898460560"
+tree = "v1-sha256:3da5e63fd17fda6a281ab18f72e1e8e9b5dd1a5b5348e1df641224207565d40b"
 
 [[tools."pipx:check-jsonschema"]]
 version = "0.40.0"
@@ -523,6 +573,8 @@ checksum = "sha256:eb8f0373b712c82e328f85665d1db98ca3442c7e3a7bf6ba64bc9cbaaf94d
 url = "https://github.com/astral-sh/ruff/releases/download/0.17.8/ruff-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/896881758"
 provenance = "github-attestations"
+tree = "v1-sha256:7bc16f30b64112f539fdffb477304c9fe2fff0b4aabe08f584acfdfdd200bb5c"
+tree_source = "mise-versions"
 
 [[tools.shellcheck]]
 version = "0.12.0"
@@ -531,8 +583,10 @@ specifiers = ["latest"]
 
 [tools.shellcheck."platforms.linux-x64"]
 checksum = "sha256:28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754"
+checksum_source = "mise-versions"
 url = "https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz"
 url_api = "https://api.github.com/repos/koalaman/shellcheck/releases/assets/825569156"
+tree = "v1-sha256:6006cfb2338c6cb29fb147f7e9605a1453beb9124289523220cd7973e16270f7"
 
 [[tools.shfmt]]
 version = "3.15.0"
@@ -541,8 +595,10 @@ specifiers = ["latest"]
 
 [tools.shfmt."platforms.linux-x64"]
 checksum = "sha256:f2492d84c0608cccadabf7b1f94f0b669352f17c5d19ecac5f1418b6835f5e41"
+checksum_source = "mise-versions"
 url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux_amd64"
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762022"
+tree = "v1-sha256:49d79d65a56dd22b8c57e37dcaddbf6870545043c49d946889169159ec599336"
 
 [[tools.spacectl]]
 version = "1.30.0"
@@ -551,8 +607,10 @@ specifiers = ["latest"]
 
 [tools.spacectl."platforms.linux-x64"]
 checksum = "sha256:f7ea11044bdaf06ec9c760003e002aad2635749bf1f488f6204dc3d83d3aaf82"
+checksum_source = "mise-versions"
 url = "https://github.com/spacelift-io/spacectl/releases/download/v1.30.0/spacectl_1.30.0_linux_amd64.zip"
 url_api = "https://api.github.com/repos/spacelift-io/spacectl/releases/assets/743809061"
+tree = "v1-sha256:e294f001d1fd432e815ab27d9826f506bf9eb4b532bce73b97c0de8df5a48367"
 
 [[tools.stylua]]
 version = "2.7.0"
@@ -561,8 +619,11 @@ specifiers = ["latest"]
 
 [tools.stylua."platforms.linux-x64"]
 checksum = "sha256:aabe53d02e8f13a8a105a4d440f0352cb6eb4f22989f337c79bc5ef659277856"
+checksum_source = "mise-versions"
 url = "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64-musl.zip"
 url_api = "https://api.github.com/repos/JohnnyMorganz/StyLua/releases/assets/875065107"
+tree = "v1-sha256:a91c83cab3f89bbe2f4e6ed805b2ce9e824eb44ccf50daf9296adb7903d63d32"
+tree_source = "mise-versions"
 
 [[tools.usage]]
 version = "7.6.1"
@@ -573,6 +634,8 @@ specifiers = ["latest"]
 checksum = "sha256:a2d104b85ae5cfd95b544b301ed37f6e6222fa33327447c333c23af7e3a52f5d"
 url = "https://github.com/jdx/usage/releases/download/v7.6.1/usage-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
+tree = "v1-sha256:65678539b31b4905c2aca7846cb14aaef6529b24e6f8788aa35e5162d8732614;options=d05b106d3c108688"
+tree_source = "mise-versions"
 repository_ids = { repository = "677629099" }
 
 [[tools.uv]]
@@ -585,6 +648,8 @@ checksum = "sha256:5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc21
 url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258101"
 provenance = "github-attestations"
+tree = "v1-sha256:a4e6a1446ac64c50868c751d8ae142ce3a9f3683887f5ef9e2ee89b186f37068"
+tree_source = "mise-versions"
 
 [[tools.yq]]
 version = "4.55.1"
@@ -592,7 +657,9 @@ backend = "aqua:mikefarah/yq"
 specifiers = ["latest"]
 
 [tools.yq."platforms.linux-x64"]
-checksum = "sha512:575a6ecf89867ec26af3b9da1477f559e2c7fa5254e53a9d39e98847cb63d8c36b5ecd1ce1bcdfde4d4f211361132df8d9054b041881298b66d384d917e75366"
+checksum = "sha256:6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9"
 url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_linux_amd64"
 url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912761"
 provenance = "cosign"
+tree = "v1-sha256:2d588c49db00d824fad9b6bf719de156bff189e5001111b2366ba3b2080b3603"
+tree_source = "mise-versions"
