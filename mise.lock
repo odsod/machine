@@ -20,8 +20,8 @@ checksum = "blake3:93c80776f40b649df9abcecb62bc928cbb022cff6ca1ebc2f1c61bbe82536
 source = "github:shaharia-lab/slackcli"
 path = "plugins/slackcli/skills/slackcli"
 version = "latest"
-tag = "v0.21.0"
-commit = "4f8a03f5aa7cae65e4d107b4b0dc325319c79350"
+tag = "v0.21.1"
+commit = "da1e22b41304571b8fdd2c7468a677af5ba9b41d"
 checksum = "blake3:33e8a8524a215445dc266e6dcefe106cbe60994f5c1bbdc0eb62bb06490bfdfd"
 
 [[tools.antigravity-cli]]
@@ -50,16 +50,16 @@ provenance = "github-attestations"
 tree = "v1-sha256:9d76f6737f99df9195347280cc4d8f3bf8ba7c07b7227f9ddc310e260062b1db"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.12"
+version = "2026.12.14"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.12"]
+specifiers = ["2026.12.14"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha256:c5aa34194e0c71f0b6d405f7a1582dfac14026a53289a97757e10e670577411a"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.12/mise-v2026.12.12-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/901994267"
+checksum = "sha512:c0fdbba7bb3b59f9773b21bbf4c0a602071a05c1b2ceda03e5e4934a2f62db0d635422668552b79bbe0f4ef46fd62b390e9aa0a44bbe9b4bcdc9819029bd2a5c"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.14/mise-v2026.12.14-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/907765907"
 provenance = "minisign"
-tree = "v1-sha256:9fbffb87bd689a9e2cf77813168fd4a49bef8b48a9446ee430756e0f62f6a6c9"
+tree = "v1-sha256:26b2a91e0402da06d9b68bf580a85843aeb6b0975ab212536e82cd4a91383471"
 
 [[tools.awscli]]
 version = "2.44.5"
@@ -263,16 +263,15 @@ url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/882714
 tree = "v1-sha256:b047266e6978422eb0a07a99defdee975d80bcc4697f5e2299def6516ef36776"
 
 [[tools."github:shaharia-lab/slackcli"]]
-version = "0.21.0"
+version = "0.21.1"
 backend = "github:shaharia-lab/slackcli"
 specifiers = ["latest"]
 
 [tools."github:shaharia-lab/slackcli"."platforms.linux-x64"]
-checksum = "sha256:08ca9321b73f3640a52eb95836fb5746f76d9d687603a76a11e483c80e091d5f"
-checksum_source = "mise-versions"
-url = "https://github.com/shaharia-lab/slackcli/releases/download/v0.21.0/slackcli-linux"
-url_api = "https://api.github.com/repos/shaharia-lab/slackcli/releases/assets/871425552"
-tree = "v1-sha256:ffa4bd8c62b5cefe40394a4cedee18ee8cd33b2438767de1f89970f12f19c0fa"
+checksum = "sha256:1fce767ed70021732c7384cba85995850a076d7b09b8597b9cee553107e82b25"
+url = "https://github.com/shaharia-lab/slackcli/releases/download/v0.21.1/slackcli-linux"
+url_api = "https://api.github.com/repos/shaharia-lab/slackcli/releases/assets/907326084"
+tree = "v1-sha256:fcdd852260d378669b99b80131427b13fa7eeebd11a79f0582e368f73eed39f5"
 
 [[tools."github:traefik/yaegi"]]
 version = "0.16.3"
@@ -528,16 +527,15 @@ url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/867551
 tree = "v1-sha256:12b673aba8aa696f1c01a46025602434d0c59ff5440c0e194b046e067202ab2d"
 
 [[tools.pipx]]
-version = "1.21.8"
+version = "1.22.0"
 backend = "aqua:pypa/pipx"
 specifiers = ["latest"]
 
 [tools.pipx."platforms.linux-x64"]
-checksum = "sha256:afaade148c3be3c8c5f031e2ad5421c0172325ec478d03dd8ffa0d6742f0f7fe"
-checksum_source = "mise-versions"
-url = "https://github.com/pypa/pipx/releases/download/1.21.8/pipx.pyz"
-url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/898460560"
-tree = "v1-sha256:3da5e63fd17fda6a281ab18f72e1e8e9b5dd1a5b5348e1df641224207565d40b"
+checksum = "sha256:3a0c3e812db0ed91f220f5b668e53a7574a75f03291afb95ace48f473d1f15ff"
+url = "https://github.com/pypa/pipx/releases/download/1.22.0/pipx.pyz"
+url_api = "https://api.github.com/repos/pypa/pipx/releases/assets/906592225"
+tree = "v1-sha256:f2d14d2908a17932450148723a15de7d96779623d2f21b22ea9a8bcc59d82d4a"
 
 [[tools."pipx:check-jsonschema"]]
 version = "0.40.0"
@@ -626,16 +624,15 @@ tree = "v1-sha256:a91c83cab3f89bbe2f4e6ed805b2ce9e824eb44ccf50daf9296adb7903d63d
 tree_source = "mise-versions"
 
 [[tools.usage]]
-version = "7.6.1"
+version = "7.7.0"
 backend = "packslip:github.com/jdx/usage"
 specifiers = ["latest"]
 
 [tools.usage."platforms.linux-x64"]
-checksum = "sha256:a2d104b85ae5cfd95b544b301ed37f6e6222fa33327447c333c23af7e3a52f5d"
-url = "https://github.com/jdx/usage/releases/download/v7.6.1/usage-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:0f07db353ff24d79c76826f12ab6e9e46cb87fc38788de7d3f005dd68acfe2af"
+url = "https://github.com/jdx/usage/releases/download/v7.7.0/usage-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
-tree = "v1-sha256:65678539b31b4905c2aca7846cb14aaef6529b24e6f8788aa35e5162d8732614;options=d05b106d3c108688"
-tree_source = "mise-versions"
+tree = "v1-sha256:484f68cc5fd164bb3ca70a4090a7a5363a8bca71ddc2d61c11e5847af8485d7e;options=d05b106d3c108688"
 repository_ids = { repository = "677629099" }
 
 [[tools.uv]]
