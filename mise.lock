@@ -6,8 +6,8 @@ lockfile_version = 6
 source = "github:schpet/linear-cli"
 path = "skills/linear-cli"
 version = "latest"
-tag = "v4.2.2"
-commit = "753b96ed57e1d3b2c7781441752382a54f3a7052"
+tag = "v4.3.0"
+commit = "148bda8c399ca2dc52c6925a2f519241ecba14fe"
 checksum = "blake3:219df0fa70e0df23cd6f292b3b1fe8cbfb3a2e49d9a9ce1f5999a5e2892d4872"
 
 [[skills.skill-creator]]
@@ -62,14 +62,14 @@ provenance = "minisign"
 tree = "v1-sha256:26b2a91e0402da06d9b68bf580a85843aeb6b0975ab212536e82cd4a91383471"
 
 [[tools.awscli]]
-version = "2.44.5"
+version = "2.44.6"
 backend = "aqua:aws/aws-cli"
 specifiers = ["latest"]
 
 [tools.awscli."platforms.linux-x64"]
-checksum = "sha256:3a82acac31f98f4d89e09ac9d2ced10ec21a1092608d433f5b4949bac2688aa5"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.5.zip"
-tree = "v1-sha256:d323cc0a382bd52697256ac97a070c0d4ff152c89a00d8da0984860af6ae2cd6;options=fbba0a8ee67346df"
+checksum = "blake3:a22f92d7e017be521e209354f91d4853623ce248353b366badc51ffdd4b27210"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.6.zip"
+tree = "v1-sha256:63d6368bd2d5f4c3cb9140e4940ba5e2cef0f9ed25151d35c8de058d2280bde7;options=fbba0a8ee67346df"
 
 [[tools.buf]]
 version = "1.76.0"
@@ -84,17 +84,15 @@ provenance = "minisign"
 tree = "v1-sha256:26d3e37b6b120aea7a5888d417454fb45dddff421b3878035c81451de2635b35"
 
 [[tools.claude]]
-version = "2.1.353"
+version = "2.1.354"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:5b9c482edaf2426a923bfe0c1aa54f5742c1bbf7c910cadf230574ae3841cad4"
-checksum_source = "mise-versions"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.353/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/902175780"
-tree = "v1-sha256:de6d1ea0b4a52b1d4090bc9286c88738d2e778e4d9b505f1f4105593703c0c2e"
-tree_source = "mise-versions"
+checksum = "sha256:cb7b59a920a550d04aae0d30a42584387b2f165ceb8443142467417b376045ec"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.354/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/917141710"
+tree = "v1-sha256:8f087acc9577cdc24954496aab13b7fddcdebc3c5931f9e2b0683626315e56cd"
 
 [[tools.codex]]
 version = "0.179.0"
@@ -190,7 +188,7 @@ checksum = "sha256:09e70fd99387e52be0194131aafbac111d3404970ccc0a936f77654bba5f6
 url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_amd64.tar.gz"
 url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606262"
 provenance = "github-attestations"
-tree = "v1-sha256:260e30e9601cc38ace81ea2834e806a955b5e0efff56d81d1096dd326ec2cab1"
+tree = "v1-sha256:04c0ecaa02d1e37400e46d4eb329026d5d7bb80ad39bd50c0b056e9745ba2014;options=9149f511ffcc0ee5"
 tree_source = "mise-versions"
 
 [[tools."github:Feel-ix-343/markdown-oxide"]]
@@ -242,16 +240,15 @@ url_api = "https://api.github.com/repos/pimalaya/himalaya/releases/assets/796965
 tree = "v1-sha256:66d21618bac137cf25c69c8d665546ddfd747074b3bc157b1904537fb48cd762"
 
 [[tools."github:schpet/linear-cli"]]
-version = "4.2.2"
+version = "4.3.0"
 backend = "github:schpet/linear-cli"
 specifiers = ["latest"]
 
 [tools."github:schpet/linear-cli"."platforms.linux-x64"]
-checksum = "sha256:b44da01b7a20d8d154b04cd50c425ba7ccdd82590074b81a78ea512fa81fe4f4"
-checksum_source = "mise-versions"
-url = "https://github.com/schpet/linear-cli/releases/download/v4.2.2/linear-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/882714420"
-tree = "v1-sha256:b047266e6978422eb0a07a99defdee975d80bcc4697f5e2299def6516ef36776"
+checksum = "sha256:5e2847de9ddf9ccf165071a8ae7b0b13e366bdbc37ba11f76b0064f4160d99c4"
+url = "https://github.com/schpet/linear-cli/releases/download/v4.3.0/linear-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/917560149"
+tree = "v1-sha256:a01dde1d417e947cc7042619ae0cafb17c509b8575d3888b83736e12a1940509"
 
 [[tools."github:shaharia-lab/slackcli"]]
 version = "0.21.1"
@@ -455,8 +452,8 @@ specifiers = ["latest"]
 repository = "github.com/kepano/defuddle"
 
 [[tools."npm:oxfmt"]]
-version = "0.83.0"
-aube = { path = ".mise/locks/npm-oxfmt/0.83.0", digest = "sha256:1bc46e1d5ff8038ba265c18c8160d12397168d4f7ea6411f0ee5db32b7c1d3b9" }
+version = "0.84.0"
+aube = { path = ".mise/locks/npm-oxfmt/0.84.0", digest = "sha256:8a833c19a096554fca4db0b7c520ce1d9127d58c1683f53d32fcdd7acfda7885" }
 backend = "npm:oxfmt"
 specifiers = ["latest"]
 
@@ -464,8 +461,8 @@ specifiers = ["latest"]
 repository = "github.com/oxc-project/oxc"
 
 [[tools."npm:oxlint"]]
-version = "1.98.0"
-aube = { path = ".mise/locks/npm-oxlint/1.98.0", digest = "sha256:08176e56ebd471454848065d9995e8c78ff6a1bf3f29c7db5e4f08be3f73daf5" }
+version = "1.99.0"
+aube = { path = ".mise/locks/npm-oxlint/1.99.0", digest = "sha256:e8d4a2be6465c6862b93baff1bc3416bbfd1253af9fb9e0876c93be2a519e3f2" }
 backend = "npm:oxlint"
 specifiers = ["latest"]
 
