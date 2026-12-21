@@ -9,7 +9,7 @@
     "project": "way-platform-ai",
     "location": "global"
   },
-  "model": "Gemini 4 Hydrogen (Medium)",
+  "model": "Gemini Helium (Medium)",
   "notifications": true,
   "showFeedbackSurvey": false,
   "toolPermission": "always-proceed",

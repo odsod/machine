@@ -37,24 +37,24 @@ Close a worker as soon as its last unit is accepted.
 
 ## Roster
 
-| Kind     | Default model              | Give it                                                                           | Do not give it alone                    | Context reset             |
-| -------- | -------------------------- | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------- |
-| `claude` | Opus 5.5                   | orchestrate, design, architecture                                                 | bulk or multimodal grind                | `/compact`, then `/clear` |
-| `codex`  | Sol 6.2                    | fallback for Opus 5.5 (unavailable, rate-limited, or stuck)                       | bulk or multimodal grind                | `/compact`, then `/new`   |
-| `agy`    | Gemini 4 Neon (Medium)     | co-design, write, adversarial review, multimodal or large corpus (fans subagents) | long-horizon orchestrate or merge       | `/compact`, then `/clear` |
-| `agy`    | Gemini 4 Hydrogen (Medium) | web research                                                                      | design, review, or write                | `/compact`, then `/clear` |
-| `pi`     | DeepSeek V4.1 Flash        | grind: implement, refactor, run tests and smoke tests                             | design or review without a second agent | `/new`                    |
+| Kind     | Default model          | Give it                                                                           | Do not give it alone                    | Context reset             |
+| -------- | ---------------------- | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------- |
+| `claude` | Opus 5.5               | orchestrate, design, architecture                                                 | bulk or multimodal grind                | `/compact`, then `/clear` |
+| `codex`  | Sol 6.2                | fallback for Opus 5.5 (unavailable, rate-limited, or stuck)                       | bulk or multimodal grind                | `/compact`, then `/new`   |
+| `agy`    | Gemini 4 Neon (Medium) | co-design, write, adversarial review, multimodal or large corpus (fans subagents) | long-horizon orchestrate or merge       | `/compact`, then `/clear` |
+| `agy`    | Gemini Helium (Medium) | web research                                                                      | design, review, or write                | `/compact`, then `/clear` |
+| `pi`     | DeepSeek V4.1 Flash    | grind: implement, refactor, run tests and smoke tests                             | design or review without a second agent | `/new`                    |
 
-Default team: Opus 5.5 orchestrates, Opus 5.5 and Gemini 4 Neon co-design (see Co-design), `pi` does the grind (implement, refactor, tests), a fresh Gemini 4 Neon reviews and writes, Gemini 4 Hydrogen does web research.
+Default team: Opus 5.5 orchestrates, Opus 5.5 and Gemini 4 Neon co-design (see Co-design), `pi` does the grind (implement, refactor, tests), a fresh Gemini 4 Neon reviews and writes, Gemini Helium does web research.
 
 The program is the Kind column, with its first task as the last argument. This machine pins claude, codex, and pi to the model above.
 
-| Kind     | Command                                                                        |
-| -------- | ------------------------------------------------------------------------------ |
-| `claude` | `claude "<task>"`                                                              |
-| `codex`  | `codex --dangerously-bypass-hook-trust --no-daemon "<task>"`                   |
-| `agy`    | `agy --model gemini-4-neon-medium -i "<task>"` (or `gemini-4-hydrogen-medium`) |
-| `pi`     | `pi "<task>"`                                                                  |
+| Kind     | Command                                                                    |
+| -------- | -------------------------------------------------------------------------- |
+| `claude` | `claude "<task>"`                                                          |
+| `codex`  | `codex --dangerously-bypass-hook-trust --no-daemon "<task>"`               |
+| `agy`    | `agy --model gemini-4-neon-medium -i "<task>"` (or `gemini-helium-medium`) |
+| `pi`     | `pi "<task>"`                                                              |
 
 Codex without `--dangerously-bypass-hook-trust` can stop on a hook review screen. agy reads its first task only from `-i`.
 
