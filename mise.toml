@@ -124,9 +124,6 @@ stylua = "latest"
 
 # Tools via GitHub releases
 "github:Feel-ix-343/markdown-oxide" = "latest"
-"github:fish-shell/fish-shell" = { version = "latest", postinstall = { when = "always", run = """
-sudo install -m 0755 "$(mise where github:fish-shell/fish-shell)/fish" /usr/local/bin/fish
-""" } }
 # tools:link links the install dir as a local gh extension.
 "github:github/gh-stack" = { version = "latest", bin = "gh-stack" }
 "github:ludviglundgren/qbittorrent-cli" = "latest"
@@ -429,17 +426,19 @@ description = "Run all linters and format checks"
 output = "summary"
 dir = "{{ env.REPO_DIR }}"
 run = [
-  "mise install node python uv pipx shellcheck shfmt stylua ruff yq pipx:check-jsonschema npm:oxfmt npm:oxlint github:fish-shell/fish-shell",
+  "mise install node python uv pipx shellcheck shfmt stylua ruff yq pipx:check-jsonschema npm:oxfmt npm:oxlint",
   { parallel = [
     """
     sh_files="$(shfmt --find . | git check-ignore -nv --stdin | sed -n 's/^::\t//p')"
     echo "$sh_files" | xargs shellcheck -x
     echo "$sh_files" | xargs shfmt -d -i 2
     """,
-    "{ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | xargs fish --no-execute",
     """
-    bad="$({ git ls-files '*.fish'; git grep -l '^#!/.*fish'; } | sort -u | grep -v '^fish/' || true)"
-    [ -z "$bad" ] || { printf 'fish outside fish/ (ADR-0014, write bash):\n%s\n' "$bad"; exit 1; }
+    bad="$({
+      git ls-files --cached --others --exclude-standard '*.fish'
+      git grep -l '^#!/.*fish' || true
+    } | sort -u | while IFS= read -r f; do if [ -e "$f" ]; then printf '%s\n' "$f"; fi; done)"
+    [ -z "$bad" ] || { printf 'fish files are banned (ADR-0014, write bash):\n%s\n' "$bad"; exit 1; }
     """,
     "stylua --indent-type Spaces --indent-width 2 --check .",
     "ruff check . && ruff format --check .",

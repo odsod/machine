@@ -1,9 +1,8 @@
-# bash is the login shell (ADR-0014). fish stays installed until every host
-# has rebooted into bash; then remove fish/ and mise/conf.d/fish.toml.
 [bootstrap.user]
 login_shell = "/usr/bin/bash"
 
 [dotfiles]
+"~/.profile" = "../../env.sh"
 "~/.bash_profile" = "../../bash/bash_profile.bash"
 "~/.bashrc" = "../../bash/bashrc.bash"
 "~/.inputrc" = "../../bash/inputrc"

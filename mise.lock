@@ -191,6 +191,7 @@ url = "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_am
 url_api = "https://api.github.com/repos/cli/cli/releases/assets/892606262"
 provenance = "github-attestations"
 tree = "v1-sha256:260e30e9601cc38ace81ea2834e806a955b5e0efff56d81d1096dd326ec2cab1"
+tree_source = "mise-versions"
 
 [[tools."github:Feel-ix-343/markdown-oxide"]]
 version = "0.25.12"
@@ -203,16 +204,6 @@ checksum_source = "mise-versions"
 url = "https://github.com/Feel-ix-343/markdown-oxide/releases/download/v0.25.12/markdown-oxide-v0.25.12-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/Feel-ix-343/markdown-oxide/releases/assets/460775096"
 tree = "v1-sha256:df6692534dd81e6dfd18390926df3fe56b44331f5582b16dfc3f9d8392cb3158"
-
-[[tools."github:fish-shell/fish-shell"]]
-version = "4.9.3"
-backend = "github:fish-shell/fish-shell"
-specifiers = ["latest"]
-
-[tools."github:fish-shell/fish-shell"."platforms.linux-x64"]
-checksum = "sha256:8f643d10ad1abb0ef7072764c01ceb5cf61b2d373fda400cf60f0bad69b7e095"
-url = "https://github.com/fish-shell/fish-shell/releases/download/4.9.3/fish-4.9.3-linux-x86_64.tar.xz"
-url_api = "https://api.github.com/repos/fish-shell/fish-shell/releases/assets/551107873"
 
 [[tools."github:github/gh-stack"]]
 version = "0.3.0"
@@ -633,6 +624,7 @@ checksum = "sha256:0f07db353ff24d79c76826f12ab6e9e46cb87fc38788de7d3f005dd68acfe
 url = "https://github.com/jdx/usage/releases/download/v7.7.0/usage-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
 tree = "v1-sha256:484f68cc5fd164bb3ca70a4090a7a5363a8bca71ddc2d61c11e5847af8485d7e;options=d05b106d3c108688"
+tree_source = "mise-versions"
 repository_ids = { repository = "677629099" }
 
 [[tools.uv]]
