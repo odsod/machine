@@ -199,6 +199,8 @@ bin = "gwscli"
 # - herdrdev/herdr-app#551 pane.arrange presets, like tmux select-layout.
 # - herdrdev/herdr-app#1121 cursor blink: bash and fish already send blinking
 #   cursor shapes; check that the prompt cursor blinks.
+# - herdrdev/herdr-core#497, herdrdev/herdr-app#1723 mode 2048 resize reports:
+#   multiple viewers send conflicting sizes and break Neovim rendering.
 [tools."http:herdr-core"]
 version = "latest"
 version_list_url = "https://releases.herdr.dev/core/latest.json"
