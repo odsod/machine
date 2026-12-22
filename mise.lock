@@ -25,17 +25,15 @@ commit = "da1e22b41304571b8fdd2c7468a677af5ba9b41d"
 checksum = "blake3:33e8a8524a215445dc266e6dcefe106cbe60994f5c1bbdc0eb62bb06490bfdfd"
 
 [[tools.antigravity-cli]]
-version = "1.6.1"
+version = "1.6.2"
 backend = "aqua:google-antigravity/antigravity-cli"
 specifiers = ["latest"]
 
 [tools.antigravity-cli."platforms.linux-x64"]
-checksum = "sha256:773d7e6bdcd48d5d522e09ffa100b56d3247a95d570f41ad72fe4ce4dd2f963b"
-checksum_source = "mise-versions"
-url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.1/agy_cli_linux_x64.tar.gz"
-url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/903205274"
-tree = "v1-sha256:674d0935d0e594fc58752a7e6f649fd85cbb998dc24853908047b692db855acf"
-tree_source = "mise-versions"
+checksum = "sha256:5d27b2b25f8a142815bf412d9a0bbde5e0cba4839f04616e6032f142b190736a"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.2/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/920104808"
+tree = "v1-sha256:132859b61a780b4cb30ac4e15040f263ae874383861035b88228313dc9fe6066"
 
 [[tools."aqua:astral-sh/ty"]]
 version = "1.5.0"
@@ -50,16 +48,16 @@ provenance = "github-attestations"
 tree = "v1-sha256:9d76f6737f99df9195347280cc4d8f3bf8ba7c07b7227f9ddc310e260062b1db"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.14"
+version = "2026.12.15"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.14"]
+specifiers = ["2026.12.15"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha512:c0fdbba7bb3b59f9773b21bbf4c0a602071a05c1b2ceda03e5e4934a2f62db0d635422668552b79bbe0f4ef46fd62b390e9aa0a44bbe9b4bcdc9819029bd2a5c"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.14/mise-v2026.12.14-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/907765907"
+checksum = "sha512:8ba2e32d89ec162f28b65aec1b2a67c86359ab20b44ba47c7bc020fc5e5d3d5b6c0ee58fd97541865463fc815fe08d0384454ad67b023249f62ad104e3b65103"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.15/mise-v2026.12.15-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/917870555"
 provenance = "minisign"
-tree = "v1-sha256:26b2a91e0402da06d9b68bf580a85843aeb6b0975ab212536e82cd4a91383471"
+tree = "v1-sha256:b56ff40dcfa15472b56fbdd0db09e89a7d77964241a6e587a0f6bf25f815a8e7"
 
 [[tools.awscli]]
 version = "2.44.6"
@@ -84,15 +82,15 @@ provenance = "minisign"
 tree = "v1-sha256:26d3e37b6b120aea7a5888d417454fb45dddff421b3878035c81451de2635b35"
 
 [[tools.claude]]
-version = "2.1.354"
+version = "2.1.355"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:cb7b59a920a550d04aae0d30a42584387b2f165ceb8443142467417b376045ec"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.354/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/917141710"
-tree = "v1-sha256:8f087acc9577cdc24954496aab13b7fddcdebc3c5931f9e2b0683626315e56cd"
+checksum = "sha256:28a52560aed47003ea0dc7a29b84fb920246950c81c137b48a7833e82c07834a"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.355/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/919731456"
+tree = "v1-sha256:a9b160d82e50de34c423d474df6dfcacff9690a38ba72731ce7125a7b57c46ab"
 
 [[tools.codex]]
 version = "0.179.0"
@@ -503,16 +501,15 @@ specifiers = ["latest"]
 repository = "github.com/redhat-developer/yaml-language-server"
 
 [[tools.pi]]
-version = "1.10.0"
+version = "1.11.0"
 backend = "aqua:earendil-works/pi"
 specifiers = ["latest"]
 
 [tools.pi."platforms.linux-x64"]
-checksum = "sha256:9d3ab63c88f9974b74526b206592f50b2ef6e5858a5016d174a0234b28a6bd82"
-checksum_source = "mise-versions"
-url = "https://github.com/earendil-works/pi/releases/download/v1.10.0/pi-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/867551058"
-tree = "v1-sha256:12b673aba8aa696f1c01a46025602434d0c59ff5440c0e194b046e067202ab2d"
+checksum = "sha256:347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba"
+url = "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/918081524"
+tree = "v1-sha256:83e7bf75e6390d97494d606e33166d39de776a840626860c8668fa3e22d9c646"
 
 [[tools.pipx]]
 version = "1.22.0"
