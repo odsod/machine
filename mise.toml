@@ -299,6 +299,9 @@ REPO_DIR = "{{ config_source | canonicalize | dirname }}"
 "flatpak:hu.irl.cameractrls" = "latest"
 "flatpak:org.jeffvli.feishin" = "latest"
 
+[bootstrap.settings.host]
+timezone = "Europe/Stockholm"
+
 [bootstrap.users.odsod]
 group = "odsod"
 groups = ["docker", "wireshark"]
