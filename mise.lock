@@ -13,7 +13,7 @@ checksum = "blake3:219df0fa70e0df23cd6f292b3b1fe8cbfb3a2e49d9a9ce1f5999a5e2892d4
 [[skills.skill-creator]]
 source = "github:anthropics/skills"
 path = "skills/skill-creator"
-commit = "c82f95bc9d46711013adb11f692bcd915f559ce0"
+commit = "719bc4d770751e89b8937629f83a2f87bcdef070"
 checksum = "blake3:93c80776f40b649df9abcecb62bc928cbb022cff6ca1ebc2f1c61bbe82536ec9"
 
 [[skills.slackcli]]
@@ -25,15 +25,15 @@ commit = "da1e22b41304571b8fdd2c7468a677af5ba9b41d"
 checksum = "blake3:33e8a8524a215445dc266e6dcefe106cbe60994f5c1bbdc0eb62bb06490bfdfd"
 
 [[tools.antigravity-cli]]
-version = "1.6.2"
+version = "1.6.3"
 backend = "aqua:google-antigravity/antigravity-cli"
 specifiers = ["latest"]
 
 [tools.antigravity-cli."platforms.linux-x64"]
-checksum = "sha256:5d27b2b25f8a142815bf412d9a0bbde5e0cba4839f04616e6032f142b190736a"
-url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.2/agy_cli_linux_x64.tar.gz"
-url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/920104808"
-tree = "v1-sha256:132859b61a780b4cb30ac4e15040f263ae874383861035b88228313dc9fe6066"
+checksum = "sha256:1896de6a1430d1d3d2441dacba76750fa1c525186acb7bdba4fd1a17d727417d"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.3/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/925654631"
+tree = "v1-sha256:baa7b1da4c07ddb93923e9b6d2a932c1122ef5b52e9ced84340c4bb0f05bd87a"
 
 [[tools."aqua:astral-sh/ty"]]
 version = "1.5.0"
@@ -60,14 +60,14 @@ provenance = "minisign"
 tree = "v1-sha256:b56ff40dcfa15472b56fbdd0db09e89a7d77964241a6e587a0f6bf25f815a8e7"
 
 [[tools.awscli]]
-version = "2.44.6"
+version = "2.44.7"
 backend = "aqua:aws/aws-cli"
 specifiers = ["latest"]
 
 [tools.awscli."platforms.linux-x64"]
-checksum = "blake3:a22f92d7e017be521e209354f91d4853623ce248353b366badc51ffdd4b27210"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.6.zip"
-tree = "v1-sha256:63d6368bd2d5f4c3cb9140e4940ba5e2cef0f9ed25151d35c8de058d2280bde7;options=fbba0a8ee67346df"
+checksum = "blake3:048d82ca1fa170e26d87b994e97ae960230a0bfa4ba12d9ebbbd2661289bcb29"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.7.zip"
+tree = "v1-sha256:8c1ad6961d6e797fcd1138849e7b7ee76e7b7e0a1134dc67492f6d37b0fd33b3;options=fbba0a8ee67346df"
 
 [[tools.buf]]
 version = "1.76.0"
@@ -82,27 +82,27 @@ provenance = "minisign"
 tree = "v1-sha256:26d3e37b6b120aea7a5888d417454fb45dddff421b3878035c81451de2635b35"
 
 [[tools.claude]]
-version = "2.1.355"
+version = "2.1.357"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:28a52560aed47003ea0dc7a29b84fb920246950c81c137b48a7833e82c07834a"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.355/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/919731456"
-tree = "v1-sha256:a9b160d82e50de34c423d474df6dfcacff9690a38ba72731ce7125a7b57c46ab"
+checksum = "sha256:347e947ec92a9dab9bc8eb950a999985c59fdd600b1abfb410c98ac7947c3cc1"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925259508"
+tree = "v1-sha256:d39ff2910949e7009b302f6ba92737590918789618c761e3be6590adb41da8e1"
 
 [[tools.codex]]
-version = "0.179.0"
+version = "0.180.0"
 backend = "aqua:openai/codex"
 specifiers = ["latest"]
 
 [tools.codex."platforms.linux-x64"]
-checksum = "sha256:415bdd1152999b6d54c36986fb8f0b6fcf0ed6dfd1fdeab6f3137273cf1eb3cf"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/openai/codex/releases/assets/898230484"
+checksum = "sha256:2cb8bcc392ab7d5a18e767bbd7350fbd88d499ada25d6ba7baaf33dc10b70cb2"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/openai/codex/releases/assets/925097847"
 provenance = "cosign"
-tree = "v1-sha256:13b340b1b0fed057fb3c26c7af47eb014b4456c82999a89f2063def48526c8d9"
+tree = "v1-sha256:61d27841b1cf73a34a8a9497264a9d6afd564957eaad73a780bdbcf320b0f2ce"
 
 [[tools.eza]]
 version = "0.23.5"
@@ -335,13 +335,14 @@ checksum = "sha256:41a1b9368e3c180cf5ed2f8ebd9c5fd6f2fb229b61db1f635895f50d5fb34
 url = "https://github.com/music-assistant/desktop-app/releases/download/0.8.3/Music.Assistant_0.8.3_amd64.AppImage"
 
 [[tools."http:obsidian"]]
-version = "1.15.1"
+version = "1.16.2"
 backend = "http:obsidian"
 specifiers = ["latest"]
 
 [tools."http:obsidian"."platforms.linux-x64"]
-checksum = "sha256:515ff49bb263d08841069adc46002dae94562e5041fb7762b3a1dcb7be10a51a"
-url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.15.1/Obsidian-1.15.1.AppImage"
+checksum = "blake3:639614278c34cac40108f608b3d0a92c2e099e75a8f8ab277b267a9ee0e8c1f6"
+url = "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.16.2/Obsidian-1.16.2.AppImage"
+tree = "v1-sha256:246f001edd08a491958055832fe28e080ba5761252cd327b4abb9170d714050c;options=564d21ff2401ef23"
 
 [[tools."http:soap-ui"]]
 version = "5.10.1"
