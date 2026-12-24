@@ -334,6 +334,7 @@ id = "swap"
 block = """
 /swap/swapfile none swap sw,pri=50,nofail 0 0
 """
+on_change = "sudo systemctl daemon-reload"
 
 [bootstrap.files."/etc/yum.repos.d/mise.repo"]
 content = """
@@ -369,8 +370,6 @@ run = ["mise bootstrap --yes", "mise reshim", { task = "clean" }]
 description = "Post-install setup: every topic setup task (check-apply enforces it)"
 depends = [
   "media:setup",
-  "graphics:setup",
-  "wacom:setup",
   "slack:setup",
   "zoom:setup",
   "yaak:setup",

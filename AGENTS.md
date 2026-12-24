@@ -25,6 +25,10 @@
   `systemctl --user` in `[bootstrap.hooks.post-packages]` or setup tasks.
 - Set `replace = true` on `[bootstrap.files]` entries that replace symlinks or
   package-owned files.
+- System files: declare them in `[bootstrap.files]`, and put a command that must
+  follow a change in `on_change`. For a file on one host only, use
+  `template = true`, `remove_empty = true`, and an `if` on
+  `bootstrap.host.hostname`. Never write compare-and-`tee` scripts.
 
 ## Provisioning
 
@@ -53,7 +57,8 @@
   `postinstall` hook (it follows the last install, which may be an older pin
   from another workspace).
 - Overwritten dotfile symlinks: copy wanted changes into the repo before
-  running `mise bootstrap --force-dotfiles`.
+  running `mise bootstrap --force-dotfiles` (it moves replaced files to
+  `dotfiles-backups/` in the mise state dir).
 
 ## Version Bumping
 
