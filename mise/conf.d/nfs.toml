@@ -1,4 +1,21 @@
+# A process stuck on an unreachable NFS server cannot be frozen, so suspend
+# waits 60 s for the user.slice freeze and service watchdogs expire. Force
+# unmount NFS before every sleep; automount mounts it again on the next use.
+[bootstrap.files."/etc/systemd/system/nfs-unmount-before-sleep.service"]
+source = "../../nfs/nfs-unmount-before-sleep.service"
+owner = "root"
+group = "root"
+mode = "0644"
+# mise accepts a unit that does not exist yet only when its file notifies it.
+notify = ["nfs-unmount-before-sleep"]
+on_change = "sudo systemctl daemon-reload"
+
+# Enable only: a start would unmount NFS during apply.
+[bootstrap.services.nfs-unmount-before-sleep]
+state = "unchanged"
+enabled = true
+
 [tasks."nfs:setup"]
-description = "Unmount NFS before sleep; laptops reach the NAS over the tailnet"
+description = "Let laptops reach the NAS over the tailnet"
 lock = true
 run = 'exec "$REPO_DIR/nfs/setup.sh"'

@@ -1,0 +1,11 @@
+[Unit]
+Description=Unmount NFS before sleep so a dead server cannot block the freeze
+Before=sleep.target
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/umount -a -f -l -t nfs,nfs4
+
+[Install]
+WantedBy=sleep.target
