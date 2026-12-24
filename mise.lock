@@ -6,8 +6,8 @@ lockfile_version = 6
 source = "github:schpet/linear-cli"
 path = "skills/linear-cli"
 version = "latest"
-tag = "v4.3.0"
-commit = "148bda8c399ca2dc52c6925a2f519241ecba14fe"
+tag = "v4.3.1"
+commit = "b9d37373f0b909bb062603955a1775d0034fb192"
 checksum = "blake3:219df0fa70e0df23cd6f292b3b1fe8cbfb3a2e49d9a9ce1f5999a5e2892d4872"
 
 [[skills.skill-creator]]
@@ -25,15 +25,15 @@ commit = "da1e22b41304571b8fdd2c7468a677af5ba9b41d"
 checksum = "blake3:33e8a8524a215445dc266e6dcefe106cbe60994f5c1bbdc0eb62bb06490bfdfd"
 
 [[tools.antigravity-cli]]
-version = "1.6.3"
+version = "1.6.4"
 backend = "aqua:google-antigravity/antigravity-cli"
 specifiers = ["latest"]
 
 [tools.antigravity-cli."platforms.linux-x64"]
-checksum = "sha256:1896de6a1430d1d3d2441dacba76750fa1c525186acb7bdba4fd1a17d727417d"
-url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.3/agy_cli_linux_x64.tar.gz"
-url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/925654631"
-tree = "v1-sha256:baa7b1da4c07ddb93923e9b6d2a932c1122ef5b52e9ced84340c4bb0f05bd87a"
+checksum = "sha256:67034c90fbd89a50bf474a1031c2aef8a4af9233ee9bab085a103636cd417ff0"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.4/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/932308958"
+tree = "v1-sha256:98365d85d0526623323e98032c03ed5c3a7c3cb59a467751a5ff2d5be0de6558"
 
 [[tools."aqua:astral-sh/ty"]]
 version = "1.5.0"
@@ -48,26 +48,26 @@ provenance = "github-attestations"
 tree = "v1-sha256:9d76f6737f99df9195347280cc4d8f3bf8ba7c07b7227f9ddc310e260062b1db"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.15"
+version = "2026.12.16"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.15"]
+specifiers = ["2026.12.16"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha512:8ba2e32d89ec162f28b65aec1b2a67c86359ab20b44ba47c7bc020fc5e5d3d5b6c0ee58fd97541865463fc815fe08d0384454ad67b023249f62ad104e3b65103"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.15/mise-v2026.12.15-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/917870555"
+checksum = "sha512:b9f201169e65d8ae0438234e07122715f3afaaadbfbd7db99338c547cc3057c7aca2aa0a085fe014e1fc49b642ab905c834ce70f68daea9e9ce45073cfe00d0a"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.16/mise-v2026.12.16-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/929591948"
 provenance = "minisign"
-tree = "v1-sha256:b56ff40dcfa15472b56fbdd0db09e89a7d77964241a6e587a0f6bf25f815a8e7"
+tree = "v1-sha256:77eee08a8c3f39c102284b52a5ea32f35a8956273b9a7559486ae48eb6ee6823"
 
 [[tools.awscli]]
-version = "2.44.7"
+version = "2.44.8"
 backend = "aqua:aws/aws-cli"
 specifiers = ["latest"]
 
 [tools.awscli."platforms.linux-x64"]
-checksum = "blake3:048d82ca1fa170e26d87b994e97ae960230a0bfa4ba12d9ebbbd2661289bcb29"
-url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.7.zip"
-tree = "v1-sha256:8c1ad6961d6e797fcd1138849e7b7ee76e7b7e0a1134dc67492f6d37b0fd33b3;options=fbba0a8ee67346df"
+checksum = "blake3:f18da03f36cebb4777b0c423247954aa3b997fab20b3c8a6899e6912700d04e6"
+url = "https://awscli.amazonaws.com/awscli-exe-linux-x86_64-2.44.8.zip"
+tree = "v1-sha256:00b75a06c1c3d36bd385789948f35bd9821c5e88346ee9103afc137d580fea4d;options=fbba0a8ee67346df"
 
 [[tools.buf]]
 version = "1.76.0"
@@ -82,15 +82,15 @@ provenance = "minisign"
 tree = "v1-sha256:26d3e37b6b120aea7a5888d417454fb45dddff421b3878035c81451de2635b35"
 
 [[tools.claude]]
-version = "2.1.357"
+version = "2.1.358"
 backend = "aqua:anthropics/claude-code"
 specifiers = ["latest"]
 
 [tools.claude."platforms.linux-x64"]
-checksum = "sha256:347e947ec92a9dab9bc8eb950a999985c59fdd600b1abfb410c98ac7947c3cc1"
-url = "https://github.com/anthropics/claude-code/releases/download/v2.1.357/claude-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/925259508"
-tree = "v1-sha256:d39ff2910949e7009b302f6ba92737590918789618c761e3be6590adb41da8e1"
+checksum = "sha256:cbf003942505c24e9974011e5b06e8228db7fda790ec46d0853a9ddddd59a476"
+url = "https://github.com/anthropics/claude-code/releases/download/v2.1.358/claude-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/anthropics/claude-code/releases/assets/931990168"
+tree = "v1-sha256:b5ab6ccae52a6a9cddd345102a916766273ef619511301d6131b91a70cacdb07"
 
 [[tools.codex]]
 version = "0.180.0"
@@ -168,13 +168,13 @@ url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721166"
 tree = "v1-sha256:1e259e1861b55640c9be5daf791520ce9044bb50ba313860e6192dc09a5b7055"
 
 [[tools.gcloud]]
-version = "596.0.1"
+version = "596.0.2"
 backend = "vfox:mise-plugins/vfox-gcloud"
 specifiers = ["latest"]
 
 [tools.gcloud."platforms.linux-x64"]
-checksum = "sha256:ad9949a7c7827207134d8a1b9da1505e4dd9d2924bf36cf44d1acd44c0e1e1a7"
-url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.1-linux-x86_64.tar.gz"
+checksum = "sha256:6bcec95729b083f8f2246748837ce25b99bcc43d4bf4ae88e5ff7f24a9c9b26c"
+url = "https://storage.googleapis.com/cloud-sdk-release/google-cloud-sdk-596.0.2-linux-x86_64.tar.gz"
 
 [[tools.gh]]
 version = "2.108.0"
@@ -238,15 +238,15 @@ url_api = "https://api.github.com/repos/pimalaya/himalaya/releases/assets/796965
 tree = "v1-sha256:66d21618bac137cf25c69c8d665546ddfd747074b3bc157b1904537fb48cd762"
 
 [[tools."github:schpet/linear-cli"]]
-version = "4.3.0"
+version = "4.3.1"
 backend = "github:schpet/linear-cli"
 specifiers = ["latest"]
 
 [tools."github:schpet/linear-cli"."platforms.linux-x64"]
-checksum = "sha256:5e2847de9ddf9ccf165071a8ae7b0b13e366bdbc37ba11f76b0064f4160d99c4"
-url = "https://github.com/schpet/linear-cli/releases/download/v4.3.0/linear-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/917560149"
-tree = "v1-sha256:a01dde1d417e947cc7042619ae0cafb17c509b8575d3888b83736e12a1940509"
+checksum = "sha256:f6e9c737e16962cf6a7b0d2d55e489eab28cc8deeb3d8b221af3e64693a9c6cf"
+url = "https://github.com/schpet/linear-cli/releases/download/v4.3.1/linear-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/schpet/linear-cli/releases/assets/929337324"
+tree = "v1-sha256:7f8c3479752cf111ae82f9b4b716156aedfd0878d7722ed4983c43c2033ae2a6"
 
 [[tools."github:shaharia-lab/slackcli"]]
 version = "0.21.1"
