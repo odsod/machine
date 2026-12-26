@@ -91,7 +91,7 @@ export default class Lists extends View {
             .flex_none()
             .justify_end()
             .gap(6)
-            .child(div().text_color(t.foreground).child(amount))
+            .child(div().text_color(t.muted).child(amount))
             .child(div().w(66).text_color(t.dim).child(change)),
         ),
       );
@@ -167,7 +167,7 @@ export default class Lists extends View {
               .child(
                 div()
                   .truncate()
-                  .text_color(item.quiet ? t.muted : t.foreground)
+                  .text_color(item.quiet ? t.dim : t.muted)
                   .child(item.name),
               )
               .when(facts.length > 0, (el) =>
@@ -252,7 +252,7 @@ export default class Lists extends View {
       .size_full()
       .min_h(0)
       .text_size(12.5)
-      .text_color(t.foreground)
+      .text_color(t.muted)
       .child(
         h_flex()
           .h(32)

@@ -77,7 +77,7 @@ export default class Prs extends View {
         h_flex()
           .gap(6)
           .text_size(11.5)
-          .child(div().text_color(t.foreground).font_medium().child(c.author))
+          .child(div().text_color(t.muted).font_medium().child(c.author))
           .when(Boolean(note), (el) => el.child(div().text_color(t.dim).child(note)))
           .child(div().flex_1())
           .child(this.link(t, `${id}-open`, "Open", c.url)),
@@ -138,7 +138,7 @@ export default class Prs extends View {
               .rounded(6)
               .border_1()
               .border_color(sure ? t.idle : t.border)
-              .text_color(sure || step.sure ? t.idle : t.foreground)
+              .text_color(sure || step.sure ? t.idle : t.muted)
               .when(!busy, (el) => el.cursor_pointer())
               .hover((s) => s.bg(t.hover))
               .on_click((_e, cx) => this.merge(pr, step, cx))
@@ -276,9 +276,7 @@ export default class Prs extends View {
               .child(
                 div()
                   .truncate()
-                  .text_color(
-                    pr.state === "draft" || pr.state === "reviewed" ? t.muted : t.foreground,
-                  )
+                  .text_color(pr.state === "draft" || pr.state === "reviewed" ? t.dim : t.muted)
                   .child(pr.title),
               )
               .child(
@@ -298,7 +296,6 @@ export default class Prs extends View {
                     el.child(
                       div()
                         .flex_none()
-                        .text_color(t.muted)
                         .child(`${pr.verdict} ${age(pr.reviewed)} ago`),
                     ),
                   )
@@ -338,7 +335,7 @@ export default class Prs extends View {
       .size_full()
       .min_h(0)
       .text_size(12.5)
-      .text_color(t.foreground)
+      .text_color(t.muted)
       .child(
         h_flex()
           .h(32)

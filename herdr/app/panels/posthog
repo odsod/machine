@@ -68,7 +68,7 @@ done | jq -cs . | "$PANEL_LIB/errors-by-ticket" |
         small: true, md: (.text // ""),
         line: [
           {text: (.who // if customer then "Customer" else "Support" end), bold: true,
-            tone: (if customer then "foreground" else "muted" end)},
+            tone: (if customer then "muted" else "dim" end)},
           (note | values | {text: ., tone: "working"}), (.at | age)
         ]
       }]
