@@ -49,7 +49,7 @@
        if (active >= 0) this.scroll.scroll_to_item(active);
      }
 -    const enabled = shared("workspace.panels") ?? ["files", "changes"];
-+    const enabled = ["changes", "mine", "reviews", "delivery", "alerts", "cost", "linear", "needs"]; // odsod: no Files panel, but lists
++    const enabled = ["changes", "mine", "reviews", "delivery", "alerts", "errors", "posthog", "cost", "linear", "needs"]; // odsod: no Files panel, but lists
 +    this.lines.follow(cx);
      const windows = w?.platform === "windows";
      const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
@@ -57,14 +57,14 @@
      const restore = sidebar?.hidden ? 28 : 0;
      const compact = rowWidth - Math.max(11, lightsPadding) - 12 - captions - restore - 28 < 90;
 -    const left = Math.max(compact ? 4 : 11, lightsPadding);
-+    const left = Math.max(sidebar?.hidden ? 8 : 0, lightsPadding); // odsod: the first tab starts where the panes do
++    const left = Math.max(9, lightsPadding); // odsod: as much as over and under the tab
      const right = compact ? 4 : 12;
      const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
      const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
      // Keep room for the active tab before giving any of it to the panels.
 -    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
 -    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32;
-+    const panelWidths = 110 + 130 + 80 + 56 + 60 + 90 + 50 + 130; // odsod
++    const panelWidths = 110 + 130 + 80 + 56 + 60 + 90 + 50 + 130 + 70 + 70; // odsod
 +    const iconWidths = enabled.length * 32; // odsod
      const panelLabels = tabRoom >= 110 + panelWidths;
      const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;

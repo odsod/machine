@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Join errors with the Linear tickets that track them. Reads a JSON list of
+# errors on stdin: {id, name, url, site, where, service, quiet, count, days,
+# first, last, key}, where `key` is the ticket or null. Prints {new, returned,
+# tracked}: `new` has no ticket, `returned` still fires after its ticket closed,
+# and `tracked` has an open ticket. Errors with the same ticket are one entry. An
+# error whose ticket closed for good is left out.
+set -euo pipefail
+
+errors="$(cat)"
+
+# A duplicate stands for the ticket that was kept. The empty ID list matches
+# nothing: without it, an empty filter matches everything.
+tickets="$(jq -c '{keys: {or: (
+  [.[].key | values | capture("(?<team>.+)-(?<number>[0-9]+)")] | group_by(.team)
+  | map({team: {key: {eq: .[0].team}}, number: {in: map(.number | tonumber) | unique}})
+  + [{id: {in: []}}])}}' <<<"$errors")"
+# shellcheck disable=SC2016 # GraphQL and jq variables, not shell
+linear api '
+  fragment ticket on Issue {
+    identifier title url priorityLabel priority completedAt canceledAt
+    state { name type } assignee { displayName } labels(first: 8) { nodes { name } }
+  }
+  query($keys: IssueFilter) {
+    issues(first: 100, filter: $keys, includeArchived: true) { nodes {
+      ...ticket relations(first: 5) { nodes { type relatedIssue { ...ticket } } }
+    } }
+  }' --variables-json "$tickets" |
+  jq -c --argjson errors "$errors" '
+    def kept: if .state.type == "duplicate"
+      then ([.relations.nodes[] | select(.type == "duplicate").relatedIssue][0] // .) else . end;
+    def ticket: kept | {
+      key: .identifier, name: .title, url, status: .state.name, type: .state.type,
+      who: .assignee.displayName, closed: (.completedAt // .canceledAt),
+      priority: (if .priority > 0 then .priorityLabel else null end),
+      human: any(.labels.nodes[]; .name == "Needs human")
+    };
+    def time: sub("\\.[0-9]+"; "") | fromdate;
+    def total: {
+      quiet: all(.[]; .quiet), count: (map(.count) | add), first: (map(.first) | min),
+      last: (map(.last) | max), places: (map(.where) | unique), services: (map(.service) | unique),
+      days: (map(.days | select(length > 0)) | transpose | map(add)),
+      parts: (sort_by(.quiet, -.count) | map({id, name, where, count, last, url, site}))
+    };
+    .data as $data
+    | [$errors[] | . as $error
+        | [$data.issues.nodes[] | select(.identifier == $error.key)][0]
+        | (if . then ticket else null end) as $ticket
+        | $error + {$ticket}
+        # An hour lets the fix reach production.
+        | .state = (if $ticket == null then "new"
+            elif $ticket.closed == null then "tracked"
+            elif (.last | time) > ($ticket.closed | time) + 3600 then "returned"
+            else "done" end)]
+    | {
+        new: [.[] | select(.state == "new") | [.] as $one
+          | {id, name, url, site} + ($one | total)] | sort_by(.last) | reverse | sort_by(.quiet),
+        returned: [.[] | select(.state == "returned")],
+        tracked: [.[] | select(.state == "tracked")]
+      }
+    | (.returned, .tracked) |= (group_by(.ticket.key)
+        | map(.[0].ticket as $t | {id: $t.key, name: $t.name, url: $t.url, site: "Linear", ticket: $t} + total)
+        | sort_by(.quiet, -([.parts[] | select(.where | test("dev|test|staging") | not).count] | add // 0)))'

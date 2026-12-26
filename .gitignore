@@ -4,3 +4,5 @@ src/
 TODO.md
 __pycache__/
 .antigravitycli/
+# `hog auth login` writes the PostHog project ID here.
+/posthog.json

@@ -111,6 +111,8 @@ const linear = source("odsod.linear", "herdr-app-linear", 2 * MINUTE);
 // One GitHub request for each workflow, so less often.
 const delivery = source("odsod.delivery", "herdr-app-delivery", 5 * MINUTE);
 const alerts = source("odsod.alerts", "herdr-app-alerts", 2 * MINUTE);
+const errors = source("odsod.errors", "herdr-app-errors", 5 * MINUTE);
+const posthog = source("odsod.posthog", "herdr-app-posthog", 5 * MINUTE);
 // The billing export changes a few times a day.
 const cost = source("odsod.cost", "herdr-app-cost", 60 * MINUTE);
 
@@ -171,6 +173,8 @@ export function listButtons(t) {
     others,
     deliveryButton(t),
     alertsButton(t),
+    errorsButton(t),
+    posthogButton(t),
     costButton(t),
     linearButton(),
     needsButton(),
@@ -209,6 +213,29 @@ function alertsButton(t) {
     : "none open";
   const parts = loud.length ? [{ text: `${loud.length}`, color: bad ? t.blocked : t.working }] : [];
   return listButton("alerts", "Alerts", alerts, say, parts);
+}
+
+// Errors that nobody follows: without a ticket, or back after it closed.
+const errorCounts = ({ new: fresh = [], returned = [], tracked = [] }) => ({
+  loud: [...fresh, ...returned].filter((e) => !e.quiet).length,
+  total: fresh.length + returned.length + tracked.length,
+  say: `${fresh.length} errors without a ticket, ${returned.length} came back, ${tracked.length} tracked`,
+});
+const ofTotal = (t, loud, total) =>
+  total ? [{ text: `${loud}`, color: loud ? t.working : undefined }, { text: `/ ${total}` }] : [];
+
+function errorsButton(t) {
+  const { loud, total, say } = errorCounts(errors.data ?? {});
+  return listButton("errors", "Errors", errors, say, ofTotal(t, loud, total));
+}
+
+function posthogButton(t) {
+  const { support = [] } = posthog.data ?? {};
+  const { loud, total, say } = errorCounts(posthog.data ?? {});
+  const waiting = support.filter((s) => s.waiting).length;
+  const parts = ofTotal(t, waiting + loud, support.length + total);
+  const all = `${waiting} of ${support.length} open support tickets wait for a reply, ${say}`;
+  return listButton("posthog", "PostHog", posthog, all, parts);
 }
 
 // Yellow for a jump: a day that costs half more than the same weekday a week

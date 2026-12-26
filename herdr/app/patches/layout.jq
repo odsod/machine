@@ -22,7 +22,7 @@
         elif .id == "panel-body" then
           .active = "changes"
           | .children += (["mine", "reviews"] | map({ id: ., type: "block", content: { mod: "prs", props: { list: . } } }))
-            + (["delivery", "alerts", "cost", "linear", "needs"] | map({ id: ., type: "block", content: { mod: "lists", props: { list: . } } }))
+            + (["delivery", "alerts", "errors", "posthog", "cost", "linear", "needs"] | map({ id: ., type: "block", content: { mod: "lists", props: { list: . } } }))
         else . end
     )
   else . end
