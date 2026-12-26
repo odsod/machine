@@ -1,0 +1,341 @@
+// Panels that list what the owner follows, one accordion row each. `props().list`
+// picks the panel: "linear", "needs" (Linear issues that wait for a person) or
+// "delivery" (GitHub Actions on the default branch). The tab bar
+// (patches/sheet-tabs/odsod.js) reads them with `herdr-app-linear` and
+// `herdr-app-delivery`.
+import { View, div, svg } from "gpui-kit";
+import { h_flex, v_flex, TextView } from "gpui-base";
+import { exec, home, props, shared, theme } from "herdr";
+
+const MARK = {
+  started: ["●", "working"],
+  unstarted: ["○", "muted"],
+  planned: ["○", "muted"],
+  paused: ["‖", "muted"],
+  triage: ["?", "muted"],
+  backlog: ["·", "dim"],
+};
+// The store in the tab bar that holds each panel's data.
+const PANEL = {
+  linear: { title: "Linear", source: "odsod.linear", site: "Linear" },
+  needs: { title: "Needs human", source: "odsod.linear", site: "Linear" },
+  delivery: { title: "Delivery", source: "odsod.delivery", site: "GitHub" },
+};
+const HEALTH = { onTrack: "on track", atRisk: "at risk", offTrack: "off track" };
+
+const browse = (url) => exec(`${home()}/.local/bin/xdg-open`, [url]).catch(() => {});
+
+// Linear writes links as [text](<url>), which the Markdown view does not read.
+const readable = (text) => text.replace(/\]\(<([^>\n]*)>\)/g, "]($1)").trim();
+
+// Late from the day after the due date (YYYY-MM-DD, as local time).
+const late = (item) => Boolean(item.due) && Date.now() >= Date.parse(`${item.due}T24:00:00`);
+
+const age = (iso) => {
+  const h = (Date.now() - Date.parse(iso)) / 3600000;
+  return h < 1 ? "<1h" : h < 48 ? `${Math.floor(h)}h` : `${Math.floor(h / 24)}d`;
+};
+const WEEK = 7 * 24 * 3600000;
+const isNew = (issue) => Date.now() - Date.parse(issue.created) < WEEK;
+
+export default class Lists extends View {
+  init() {
+    this.list = props()?.list ?? "linear";
+    this.open = new Set(); // a project can be open inside an open initiative
+  }
+
+  toggle(key, cx) {
+    if (!this.open.delete(key)) this.open.add(key);
+    cx.notify();
+  }
+
+  link(t, id, text, url) {
+    return div()
+      .id(id)
+      .flex_none()
+      .text_size(11.5)
+      .text_color(t.muted)
+      .cursor_pointer()
+      .hover((s) => s.text_color(t.foreground))
+      .on_click(() => browse(url))
+      .child(text);
+  }
+
+  // One row. `facts` are short texts under the name, `side` is drawn at its
+  // right, and `body` replaces the description when it is open.
+  row(t, key, item, facts, { more = [], side = null, body = null } = {}) {
+    const open = this.open.has(key);
+    const [mark, tone] = item.mark ?? MARK[item.type] ?? ["◆", "muted"];
+    const quiet = item.type === "backlog";
+    const text = open && !body ? readable(item.text) : "";
+    return v_flex()
+      .flex_none()
+      .border_b(1)
+      .border_color(t.border)
+      .child(
+        h_flex()
+          .id(`row-${key}`)
+          .px(14)
+          .py(8)
+          .gap(10)
+          .cursor_pointer()
+          .when(open, (el) => el.bg(t.surface))
+          .hover((s) => s.bg(t.hover))
+          .on_click((_e, cx) => this.toggle(key, cx))
+          .child(div().w(12).flex_none().text_color(t[tone]).child(mark))
+          .child(
+            v_flex()
+              .flex_1()
+              .min_w(0)
+              .gap(2)
+              .child(
+                div()
+                  .truncate()
+                  .text_color(quiet ? t.muted : t.foreground)
+                  .child(item.name),
+              )
+              .child(
+                h_flex()
+                  .gap(8)
+                  .text_size(11)
+                  .text_color(t.dim)
+                  .children(
+                    facts.filter(Boolean).map((fact) => div().min_w(0).truncate().child(fact)),
+                  )
+                  .when(Boolean(HEALTH[item.health]), (el) =>
+                    el.child(
+                      div()
+                        .flex_none()
+                        .when(item.health !== "onTrack", (el) =>
+                          el.text_color(item.health === "atRisk" ? t.working : t.blocked),
+                        )
+                        .child(HEALTH[item.health]),
+                    ),
+                  )
+                  .when(Boolean(item.due), (el) =>
+                    el.child(
+                      div()
+                        .flex_none()
+                        .when(late(item), (el) => el.text_color(t.blocked))
+                        .child(`${late(item) ? "was due" : "due"} ${item.due}`),
+                    ),
+                  ),
+              ),
+          )
+          .when(Boolean(side), (el) => el.child(side))
+          .child(
+            svg(`mods/workspace-chrome/chevron-${open ? "down" : "right"}.svg`)
+              .size(13)
+              .flex_none()
+              .text_color(t.dim),
+          ),
+      )
+      .when(open, (el) =>
+        el.child(
+          v_flex()
+            .px(14)
+            .pt(4)
+            .pb(14)
+            .gap(12)
+            .bg(t.surface)
+            .children(body ?? [])
+            .when(!body, (el) =>
+              el.child(
+                text
+                  ? div()
+                      .text_color(t.muted)
+                      .child(
+                        TextView.markdown(`text-${key}`, text).raw_html(false).selectable(true),
+                      )
+                  : div().text_color(t.dim).child("No description"),
+              ),
+            )
+            .when(more.length > 0, (el) =>
+              el.child(v_flex().border_t(1).border_color(t.border).children(more)),
+            )
+            .child(
+              h_flex().child(
+                this.link(t, `open-${key}`, `Open in ${PANEL[this.list].site}`, item.url),
+              ),
+            ),
+        ),
+      );
+  }
+
+  initiative(t, item) {
+    const n = item.projects.length;
+    return this.row(t, item.id, item, [item.owner, `${n} ${n === 1 ? "project" : "projects"}`], {
+      more: item.projects.map((p) => this.project(t, p, `${item.id}-`)),
+    });
+  }
+
+  project(t, item, within = "") {
+    const done = item.progress ? `${Math.round(item.progress * 100)}%` : null;
+    return this.row(t, `${within}${item.id}`, item, [item.status, done, item.lead]);
+  }
+
+  issue(t, item) {
+    return this.row(t, item.id, item, [item.key, item.status, item.priority, item.project]);
+  }
+
+  handoff(t, item) {
+    return this.row(t, item.id, item, [
+      item.key,
+      item.status,
+      item.priority,
+      item.labels.join(", "),
+      item.who,
+      age(item.created),
+    ]);
+  }
+
+  // `history` is oldest first: a bar for each run, red when it failed.
+  workflow(t, item, several) {
+    const mark = item.broken ? ["✗", "blocked"] : item.running ? ["◌", "working"] : ["✓", "muted"];
+    const total = item.history.length;
+    const facts = [
+      several && item.repo.split("/")[1],
+      item.broken && `failed ${item.streak}× in a row`,
+      item.failures > 0 && `${item.failures} of ${total} failed`,
+      age(item.at),
+    ];
+    const bars = h_flex()
+      .flex_none()
+      .gap(2)
+      .children(
+        item.history.map((ok) =>
+          div()
+            .w(3)
+            .h(12)
+            .rounded(1)
+            .bg(ok ? t.border : t.blocked),
+        ),
+      );
+    const body = [
+      ...item.failed.map((job, i) =>
+        h_flex()
+          .gap(6)
+          .child(div().text_color(t.blocked).child("✗"))
+          .child(
+            div()
+              .flex_1()
+              .min_w(0)
+              .truncate()
+              .child(job.step ? `${job.name}: ${job.step}` : job.name),
+          )
+          .child(this.link(t, `job-${item.id}-${i}`, "Log", job.url)),
+      ),
+      div().text_color(t.muted).child(`Last run: ${item.title}`),
+      item.broken
+        ? div()
+            .text_color(t.muted)
+            .child(item.passed ? `Last passed ${age(item.passed)} ago` : `No pass in ${total} runs`)
+        : null,
+    ].filter(Boolean);
+    return this.row(t, item.id, { ...item, mark }, facts, { side: bars, body });
+  }
+
+  sections(t, data) {
+    if (this.list === "needs")
+      return [
+        ["New this week", data.needs.filter(isNew).map((i) => this.handoff(t, i))],
+        ["Older", data.needs.filter((i) => !isNew(i)).map((i) => this.handoff(t, i))],
+      ];
+    if (this.list === "delivery") {
+      const several = new Set(data.map((w) => w.repo)).size > 1;
+      const rows = (broken) =>
+        data.filter((w) => w.broken === broken).map((w) => this.workflow(t, w, several));
+      return [
+        ["Broken", rows(true)],
+        ["Passing", rows(false)],
+      ];
+    }
+    return [
+      ["Active initiatives", data.initiatives.map((i) => this.initiative(t, i))],
+      ["My projects", data.projects.map((p) => this.project(t, p))],
+      ["My issues", data.issues.map((i) => this.issue(t, i))],
+    ];
+  }
+
+  section(t, name, rows) {
+    return v_flex()
+      .flex_none()
+      .child(
+        h_flex()
+          .px(14)
+          .pt(14)
+          .pb(6)
+          .gap(6)
+          .border_b(1)
+          .border_color(t.border)
+          .text_size(10.5)
+          .font_semibold()
+          .text_color(t.dim)
+          .child(name.toUpperCase())
+          .child(`${rows.length}`),
+      )
+      .children(rows);
+  }
+
+  render() {
+    const { title, source, site } = PANEL[this.list];
+    shared(`${source}.at`); // the tab bar bumps this after each read
+    const t = theme();
+    const {
+      data = null,
+      error = null,
+      busy = false,
+      refresh,
+    } = globalThis[Symbol.for(source)] ?? {};
+    return v_flex()
+      .id(this.list)
+      .size_full()
+      .min_h(0)
+      .text_size(12.5)
+      .text_color(t.foreground)
+      .child(
+        h_flex()
+          .h(32)
+          .flex_none()
+          .px(14)
+          .gap(8)
+          .items_center()
+          .child(div().font_medium().child(title))
+          .child(div().flex_1())
+          .child(
+            div()
+              .id("lists-refresh")
+              .text_size(11.5)
+              .text_color(t.dim)
+              .cursor_pointer()
+              .hover((s) => s.text_color(t.foreground))
+              .on_click(() => refresh?.())
+              .child("Refresh"),
+          ),
+      )
+      .when(Boolean(error), (el) =>
+        el.child(div().px(14).pb(8).text_color(t.blocked).child(`${site}: ${error}`)),
+      )
+      .child(
+        v_flex()
+          .id("lists-rows")
+          .flex_1()
+          .min_h(0)
+          .border_t(1)
+          .border_color(t.border)
+          .overflow_y_scrollbar()
+          .mode("hover")
+          .children(
+            data ? this.sections(t, data).map(([name, rows]) => this.section(t, name, rows)) : [],
+          )
+          .when(!data, (el) =>
+            el.child(
+              div()
+                .p(14)
+                .text_color(t.dim)
+                .child(busy ? "Loading…" : "Not loaded"),
+            ),
+          ),
+      );
+  }
+}

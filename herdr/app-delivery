@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Print how the GitHub Actions workflows do on the default branch as JSON, for
+# the Herdr tab bar and Delivery panel (herdr/app/mods/lists): [workflow],
+# broken ones first. It covers the organization's repos with a push in the last
+# two weeks, and the workflows there that run on a push or a schedule. A
+# workflow is broken when its newest finished run failed. The merge queue is
+# never broken: a failure there stops one pull request, not the branch.
+set -euo pipefail
+
+org=way-platform
+runs=30
+
+# shellcheck disable=SC2016 # GraphQL variables, not shell
+repos="$(gh api graphql -f org="$org" -f query='query($org: String!) {
+  organization(login: $org) {
+    repositories(first: 20, isArchived: false, orderBy: {field: PUSHED_AT, direction: DESC}) {
+      nodes { nameWithOwner pushedAt defaultBranchRef { name } }
+    }
+  }
+}' | jq -r '.data.organization.repositories.nodes[]
+  | select(.defaultBranchRef and (.pushedAt | fromdate) > now - 14 * 86400)
+  | "\(.nameWithOwner) \(.defaultBranchRef.name)"')"
+
+# One workflow's newest runs as one line of JSON. The line is short, because
+# parallel writes to a pipe mix when they are longer than 4 KB.
+# shellcheck disable=SC2016 # jq variables, not shell
+export FILTER='select(.workflow_runs | any(.event | IN("push", "schedule", "merge_group")))
+  | .workflow_runs
+  | [.[] | select(.conclusion | IN("success", "failure", "timed_out", "startup_failure"))] as $done
+  | ($done | map(.conclusion == "success")) as $ok
+  | (.[0].event == "merge_group") as $queue
+  | select($done | length > 0)
+  | {
+      id: "\($repo)/\(.[0].workflow_id)", repo: $repo, name: .[0].name, $queue,
+      broken: (($ok[0] | not) and ($queue | not)),
+      running: any(.[]; .status != "completed"),
+      streak: ($ok | index(true) // length), failures: ($ok | map(select(not)) | length),
+      history: ($ok | reverse), at: $done[0].updated_at, run: $done[0].id,
+      title: $done[0].display_title, url: $done[0].html_url,
+      passed: ([$done[] | select(.conclusion == "success")][0].updated_at)
+    }'
+fetch() { gh api "repos/$1" | jq -c --arg repo "${1%%/actions/*}" "$FILTER"; }
+export -f fetch
+
+# shellcheck disable=SC2016 # xargs's shell expands $1
+while read -r repo branch; do
+  [ -n "$repo" ] || continue
+  gh api "repos/$repo/actions/workflows?per_page=100" --jq '.workflows[]
+    | select(.state == "active" and (.path | startswith(".github/"))) | .id' |
+    sed "s|.*|$repo/actions/workflows/&/runs?branch=$branch\&per_page=$runs|"
+  echo "$repo/actions/runs?event=merge_group&per_page=$runs"
+done <<<"$repos" |
+  xargs -P8 -I{} bash -c 'fetch "$1"' _ {} |
+  # The failed jobs and steps, for the broken ones only.
+  while IFS= read -r workflow; do
+    failed='[]'
+    if [ "$(jq .broken <<<"$workflow")" = true ]; then
+      failed="$(gh api "repos/$(jq -r '"\(.repo)/actions/runs/\(.run)"' <<<"$workflow")/jobs?per_page=100" |
+        jq -c '[.jobs[] | select(.conclusion | IN("failure", "timed_out"))
+          | {name, url: .html_url, step: ([.steps[] | select(.conclusion == "failure").name][0])}]')"
+    fi
+    jq -c --argjson failed "$failed" '. + {$failed}' <<<"$workflow"
+  done |
+  jq -cs 'sort_by((.broken | not), .queue, (.name | ascii_downcase))'
