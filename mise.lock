@@ -546,6 +546,11 @@ provenance = "github-attestations"
 tree = "v1-sha256:7bc16f30b64112f539fdffb477304c9fe2fff0b4aabe08f584acfdfdd200bb5c"
 tree_source = "mise-versions"
 
+[[tools.rust]]
+version = "1.101.0"
+backend = "core:rust"
+specifiers = ["1"]
+
 [[tools.shellcheck]]
 version = "0.12.0"
 backend = "aqua:koalaman/shellcheck"
