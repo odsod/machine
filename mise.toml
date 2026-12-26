@@ -27,6 +27,7 @@ lockfile_platforms = ["linux-x64"]
 # (ADR-0015).
 minimum_release_age = "3d"
 minimum_release_age_excludes = [
+  "antigravity-cli",
   "aqua:jdx/mise",
   "claude",
   "codex",
