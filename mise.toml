@@ -8,7 +8,6 @@
 # variables from mise/conf.d/*.toml are in scope here.
 
 [settings]
-self_update.auto = true
 # For [skills] and verify_installs below.
 experimental = true
 idiomatic_version_file_enable_tools = [
