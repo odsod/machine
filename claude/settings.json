@@ -25,6 +25,10 @@
           {
             "type": "command",
             "command": "$HOME/.agents/hooks/linear-context.sh"
+          },
+          {
+            "type": "command",
+            "command": "[ -n \"$CLAUDE_ENV_FILE\" ] && echo 'eval \"$(mise hook-env -s bash)\"' >> \"$CLAUDE_ENV_FILE\"; true"
           }
         ]
       }
