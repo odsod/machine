@@ -21,11 +21,6 @@ helper = ["", "!gh auth git-credential"]
 [bootstrap.settings.git.url."git@github.com:way-platform/"]
 insteadOf = "https://github.com/way-platform/"
 
-# ~/.gitconfig used to symlink into this repo. Remove the link before the
-# settings step writes a plain file. Drop once every host has run apply.
-[bootstrap.hooks.pre-dotfiles]
-run = 'if [ -L "$HOME/.gitconfig" ]; then rm "$HOME/.gitconfig"; fi'
-
 [bootstrap.packages]
 "dnf:git" = "latest"
 "dnf:git-delta" = "latest"

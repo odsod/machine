@@ -1,8 +1,6 @@
 [bootstrap.packages]
 "dnf:python3-devel" = "latest"
 "dnf:python3-pip" = "latest"
-"dnf:python3-virtualenv" = "latest"
-"dnf:python3.12" = "latest"
 
 # CPython source-build dependencies. mise compiles under python-build when no
 # precompiled standalone build exists yet (python-build-standalone lags point

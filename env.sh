@@ -58,8 +58,7 @@ export PATH="$CARGO_HOME/bin:$PATH"
 # slackcli: mise owns updates; the notice suggests `slackcli update`
 export SLACKCLI_NO_UPDATE_NOTIFIER=1
 
-# ssh — needed for non-fish shells (e.g. Claude Code's zsh) where
-# fish's refresh_ssh_auth_sock doesn't run; without this, jj sign-on-push hangs.
+# ssh: without an agent socket, jj sign-on-push hangs.
 # A local login uses the local agent, even before its socket listens: the
 # stable link can point at an agent another machine forwards.
 if [ -z "$SSH_AUTH_SOCK" ]; then

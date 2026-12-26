@@ -295,9 +295,6 @@ if [ "$changed_count" -eq 0 ] && [ "$tools_changed" -eq 0 ]; then
   exit 0
 fi
 
-echo "[bump] Formatting configs..."
-(cd "$REPO_DIR" && mise fmt --all)
-
 # Print one "name: old -> new" line per mise tool and Neovim plugin that changed
 # between the snapshot and the working copy.
 lock_changes() {
