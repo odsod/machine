@@ -1,6 +1,14 @@
 --- a/main.js
 +++ b/main.js
-@@ -13,7 +13,8 @@
+@@ -2,6 +2,7 @@
+ import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
+ import { spaces, panes, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings } from "herdr";
+ import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
++import { Lines } from "./odsod.js"; // odsod
+ 
+ 
+ // Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.
+@@ -13,7 +14,8 @@
  function label(tab, lead) {
    const prog = lead?.program?.name;
    const base = tab.named ? tab.name : prog ?? "Terminal";
@@ -10,7 +18,34 @@
    const live = clean(lead.title);
    // clean() would strip a path's leading ~ or /: test the title with only its status glyph gone.
    const path = /^[~/]|^[A-Za-z]:\\/.test((lead.title ?? "").replace(/^[^\p{L}\p{N}~/]+/u, ""));
-@@ -220,8 +221,6 @@
+@@ -57,6 +59,7 @@
+       this.menu.focus.focus();
+       return;
+     }
++    this.lines = new Lines(cx); // odsod
+     this.pressed = null;
+     this.scroll = ScrollHandle.new();
+     this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
+@@ -240,7 +243,8 @@
+       this.selectedIndex = active;
+       if (active >= 0) this.scroll.scroll_to_item(active);
+     }
+-    const enabled = shared("workspace.panels") ?? ["files", "changes"];
++    const enabled = ["changes"]; // odsod: no Files panel
++    this.lines.follow(cx);
+     const windows = w?.platform === "windows";
+     const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
+     const captions = w?.buttons ? 3 * (windows ? 28 : 22) + 2 * 8 + 16 : 0;
+@@ -251,7 +255,7 @@
+     const captionWidth = w?.buttons && compact ? 3 * 20 + 2 * 4 : captions;
+     const tabRoom = rowWidth - left - right - restore - captionWidth - 28;
+     // Keep room for the active tab before giving any of it to the panels.
+-    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
++    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 110 : 0);
+     const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32;
+     const panelLabels = tabRoom >= 110 + panelWidths;
+     const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
+@@ -288,8 +292,6 @@
            else run("tab.select", { id: c.id });
          })
          .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
@@ -19,3 +54,16 @@
          .child(div().min_w(0).max_w(170).truncate().child(name))
          .when(!squeeze && Boolean(c.zoomed), el => el.child(svg("mods/pane/unzoom.svg").size(12).flex_none().text_color(t.accent)))
          .when(!squeeze && c.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
+@@ -336,10 +338,10 @@
+     const panelButton = (id, label, icon) => {
+       const on = panel && !panel.hidden && body?.active === id;
+       return h_flex().id(`panel-${id}`).h(28).px(9).gap(6).flex_none().items_center().rounded(7)
+-        .accessibility_label(label).when(!panelLabels, el => el.tooltip(label))
++        .accessibility_label(label).tooltip(label) // odsod: a symbol and numbers, no name
+         .text_size(12.5).when(on, el => el.bg(t.selected)).text_color(on ? t.foreground : t.muted)
+         .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
+-        .on_click((_e, cx) => this.choosePanel(space, on ? null : id, cx)).child(svg(icon).size(14)).when(panelLabels, el => el.child(label));
++        .on_click((_e, cx) => this.choosePanel(space, on ? null : id, cx)).child(svg(icon).size(14)).when(panelLabels && Boolean(this.lines.label), el => el.child(this.lines.label));
+     };
+     const windowIcon = name => svg(`mods/tabs/win-${name}.svg`).size(windows && !compact ? 16 : 14);
+     const captionSize = compact ? 20 : windows ? 28 : 22;
