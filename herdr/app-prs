@@ -4,14 +4,15 @@
 # {mine: [pr], reviews: [pr]}. `state` is, for mine: blocked (needs the owner:
 # failed checks, a conflict, changes requested or open review threads),
 # building, green or draft; for reviews: waiting (asked of the owner or their
-# team) or reviewed. `ready` marks a green PR that is approved.
+# team) or reviewed. `ready` marks a green PR that GitHub
+# lets the owner merge now, and `merge` says how.
 set -euo pipefail
 
 # shellcheck disable=SC2016 # GraphQL variables, not shell
 query='
 fragment base on PullRequest {
   id number title url body isDraft updatedAt additions deletions changedFiles
-  repository { nameWithOwner } author { login }
+  repository { nameWithOwner viewerDefaultMergeMethod } author { login }
 }
 fragment threads on PullRequest {
   reviewThreads(first: 50) { nodes { isResolved isOutdated path line
@@ -20,7 +21,9 @@ fragment threads on PullRequest {
 query($mine: String!, $asked: String!, $reviewed: String!) {
   mine: search(query: $mine, type: ISSUE, first: 50) {
     nodes { ...base ...threads ... on PullRequest {
-      reviewDecision mergeable
+      reviewDecision mergeable mergeStateStatus headRefOid
+      viewerCanEnableAutoMerge viewerCanDisableAutoMerge isInMergeQueue isMergeQueueEnabled
+      autoMergeRequest { enabledAt }
       reviews(last: 20) { nodes { author { login } state body url } }
       commits(last: 1) { nodes { commit { statusCheckRollup { state contexts(first: 100) { nodes {
         ... on CheckRun { name conclusion status detailsUrl }
@@ -61,6 +64,16 @@ gh api graphql -f query="$query" \
         failed: $failed,
         conflict: (.mergeable == "CONFLICTING"),
         decision: .reviewDecision,
+        merge: {
+          status: .mergeStateStatus,
+          sha: .headRefOid,
+          method: (.repository.viewerDefaultMergeMethod | ascii_downcase),
+          queue: .isMergeQueueEnabled,
+          queued: .isInMergeQueue,
+          auto: (.autoMergeRequest != null),
+          can_auto: .viewerCanEnableAutoMerge,
+          can_stop: .viewerCanDisableAutoMerge
+        },
         threads: $threads,
         reviews: [.reviews.nodes[] | select(.body != "") | comment + {state}]
       }
@@ -70,7 +83,8 @@ gh api graphql -f query="$query" \
           or .decision == "CHANGES_REQUESTED" or ($threads | length) > 0 then "blocked"
         elif ($ci.state | IN("PENDING", "EXPECTED")) then "building"
         else "green" end)
-    | .ready = (.state == "green" and .decision == "APPROVED");
+    | .ready = (.state == "green" and .decision != "REVIEW_REQUIRED"
+        and (.merge.status | IN("CLEAN", "HAS_HOOKS")));
 
   def rank($order): .state as $s | $order | index($s);
 
