@@ -2,7 +2,7 @@
 // hunks in herdr/app/patches/sheet-tabs.patch stay small. herdr/patch-mods
 // copies this file into odsod-sheet-tabs/ after the patch applies.
 
-import { checking, exec, focused, panes, spaces, window } from "herdr";
+import { checking, exec, focused, home, panes, setShared, spaces, window } from "herdr";
 
 const EVERY = 5000;
 
@@ -76,4 +76,89 @@ export class Lines {
     const { added = 0, removed = 0 } = this.count ?? {};
     return added || removed ? `+${short(added)} −${short(removed)}` : null;
   }
+}
+
+// Pull requests, for the counters here and the panels (mods/prs). In memory
+// only: shared() would write their text to disk. A bump of PRS_AT redraws the
+// panels.
+const PRS = `${home()}/.local/bin/herdr-app-prs`;
+const PRS_AT = "odsod.prs.at";
+const PRS_EVERY = 2 * 60 * 1000;
+const store = (globalThis[Symbol.for("odsod.prs")] ??= {
+  data: null,
+  error: null,
+  at: 0,
+  busy: false,
+});
+
+function refreshPrs() {
+  if (store.busy || checking()) return;
+  store.busy = true;
+  exec(PRS, [], { timeout: 60000 })
+    .then((r) => {
+      if (r.code !== 0) throw new Error(r.stderr.trim() || `exit ${r.code}`);
+      store.data = JSON.parse(r.stdout);
+      store.error = null;
+    })
+    .catch((e) => {
+      store.error = String(e.message ?? e); // the last list stays, marked as old
+    })
+    .then(() => {
+      store.busy = false;
+      store.at = Date.now();
+      setShared(PRS_AT, store.at);
+    });
+}
+store.refresh = refreshPrs;
+
+export function pollPrs(cx) {
+  if (checking()) return;
+  refreshPrs();
+  cx.timer.every(PRS_EVERY, () => {
+    if (window()?.visible) refreshPrs();
+  });
+}
+
+const count = (list, state) => list.filter((pr) => pr.state === state).length;
+
+// The buttons after Changes: [{id, icon, tooltip, parts: [{text, color}]}].
+// Gray, but for what needs the owner. Zeros are left out.
+export function prButtons(t) {
+  const failed = store.error ? ` (old: ${store.error})` : "";
+  const button = (id, name, say) => ({
+    id,
+    icon: `mods/prs/${id}.svg`,
+    tooltip: store.data ? `${say}${failed}` : `${name}${failed}`,
+    parts: [],
+  });
+  const { mine = [], reviews = [] } = store.data ?? {};
+
+  const n = Object.fromEntries(
+    ["blocked", "building", "green", "draft"].map((s) => [s, count(mine, s)]),
+  );
+  const ready = mine.filter((pr) => pr.ready).length;
+  const own = button(
+    "mine",
+    "My pull requests",
+    `My pull requests: ${n.blocked} need you, ${n.building} building, ${n.green} green` +
+      ` (${ready} ready to merge), ${n.draft} drafts`,
+  );
+  if (mine.length) {
+    own.parts.push({ text: `${mine.length}` });
+    if (n.blocked) own.parts.push({ text: `✗${n.blocked}`, color: t.blocked });
+    if (n.building) own.parts.push({ text: `◌${n.building}` });
+    if (n.green) own.parts.push({ text: `✓${n.green}`, color: ready ? t.idle : undefined });
+  }
+
+  const waiting = count(reviews, "waiting");
+  const others = button(
+    "reviews",
+    "Reviews",
+    `Reviews: ${waiting} wait for you, ${reviews.length} open in total`,
+  );
+  if (reviews.length) {
+    others.parts.push({ text: `${waiting}`, color: waiting ? t.working : undefined });
+    others.parts.push({ text: `/ ${reviews.length}` });
+  }
+  return [own, others];
 }
