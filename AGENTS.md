@@ -148,7 +148,8 @@
   - Red (`blocked`): broken, or stuck until someone acts.
   - Yellow (`working`): not finished. It waits for someone, or it is in progress.
   - Green (`idle`): ready for the owner's last click.
-  - Gray (`muted`, `dim`): nothing to do.
+  - Gray (`muted`, `dim`): nothing to do. Use it for all other text, not white
+    (`foreground`): only a hover turns white.
   - In the bar, red and yellow only mark what needs the owner to act or decide. So
     a pull request in the merge queue is yellow in its row and gray in the bar.
 - Pull requests: the `prs` mod draws its own panels, because it reviews and

@@ -73,7 +73,7 @@ done <<<"$repos" |
         ],
         body: ([.failed[] | {
             line: [{text: "✗", tone: "blocked"},
-              {text: (if .step then "\(.name): \(.step)" else .name end), tone: "foreground"}],
+              {text: (if .step then "\(.name): \(.step)" else .name end)}],
             link: {text: "Log", url}
           }] + [{text: "Last run: \(.title)"}]
           + if .broken then [{text: (if .passed then "Last passed \(.passed | age) ago"

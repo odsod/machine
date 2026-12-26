@@ -129,7 +129,7 @@
 -        .accessibility_label(label).when(!panelLabels, el => el.tooltip(label))
 -        .text_size(12.5).when(on, el => el.bg(t.selected)).text_color(on ? t.foreground : t.muted)
 +        .accessibility_label(label).tooltip(label) // odsod: a symbol and numbers, no name
-+        .text_size(12.5).when(on, el => el.bg(t.background)).text_color(on ? t.foreground : t.muted)
++        .text_size(12.5).when(on, el => el.bg(t.background)).text_color(t.muted)
          .hover(s => s.bg(t.hover)).on_mouse_down("left", stop)
 -        .on_click((_e, cx) => this.choosePanel(space, on ? null : id, cx)).child(svg(icon).size(14)).when(panelLabels, el => el.child(label));
 +        .on_click((_e, cx) => this.choosePanel(space, on ? null : id, cx)).child(svg(icon).size(14).when(Boolean(tone), el => el.text_color(tone))).when(panelLabels, el => el.children(content));
