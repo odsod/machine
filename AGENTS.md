@@ -67,6 +67,9 @@
   `gh auth token` as `GITHUB_TOKEN`; aborts on open PRs on `origin`) and
   updates pins in `mise/conf.d/*.toml`, `mise.lock`, and
   `neovim/nvim-pack-lock.json`. Does not apply changes.
+- Cooldown (ADR-0015): `minimum_release_age` holds releases back;
+  `minimum_release_age_excludes` lists the day-one tools. Take one urgent
+  release with `mise upgrade --bump --minimum-release-age 0s <tool>`.
 - Upstream global skills: declare them in `[skills]` in `mise.toml` (pinned in
   `mise.lock`; a full `bump` upgrades them). `agents:sync-skills` (run by
   `apply`) links them into `agents/skills/`; mise keeps those links out of git
