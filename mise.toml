@@ -133,6 +133,7 @@ stylua = "latest"
 "github:github/gh-stack" = { version = "latest", bin = "gh-stack" }
 "github:ludviglundgren/qbittorrent-cli" = "latest"
 "github:pimalaya/himalaya" = "latest"
+"github:PostHog/hog" = "latest"
 "github:schpet/linear-cli" = "latest"
 "github:shaharia-lab/slackcli" = "latest"
 "github:traefik/yaegi" = "latest"

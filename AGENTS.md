@@ -125,10 +125,11 @@
   state, `patches/sheet-tabs/odsod.js` polls it and draws the counters, and the
   `prs` mod draws the panels. Keep PR text out of `shared()` (it goes to disk).
 - Other lists: the same shape, with a reader per source (`herdr/app-linear`,
-  `herdr/app-delivery`, `herdr/app-alerts`, `herdr/app-cost`) and one panel mod,
-  `lists`. Give each topic its own tab that answers one question, and keep it
-  gray when nothing is wrong. Each host needs its own `linear auth login` and
-  `gcloud auth login`. The readers find the project and billing account IDs:
+  `herdr/app-delivery`, `herdr/app-alerts`, `herdr/app-errors`,
+  `herdr/app-posthog`, `herdr/app-cost`) and one panel mod, `lists`. Give each topic its own tab that
+  answers one question, and keep it gray when nothing is wrong. Each host needs
+  its own `linear auth login`, `gcloud auth login` and `hog auth login`
+  (PostHog). The readers find the project and billing account IDs:
   keep those out of this repo.
 - Usage status bar: `herdr/app-usage` reads each agent's plan limits (add new
   agents there), and the `usage` mod draws them. After an edit to a mod in

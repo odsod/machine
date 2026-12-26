@@ -1,8 +1,8 @@
 // Panels that list what the owner follows, one accordion row each. `props().list`
 // picks the panel: "linear", "needs" (Linear issues that wait for a person),
 // "delivery" (GitHub Actions on the default branch), "alerts" or "cost" (Google
-// Cloud). The tab bar (patches/sheet-tabs/odsod.js) reads them with
-// `herdr-app-linear`, `herdr-app-delivery`, `herdr-app-alerts`, `herdr-app-cost`.
+// Cloud), "errors" (Google Cloud) or "posthog" (support and errors). The tab bar
+// (patches/sheet-tabs/odsod.js) reads each source with a `herdr-app-<source>`.
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, TextView } from "gpui-base";
 import { exec, home, props, shared, theme } from "herdr";
@@ -21,8 +21,12 @@ const PANEL = {
   needs: { title: "Needs human", source: "odsod.linear", site: "Linear" },
   delivery: { title: "Delivery", source: "odsod.delivery", site: "GitHub" },
   alerts: { title: "Alerts", source: "odsod.alerts", site: "Google Cloud" },
+  errors: { title: "Errors", source: "odsod.errors", site: "Google Cloud" },
+  posthog: { title: "PostHog", source: "odsod.posthog", site: "PostHog" },
   cost: { title: "Cost", source: "odsod.cost", site: "Google Cloud" },
 };
+// Messages that the customer never saw.
+const NOTE = { internal_note: "internal note", ai_draft: "AI draft, not sent" };
 const HEALTH = { onTrack: "on track", atRisk: "at risk", offTrack: "off track" };
 
 const browse = (url) => exec(`${home()}/.local/bin/xdg-open`, [url]).catch(() => {});
@@ -167,7 +171,12 @@ export default class Lists extends View {
             .when(Boolean(item.url), (el) =>
               el.child(
                 h_flex().child(
-                  this.link(t, `open-${key}`, `Open in ${PANEL[this.list].site}`, item.url),
+                  this.link(
+                    t,
+                    `open-${key}`,
+                    `Open in ${item.site ?? PANEL[this.list].site}`,
+                    item.url,
+                  ),
                 ),
               ),
             ),
@@ -276,6 +285,116 @@ export default class Lists extends View {
     return this.row(t, item.id, { ...item, mark }, facts, { body: [...text, ...labels] });
   }
 
+  // Bars for `days`, oldest first. `strong` tells which ones stand out.
+  chart(t, days, { width, height, strong = () => true }) {
+    const top = Math.max(...days, 1);
+    return h_flex()
+      .flex_none()
+      .h(height)
+      .gap(width > 8 ? 3 : 2)
+      .items_end()
+      .children(
+        days.map((n, i) =>
+          div()
+            .w(width)
+            .h(Math.max(1, Math.round((height * n) / top)))
+            .rounded(1)
+            .bg(n && strong(i) ? t.muted : t.border),
+        ),
+      );
+  }
+
+  // One error without a ticket, or one ticket with all of its errors.
+  error(t, item, tone) {
+    const { ticket } = item;
+    const facts = [
+      ticket?.key,
+      ticket?.status,
+      ticket?.human && "Needs human",
+      ticket?.who,
+      `${item.count}×`,
+      item.places.join(", "),
+      `last ${age(item.last)}`,
+      `first ${age(item.first)}`,
+    ];
+    const parts = item.parts.map((part, i) =>
+      v_flex()
+        .gap(2)
+        .child(
+          h_flex()
+            .gap(8)
+            .text_size(11.5)
+            .text_color(t.dim)
+            .child(div().flex_none().child(`${part.count}×`))
+            .child(div().min_w(0).truncate().child(part.where))
+            .child(
+              div()
+                .flex_none()
+                .child(`last ${age(part.last)}`),
+            )
+            .child(div().flex_1())
+            .child(this.link(t, `part-${item.id}-${i}`, `Open in ${part.site}`, part.url)),
+        )
+        .child(div().text_color(t.muted).child(part.name)),
+    );
+    const mark = item.quiet ? ["●", "dim"] : tone;
+    return this.row(t, item.id, { ...item, mark, url: ticket?.url }, facts, {
+      side: item.days.length ? this.chart(t, item.days, { width: 4, height: 14 }) : null,
+      body: parts,
+    });
+  }
+
+  errorSections(t, data) {
+    const rows = (items, tone) => items.map((e) => this.error(t, e, tone));
+    return [
+      ["Errors without a ticket", rows(data.new, ["●", "working"])],
+      ["Errors back after their ticket closed", rows(data.returned, ["●", "working"])],
+      ["Tracked errors", rows(data.tracked, ["●", "dim"])],
+    ];
+  }
+
+  support(t, item) {
+    const mark = item.waiting ? ["●", "working"] : ["✓", "dim"];
+    const n = item.messages.length;
+    const facts = [
+      `#${item.number}`,
+      item.who,
+      item.channel,
+      item.status,
+      `${n} ${n === 1 ? "message" : "messages"}`,
+      item.waiting ? `waits ${age(item.at)}` : `answered ${age(item.at)} ago`,
+    ];
+    const body = item.messages.map((m, i) =>
+      v_flex()
+        .gap(2)
+        .child(
+          h_flex()
+            .gap(6)
+            .text_size(11.5)
+            .child(
+              div()
+                .font_medium()
+                .text_color(m.kind === "customer_message" ? t.foreground : t.muted)
+                .child(m.who ?? (m.kind === "customer_message" ? "Customer" : "Way")),
+            )
+            .when(Boolean(NOTE[m.kind]), (el) =>
+              el.child(div().text_color(t.working).child(NOTE[m.kind])),
+            )
+            .child(div().text_color(t.dim).child(age(m.at))),
+        )
+        .child(
+          div()
+            .text_color(t.muted)
+            .child(
+              TextView.markdown(`message-${item.id}-${i}`, m.text ?? "")
+                .raw_html(false)
+                .selectable(true),
+            ),
+        ),
+    );
+    return this.row(t, item.id, { ...item, mark }, facts, { body });
+  }
+
   // One line of cost: the last day and the last 7 days, each with its change.
   sums(t, item, currency) {
     const cell = (now, before, unit) =>
@@ -299,20 +418,7 @@ export default class Lists extends View {
   }
 
   cost(t, group, item, currency) {
-    const top = Math.max(...item.days, 1);
-    const bars = h_flex()
-      .h(48)
-      .gap(3)
-      .items_end()
-      .children(
-        item.days.map((n, i) =>
-          div()
-            .w(16)
-            .h(Math.max(1, Math.round((48 * n) / top)))
-            .rounded(1)
-            .bg(i < 7 ? t.border : t.muted),
-        ),
-      );
+    const bars = this.chart(t, item.days, { width: 16, height: 48, strong: (i) => i >= 7 });
     const parts = (item.parts ?? []).map((part) =>
       h_flex()
         .gap(8)
@@ -331,6 +437,16 @@ export default class Lists extends View {
         ["Open", data.open.map((a) => this.alert(t, a))],
         ["Closed in the last 7 days", data.recent.map((a) => this.alert(t, a))],
       ];
+    if (this.list === "errors") return this.errorSections(t, data);
+    if (this.list === "posthog") {
+      const rows = (waiting) =>
+        data.support.filter((s) => s.waiting === waiting).map((s) => this.support(t, s));
+      return [
+        ["Support: waiting for a reply", rows(true)],
+        ["Support: answered, still open", rows(false)],
+        ...this.errorSections(t, data),
+      ];
+    }
     if (this.list === "cost") {
       const rows = (group, items) => items.map((i) => this.cost(t, group, i, data.currency));
       return [

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Print what customers meet in PostHog as JSON, for the Herdr tab bar and PostHog
+# panel (herdr/app/mods/lists): {support, new, returned, tracked}. `support`
+# holds the open support tickets with their messages, the ones that wait for a
+# reply first: there the customer wrote last, whatever the status says. The
+# others are the errors of the last 7 days: see errors-by-ticket. PostHog leaves
+# out the errors of test accounts.
+set -euo pipefail
+
+api() { hog --raw api call "$1" "$2"; }
+hog auth status 2>/dev/null | jq -e .authenticated >/dev/null || {
+  echo "No PostHog login. Run: hog auth login" >&2
+  exit 1
+}
+
+dir="$(mktemp -d)"
+export dir
+trap 'rm -rf "$dir"' EXIT
+
+# The lists hold neither the messages nor the Linear ticket, so each entry is
+# read on its own, into its own file.
+messages() { api conversations-tickets-messages-retrieve "{\"id\": \"$1\", \"limit\": 200}" >"$dir/$1"; }
+issue() { api query-error-tracking-issue "{\"issueId\": \"$1\"}" >"$dir/$1"; }
+export -f api messages issue
+
+api conversations-tickets-list '{"status": "new,open,pending,on_hold", "limit": 100}' >"$dir/tickets" &
+tickets=$!
+api query-error-tracking-issues-list '{"status": "active", "orderBy": "last_seen",
+  "orderDirection": "DESC", "dateRange": {"date_from": "-7d"}, "limit": 100}' >"$dir/errors"
+wait "$tickets"
+{
+  jq -r '.results[] | "messages \(.id)"' "$dir/tickets"
+  jq -r '.results[] | "issue \(.id)"' "$dir/errors"
+} | xargs -r -P6 -L1 bash -c '"$@"' _
+
+support="$(jq -r '.results[].id' "$dir/tickets" | while read -r id; do
+  jq -c --arg id "$id" --slurpfile thread "$dir/$id" '._posthogUrl as $site
+    | .results[] | select(.id == $id) | [$thread[0].results[]] as $all
+    | [$all[] | select(.is_private | not)] as $public
+    | {
+        id, number: .ticket_number, status, channel: .channel_source, url: "\($site)/\(.id)",
+        waiting: ($public[-1].message_type == "customer_message"),
+        who: ([$all[] | select(.message_type == "customer_message").author_name | values][0]),
+        name: ([$public[].content | select(. != "")][0] // "No text" | split("\n")[0][:300]),
+        at: ($public[-1].created_at // .updated_at),
+        messages: [$all[] | {kind: .message_type, who: .author_name, at: .created_at, text: .content}]
+      }' "$dir/tickets"
+done | jq -cs 'sort_by(.at) | reverse | sort_by(.waiting | not)')"
+
+jq -r '.results[].id' "$dir/errors" | while read -r id; do
+  jq -c --arg id "$id" --slurpfile issue "$dir/$id" '.results[] | select(.id == $id) | {
+    id, where: "frontend", service: .library, quiet: false, site: "PostHog",
+    name: ("\(.name): \(.description // "")" | split("\n")[0][:300]),
+    count: .aggregations.occurrences, days: [], first: .first_seen, last: .last_seen,
+    key: ([$issue[0].external_issues[]?.external_id | select(test("^[A-Z0-9]+-[0-9]+$"))][0]),
+    url: ._posthogUrl
+  }' "$dir/errors"
+done | jq -cs . | "$(dirname "$(readlink -f "$0")")/errors-by-ticket" |
+  jq -c --argjson support "$support" '{$support} + .'
