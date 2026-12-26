@@ -159,7 +159,7 @@ export default class Usage extends View {
       .text_size(11.5)
       .cursor_pointer()
       .on_click((_e, cx) => this.refresh(cx))
-      .when(Boolean(this.error), (el) => el.child(div().text_color(t.blocked).child(this.error)))
+      .when(Boolean(this.error), (el) => el.child(div().text_color(t.working).child(this.error)))
       .children(this.agents.map((a) => this.agent(t, a, now)));
   }
 }

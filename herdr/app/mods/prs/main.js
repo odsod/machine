@@ -352,7 +352,7 @@ export default class Prs extends View {
           ),
       )
       .when(Boolean(error), (el) =>
-        el.child(div().px(14).pb(8).text_color(t.blocked).child(`GitHub: ${error}`)),
+        el.child(div().px(14).pb(8).text_color(t.working).child(`GitHub: ${error}`)),
       )
       .child(
         v_flex()

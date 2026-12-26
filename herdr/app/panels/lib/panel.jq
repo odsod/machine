@@ -22,7 +22,7 @@ def mark: {
   }[. // ""] // ["◆", "muted"];
 def rank($order): . as $x | $order | index($x) // length;
 def due: if . == null then null
-  elif (now | strflocaltime("%Y-%m-%d")) > . then {text: "was due \(.)", tone: "blocked"}
+  elif (now | strflocaltime("%Y-%m-%d")) > . then {text: "was due \(.)", tone: "working"}
   else "due \(.)" end;
 def issues: map(select(.) | . + {rank: (if .priority == 0 then 9 else .priority end)});
 def issue($facts): {

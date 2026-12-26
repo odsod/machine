@@ -22,8 +22,8 @@ design: [ADR-0008, ADR-0009, ADR-0011]
 - Owner looks at the status bar → each coding agent's plan limits show what is
   left, and a limit that runs out before it resets lights up.
 - Owner looks at the tab bar → it counts the lines changed, the owner's open
-  pull requests and the reviews that wait for the owner. Color marks what needs
-  action, and a click lists the pull requests.
+  pull requests and the reviews that wait for the owner. Red is
+  broken and yellow waits for the owner, and a click lists the pull requests.
 - Owner opens a review → they read the diff, comment on lines, and approve,
   comment or request changes. Nothing is sent before they submit.
 - Owner opens their own pull request → they read the messages and the diff,
@@ -31,7 +31,7 @@ design: [ADR-0008, ADR-0009, ADR-0011]
   auto-merge. The repo's rules always apply. In a stack, only the lowest open one
   can merge.
 - Owner opens the Linear panel → they see all active initiatives, and their own
-  projects and issues. A late date is red.
+  projects and issues. A late date is yellow, and what is off track is red.
 - Owner opens Delivery → they see which workflows fail on the main branch now, and
   how often each one failed lately.
 - Owner opens Alerts → they see the Google Cloud alerts that are open now, and what

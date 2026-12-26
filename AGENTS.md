@@ -134,8 +134,7 @@
   because it writes `posthog.json`).
 - Panel readers: run one by hand with `herdr-app-panel <reader>`. It prints
   `{bar, say, sections}` and fails with a message on stderr when it cannot tell;
-  shared code is in `herdr/app/panels/lib/`. Tones are theme colors: `blocked`
-  (red), `working` (yellow), `idle` (green), `muted`, `dim`, `foreground`.
+  shared code is in `herdr/app/panels/lib/`. Tones are theme colors, see the color policy.
   - `bar`: `[{text, tone}]`, the numbers. `say`: the tooltip.
   - `sections`: `[{name, rows, plain}]`; `plain` hides the number of rows.
   - Row: `{id, mark: [sign, tone], name, quiet, facts, body, rows, url, site}`,
@@ -144,6 +143,14 @@
   - `body`: parts with `line` (facts), `small`, `link: {text, url}`, `cells`,
     `text`, `tone`, `md` (Markdown) or `chart` with `strong` (first bar that
     stands out).
+- Color policy, for rows and the bar: a color tells the state of a thing, never its
+  age (show the age as text).
+  - Red (`blocked`): broken, or stuck until someone acts.
+  - Yellow (`working`): not finished. It waits for someone, or it is in progress.
+  - Green (`idle`): ready for the owner's last click.
+  - Gray (`muted`, `dim`): nothing to do.
+  - In the bar, red and yellow only mark what needs the owner to act or decide. So
+    a pull request in the merge queue is yellow in its row and gray in the bar.
 - Pull requests: the `prs` mod draws its own panels, because it reviews and
   merges. Keep panel text out of `shared()` (it goes to disk).
 - Usage status bar: `herdr/app-usage` reads each agent's plan limits (add new
