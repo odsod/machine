@@ -110,15 +110,19 @@ const store = source("odsod.prs", "herdr-app-prs", 2 * MINUTE);
 const linear = source("odsod.linear", "herdr-app-linear", 2 * MINUTE);
 // One GitHub request for each workflow, so less often.
 const delivery = source("odsod.delivery", "herdr-app-delivery", 5 * MINUTE);
+const alerts = source("odsod.alerts", "herdr-app-alerts", 2 * MINUTE);
+// The billing export changes a few times a day.
+const cost = source("odsod.cost", "herdr-app-cost", 60 * MINUTE);
 
 export function pollLists(cx) {
   if (checking()) return;
-  for (const { store, every } of sources) {
-    store.refresh();
-    cx.timer.every(every, () => {
-      if (window()?.visible) store.refresh();
-    });
-  }
+  for (const { store } of sources) store.refresh();
+  // After an error, such as an expired login, it tries again soon.
+  cx.timer.every(MINUTE, () => {
+    if (!window()?.visible) return;
+    for (const { store, every } of sources)
+      if (Date.now() - store.at >= (store.error ? 2 * MINUTE : every) - MINUTE / 2) store.refresh();
+  });
 }
 
 const count = (list, state) => list.filter((pr) => pr.state === state).length;
@@ -162,17 +166,26 @@ export function listButtons(t) {
     others.parts.push({ text: `${waiting}`, color: waiting ? t.working : undefined });
     others.parts.push({ text: `/ ${reviews.length}` });
   }
-  return [own, others, deliveryButton(t), linearButton(), needsButton()];
+  return [
+    own,
+    others,
+    deliveryButton(t),
+    alertsButton(t),
+    costButton(t),
+    linearButton(),
+    needsButton(),
+  ];
 }
 
-// A button of mods/lists. `say` tells the numbers, once there is data.
+// A button of mods/lists. `say` tells the numbers, once there is data. A "?"
+// marks numbers that are missing or old, so that they do not look calm.
 const listButton = (id, name, from, say, parts) => {
   const text = from.data ? `${name}: ${say}` : name;
   return {
     id,
     icon: `mods/lists/${id}.svg`,
     tooltip: from.error ? `${text} (${from.data ? "old: " : ""}${from.error})` : text,
-    parts,
+    parts: from.error ? [...parts, { text: "?" }] : parts,
   };
 };
 
@@ -184,6 +197,36 @@ function deliveryButton(t) {
     : `all ${all.length} workflows pass`;
   const parts = broken.length ? [{ text: `✗${broken.length}`, color: t.blocked }] : [];
   return listButton("delivery", "Delivery", delivery, say, parts);
+}
+
+// Alerts in dev and test are in the panel, but never here.
+function alertsButton(t) {
+  const { open = [] } = alerts.data ?? {};
+  const loud = open.filter((a) => !a.quiet);
+  const bad = loud.some((a) => a.severity === "CRITICAL" || a.severity === "ERROR");
+  const say = loud.length
+    ? `${loud.length} open: ${loud.map((a) => a.name).join(", ")}`
+    : "none open";
+  const parts = loud.length ? [{ text: `${loud.length}`, color: bad ? t.blocked : t.working }] : [];
+  return listButton("alerts", "Alerts", alerts, say, parts);
+}
+
+// Yellow for a jump: a day that costs half more than the same weekday a week
+// before, or a week that costs a fifth more than the one before.
+function costButton(t) {
+  if (!cost.data) return listButton("cost", "Cost", cost, "", []);
+  const { day, total } = cost.data;
+  const part = (now, before, unit, jump) => {
+    const n = before ? Math.round((now / before - 1) * 100) : 0;
+    const sign = n > 0 ? "+" : n < 0 ? "−" : "";
+    return { text: `${sign}${Math.abs(n)}% ${unit}`, color: n >= jump ? t.working : undefined };
+  };
+  const parts = [
+    part(total.day, total.day_before, "d", 50),
+    part(total.week, total.week_before, "w", 20),
+  ];
+  const say = `${day} against the same weekday a week before, and 7 days against the 7 before`;
+  return listButton("cost", "Cost", cost, say, parts);
 }
 
 function linearButton() {

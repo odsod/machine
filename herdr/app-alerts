@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Print the Google Cloud alerts as JSON, for the Herdr tab bar and Alerts panel
+# (herdr/app/mods/lists): {open, recent}. `open` holds each open alert, worst
+# first, and `recent` the ones of the last 7 days that closed, one entry for
+# each policy. It covers every project that the login sees and that uses Cloud
+# Monitoring. `quiet` marks projects whose alerts can wait (dev and test).
+set -euo pipefail
+
+token="$(gcloud auth print-access-token 2>/dev/null)" || {
+  echo "The Google login expired. Run: gcloud auth login" >&2
+  exit 1
+}
+export token
+
+# The project pays with its own quota: gcloud's default one is shared by all.
+# curl reads the token from stdin, so no process list shows it.
+get() {
+  curl -sS --max-time 20 -K - -H "X-Goog-User-Project: $1" \
+    "https://monitoring.googleapis.com/v3/$2" <<<"header = \"Authorization: Bearer $token\""
+}
+
+# One project's alerts go to their own file, because parallel writes to a pipe
+# can mix. A 403 means that the
+# project does not use Cloud Monitoring; another error must not look like calm.
+alerts() {
+  get "$1" "projects/$1/alerts?pageSize=1000" | jq -c --arg project "$1" '
+    if .error.code == 403 then empty
+    elif .error then error("\($project): \(.error.message)")
+    else {$project, alerts: [.alerts[]?
+      | select(.state == "OPEN" or (.closeTime | sub("\\.[0-9]+"; "") | fromdate) > now - 7 * 86400)]}
+    end' >"$dir/$1.json"
+}
+export -f get alerts
+
+dir="$(mktemp -d)"
+export dir
+trap 'rm -rf "$dir"' EXIT
+# shellcheck disable=SC2016 # xargs's shell expands $1
+gcloud projects list --format='value(projectId)' | xargs -P8 -I{} bash -c 'alerts "$1"' _ {}
+[ -n "$(cat "$dir"/*.json)" ] || {
+  echo "No project with Cloud Monitoring" >&2
+  exit 1
+}
+
+list="$(cat "$dir"/*.json | jq -cs '
+  def rank: {CRITICAL: 0, ERROR: 1, WARNING: 2}[.severity // ""] // 3;
+  [.[] | .project as $project | .alerts[] | {
+    id: .name, $project, quiet: ($project | test("dev|test|staging")),
+    name: .policy.displayName, policy: .policy.name, severity: .policy.severity,
+    at: .openTime, closed: .closeTime, open: (.state == "OPEN"),
+    labels: ((.resource.labels // {}) + (.metric.labels // {}) | del(.project_id)),
+    url: "https://console.cloud.google.com/monitoring/alerting/policies/\(.policy.name | split("/")[-1])?project=\($project)"
+  }] | {
+    open: [.[] | select(.open)] | sort_by(.quiet, rank, .at),
+    recent: [.[] | select(.open | not)] | group_by(.policy)
+      | map((max_by(.at)) + {count: length}) | sort_by(.at) | reverse
+  }')"
+
+# What to do about an open alert is in its policy.
+jq -r '[.open[] | "\(.project) \(.policy)"] | unique[]' <<<"$list" | while read -r project policy; do
+  get "$project" "$policy" | jq -c '{(.name // "none"): (.documentation.content // "")}'
+done | jq -cs --argjson list "$list" 'add // {} | . as $text
+  | $list | .open |= map(. + {text: ($text[.policy] // "")})'
