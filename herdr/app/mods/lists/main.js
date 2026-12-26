@@ -1,8 +1,8 @@
 // Panels that list what the owner follows, one accordion row each. `props().list`
-// picks the panel: "linear", "needs" (Linear issues that wait for a person) or
-// "delivery" (GitHub Actions on the default branch). The tab bar
-// (patches/sheet-tabs/odsod.js) reads them with `herdr-app-linear` and
-// `herdr-app-delivery`.
+// picks the panel: "linear", "needs" (Linear issues that wait for a person),
+// "delivery" (GitHub Actions on the default branch), "alerts" or "cost" (Google
+// Cloud). The tab bar (patches/sheet-tabs/odsod.js) reads them with
+// `herdr-app-linear`, `herdr-app-delivery`, `herdr-app-alerts`, `herdr-app-cost`.
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, TextView } from "gpui-base";
 import { exec, home, props, shared, theme } from "herdr";
@@ -20,6 +20,8 @@ const PANEL = {
   linear: { title: "Linear", source: "odsod.linear", site: "Linear" },
   needs: { title: "Needs human", source: "odsod.linear", site: "Linear" },
   delivery: { title: "Delivery", source: "odsod.delivery", site: "GitHub" },
+  alerts: { title: "Alerts", source: "odsod.alerts", site: "Google Cloud" },
+  cost: { title: "Cost", source: "odsod.cost", site: "Google Cloud" },
 };
 const HEALTH = { onTrack: "on track", atRisk: "at risk", offTrack: "off track" };
 
@@ -34,6 +36,13 @@ const late = (item) => Boolean(item.due) && Date.now() >= Date.parse(`${item.due
 const age = (iso) => {
   const h = (Date.now() - Date.parse(iso)) / 3600000;
   return h < 1 ? "<1h" : h < 48 ? `${Math.floor(h)}h` : `${Math.floor(h / 24)}d`;
+};
+const money = (n, currency) =>
+  `${currency === "EUR" ? "€" : `${currency} `}${Math.round(n)}`.replace(/\B(?=(\d{3})+$)/g, ",");
+const change = (now, before) => {
+  if (before < 1) return now < 1 ? "0%" : "new";
+  const n = Math.round((now / before - 1) * 100);
+  return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)}%`;
 };
 const WEEK = 7 * 24 * 3600000;
 const isNew = (issue) => Date.now() - Date.parse(issue.created) < WEEK;
@@ -94,32 +103,34 @@ export default class Lists extends View {
                   .text_color(quiet ? t.muted : t.foreground)
                   .child(item.name),
               )
-              .child(
-                h_flex()
-                  .gap(8)
-                  .text_size(11)
-                  .text_color(t.dim)
-                  .children(
-                    facts.filter(Boolean).map((fact) => div().min_w(0).truncate().child(fact)),
-                  )
-                  .when(Boolean(HEALTH[item.health]), (el) =>
-                    el.child(
-                      div()
-                        .flex_none()
-                        .when(item.health !== "onTrack", (el) =>
-                          el.text_color(item.health === "atRisk" ? t.working : t.blocked),
-                        )
-                        .child(HEALTH[item.health]),
+              .when(facts.length > 0, (el) =>
+                el.child(
+                  h_flex()
+                    .gap(8)
+                    .text_size(11)
+                    .text_color(t.dim)
+                    .children(
+                      facts.filter(Boolean).map((fact) => div().min_w(0).truncate().child(fact)),
+                    )
+                    .when(Boolean(HEALTH[item.health]), (el) =>
+                      el.child(
+                        div()
+                          .flex_none()
+                          .when(item.health !== "onTrack", (el) =>
+                            el.text_color(item.health === "atRisk" ? t.working : t.blocked),
+                          )
+                          .child(HEALTH[item.health]),
+                      ),
+                    )
+                    .when(Boolean(item.due), (el) =>
+                      el.child(
+                        div()
+                          .flex_none()
+                          .when(late(item), (el) => el.text_color(t.blocked))
+                          .child(`${late(item) ? "was due" : "due"} ${item.due}`),
+                      ),
                     ),
-                  )
-                  .when(Boolean(item.due), (el) =>
-                    el.child(
-                      div()
-                        .flex_none()
-                        .when(late(item), (el) => el.text_color(t.blocked))
-                        .child(`${late(item) ? "was due" : "due"} ${item.due}`),
-                    ),
-                  ),
+                ),
               ),
           )
           .when(Boolean(side), (el) => el.child(side))
@@ -153,9 +164,11 @@ export default class Lists extends View {
             .when(more.length > 0, (el) =>
               el.child(v_flex().border_t(1).border_color(t.border).children(more)),
             )
-            .child(
-              h_flex().child(
-                this.link(t, `open-${key}`, `Open in ${PANEL[this.list].site}`, item.url),
+            .when(Boolean(item.url), (el) =>
+              el.child(
+                h_flex().child(
+                  this.link(t, `open-${key}`, `Open in ${PANEL[this.list].site}`, item.url),
+                ),
               ),
             ),
         ),
@@ -235,7 +248,97 @@ export default class Lists extends View {
     return this.row(t, item.id, { ...item, mark }, facts, { side: bars, body });
   }
 
+  alert(t, item) {
+    const bad = item.severity === "CRITICAL" || item.severity === "ERROR";
+    const mark = item.open ? ["●", item.quiet ? "dim" : bad ? "blocked" : "working"] : ["✓", "dim"];
+    const facts = [
+      (item.severity ?? "no severity").toLowerCase(),
+      item.project,
+      item.open ? `open ${age(item.at)}` : `${age(item.at)} ago`,
+      item.count > 1 && `${item.count}× in 7 days`,
+      ...Object.values(item.labels).filter((v) => !/^[\d.]+$/.test(v)), // no bare numbers
+    ];
+    const labels = Object.entries(item.labels).map(([k, v]) =>
+      h_flex()
+        .gap(8)
+        .child(div().flex_none().text_color(t.dim).child(k))
+        .child(div().min_w(0).truncate().text_color(t.muted).child(v)),
+    );
+    const text = item.text
+      ? [
+          div()
+            .text_color(t.muted)
+            .child(
+              TextView.markdown(`text-${item.id}`, item.text).raw_html(false).selectable(true),
+            ),
+        ]
+      : [];
+    return this.row(t, item.id, { ...item, mark }, facts, { body: [...text, ...labels] });
+  }
+
+  // One line of cost: the last day and the last 7 days, each with its change.
+  sums(t, item, currency) {
+    const cell = (now, before, unit) =>
+      h_flex()
+        .w(128)
+        .flex_none()
+        .justify_end()
+        .gap(6)
+        .child(div().text_color(t.foreground).child(money(now, currency)))
+        .child(
+          div()
+            .w(66)
+            .text_color(t.dim)
+            .child(`${change(now, before)} ${unit}`),
+        );
+    return h_flex()
+      .flex_none()
+      .text_size(11.5)
+      .child(cell(item.day, item.day_before, "d"))
+      .child(cell(item.week, item.week_before, "w"));
+  }
+
+  cost(t, group, item, currency) {
+    const top = Math.max(...item.days, 1);
+    const bars = h_flex()
+      .h(48)
+      .gap(3)
+      .items_end()
+      .children(
+        item.days.map((n, i) =>
+          div()
+            .w(16)
+            .h(Math.max(1, Math.round((48 * n) / top)))
+            .rounded(1)
+            .bg(i < 7 ? t.border : t.muted),
+        ),
+      );
+    const parts = (item.parts ?? []).map((part) =>
+      h_flex()
+        .gap(8)
+        .child(div().flex_1().min_w(0).truncate().text_color(t.muted).child(part.name))
+        .child(this.sums(t, part, currency)),
+    );
+    return this.row(t, `${group}-${item.name}`, { ...item, mark: ["", "dim"] }, [], {
+      side: this.sums(t, item, currency),
+      body: [bars, ...parts],
+    });
+  }
+
   sections(t, data) {
+    if (this.list === "alerts")
+      return [
+        ["Open", data.open.map((a) => this.alert(t, a))],
+        ["Closed in the last 7 days", data.recent.map((a) => this.alert(t, a))],
+      ];
+    if (this.list === "cost") {
+      const rows = (group, items) => items.map((i) => this.cost(t, group, i, data.currency));
+      return [
+        [`Total to ${data.day}`, rows("total", [{ name: "All projects", ...data.total }])],
+        ["By service", rows("service", data.services)],
+        ["By project", rows("project", data.projects)],
+      ];
+    }
     if (this.list === "needs")
       return [
         ["New this week", data.needs.filter(isNew).map((i) => this.handoff(t, i))],
@@ -272,7 +375,7 @@ export default class Lists extends View {
           .font_semibold()
           .text_color(t.dim)
           .child(name.toUpperCase())
-          .child(`${rows.length}`),
+          .when(this.list !== "cost", (el) => el.child(`${rows.length}`)),
       )
       .children(rows);
   }

@@ -49,7 +49,7 @@
        if (active >= 0) this.scroll.scroll_to_item(active);
      }
 -    const enabled = shared("workspace.panels") ?? ["files", "changes"];
-+    const enabled = ["changes", "mine", "reviews", "delivery", "linear", "needs"]; // odsod: no Files panel, but lists
++    const enabled = ["changes", "mine", "reviews", "delivery", "alerts", "cost", "linear", "needs"]; // odsod: no Files panel, but lists
 +    this.lines.follow(cx);
      const windows = w?.platform === "windows";
      const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
@@ -64,7 +64,7 @@
      // Keep room for the active tab before giving any of it to the panels.
 -    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
 -    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32;
-+    const panelWidths = 110 + 130 + 80 + 56 + 60 + 90; // odsod
++    const panelWidths = 110 + 130 + 80 + 56 + 60 + 90 + 50 + 130; // odsod
 +    const iconWidths = enabled.length * 32; // odsod
      const panelLabels = tabRoom >= 110 + panelWidths;
      const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;

@@ -33,6 +33,11 @@ design: [ADR-0008, ADR-0009, ADR-0011]
   projects and issues. A late date is red.
 - Owner opens Delivery → they see which workflows fail on the main branch now, and
   how often each one failed lately.
+- Owner opens Alerts → they see the Google Cloud alerts that are open now, and what
+  to do about each. Dev alerts never color the tab bar.
+- Owner sees how much the Google Cloud cost changed over a day and a week, and
+  opens Cost for the services and projects behind it.
+- A login expires → its counter shows a `?`, never a calm number.
 - Owner opens Needs human → they see the issues that agents handed back, new ones
   first.
 - Agents start child agents in visible tabs, on any machine.
