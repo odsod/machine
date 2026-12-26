@@ -124,8 +124,10 @@
 - PR counters and panels: `herdr/app-prs` reads GitHub and decides each PR's
   state, `patches/sheet-tabs/odsod.js` polls it and draws the counters, and the
   `prs` mod draws the panels. Keep PR text out of `shared()` (it goes to disk).
-- Linear counter and panel: the same shape, with `herdr/app-linear` and the
-  `linear` mod. Each host needs its own `linear auth login`.
+- Other lists: the same shape, with a reader per source (`herdr/app-linear`,
+  `herdr/app-delivery`) and one panel mod, `lists`. Give each topic its own tab
+  that answers one question, and keep it gray when nothing is wrong. Each host
+  needs its own `linear auth login`.
 - Usage status bar: `herdr/app-usage` reads each agent's plan limits (add new
   agents there), and the `usage` mod draws them. After an edit to a mod in
   `herdr/app/mods/`, run `touch -h ~/.config/herdr-app/mods/<mod>/main.js`: the

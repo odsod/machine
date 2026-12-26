@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
 # Print what the owner follows in Linear as JSON, for the Herdr tab bar and
-# Linear panel (herdr/app/mods/linear): {initiatives, projects, issues}. All
-# active initiatives with their open projects, the open projects that the owner
-# leads or is a member of, and the open issues assigned to the owner.
+# Linear and Needs human panels (herdr/app/mods/lists): {initiatives, projects,
+# issues, needs}. All active initiatives with their open projects, the open
+# projects that the owner leads or is a member of, the open issues assigned to
+# the owner, and everybody's open issues that an agent handed back to a person.
 set -euo pipefail
 
-query='{
+query='
+fragment issue on Issue {
+  id identifier title url description priority priorityLabel dueDate createdAt updatedAt
+  state { name type } project { name } assignee { displayName }
+  labels(first: 5) { nodes { name } }
+}
+{
   initiatives(first: 50, filter: {status: {eq: "Active"}}) { nodes {
     id name url description content health targetDate owner { displayName }
   } }
@@ -24,10 +31,11 @@ query='{
   } }
   viewer { assignedIssues(first: 100, filter: {
     state: {type: {nin: ["completed", "canceled", "duplicate"]}}
-  }) { nodes {
-    id identifier title url description priority priorityLabel dueDate updatedAt
-    state { name type } project { name }
-  } } }
+  }) { nodes { ...issue } } }
+  issues(first: 250, filter: {
+    state: {type: {nin: ["completed", "canceled", "duplicate"]}}
+    labels: {name: {eq: "Needs human"}}
+  }) { nodes { ...issue } }
 }'
 
 linear api "$query" | jq -c '
@@ -36,6 +44,13 @@ linear api "$query" | jq -c '
   def project: {
     id, name, url, health, progress, due: .targetDate, text: text,
     status: .status.name, type: .status.type, lead: .lead.displayName
+  };
+  def issue: {
+    id, key: .identifier, name: .title, url, due: .dueDate, text: (.description // ""),
+    status: .state.name, type: .state.type, project: .project.name, who: .assignee.displayName,
+    labels: ([.labels.nodes[].name] - ["Needs human"]), created: .createdAt, updated: .updatedAt,
+    rank: (if .priority == 0 then 9 else .priority end),
+    priority: (if .priority > 0 then .priorityLabel else null end)
   };
   .data
   | (.projects.nodes
@@ -47,11 +62,8 @@ linear api "$query" | jq -c '
         projects: [$projects[] | select(any(.initiatives.nodes[]; .id == $id)) | project]
       }] | sort_by(.due // "9999", .name),
       projects: [$projects[] | select(.lead.isMe or (.members.nodes | length) > 0) | project],
-      issues: [.viewer.assignedIssues.nodes[] | {
-        id, key: .identifier, name: .title, url, due: .dueDate, text: (.description // ""),
-        status: .state.name, type: .state.type, project: .project.name, updated: .updatedAt,
-        rank: .priority, priority: (if .priority > 0 then .priorityLabel else null end)
-      }] | sort_by(.updated) | reverse
-        | sort_by((.type | rank(["started", "unstarted", "triage", "backlog"])),
-          (if .rank == 0 then 9 else .rank end))
+      issues: ([.viewer.assignedIssues.nodes[] | issue]
+        | sort_by(.updated) | reverse
+        | sort_by((.type | rank(["started", "unstarted", "triage", "backlog"])), .rank)),
+      needs: ([.issues.nodes[] | issue] | sort_by(.created) | reverse | sort_by(.rank))
     }'

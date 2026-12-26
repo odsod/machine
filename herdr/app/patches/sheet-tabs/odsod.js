@@ -78,11 +78,12 @@ export class Lines {
   }
 }
 
-// Lists for the counters here and the panels: pull requests (mods/prs) and
-// Linear (mods/linear). In memory only: shared() would write their text to
+// Lists for the counters here and the panels: pull requests (mods/prs), Linear
+// and delivery (mods/lists). In memory only: shared() would write their text to
 // disk. A bump of `<name>.at` redraws the panels.
-const POLL_EVERY = 2 * 60 * 1000;
-function source(name, command) {
+const MINUTE = 60 * 1000;
+const sources = [];
+function source(name, command, every) {
   const store = (globalThis[Symbol.for(name)] ??= { data: null, error: null, at: 0, busy: false });
   store.refresh = () => {
     if (store.busy || checking()) return;
@@ -102,18 +103,22 @@ function source(name, command) {
         setShared(`${name}.at`, store.at);
       });
   };
+  sources.push({ store, every });
   return store;
 }
-const store = source("odsod.prs", "herdr-app-prs");
-const linear = source("odsod.linear", "herdr-app-linear");
+const store = source("odsod.prs", "herdr-app-prs", 2 * MINUTE);
+const linear = source("odsod.linear", "herdr-app-linear", 2 * MINUTE);
+// One GitHub request for each workflow, so less often.
+const delivery = source("odsod.delivery", "herdr-app-delivery", 5 * MINUTE);
 
 export function pollLists(cx) {
   if (checking()) return;
-  const refresh = () => [store, linear].forEach((s) => s.refresh());
-  refresh();
-  cx.timer.every(POLL_EVERY, () => {
-    if (window()?.visible) refresh();
-  });
+  for (const { store, every } of sources) {
+    store.refresh();
+    cx.timer.every(every, () => {
+      if (window()?.visible) store.refresh();
+    });
+  }
 }
 
 const count = (list, state) => list.filter((pr) => pr.state === state).length;
@@ -157,23 +162,52 @@ export function listButtons(t) {
     others.parts.push({ text: `${waiting}`, color: waiting ? t.working : undefined });
     others.parts.push({ text: `/ ${reviews.length}` });
   }
-  return [own, others, linearButton()];
+  return [own, others, deliveryButton(t), linearButton(), needsButton()];
+}
+
+// A button of mods/lists. `say` tells the numbers, once there is data.
+const listButton = (id, name, from, say, parts) => {
+  const text = from.data ? `${name}: ${say}` : name;
+  return {
+    id,
+    icon: `mods/lists/${id}.svg`,
+    tooltip: from.error ? `${text} (${from.data ? "old: " : ""}${from.error})` : text,
+    parts,
+  };
+};
+
+function deliveryButton(t) {
+  const all = delivery.data ?? [];
+  const broken = all.filter((w) => w.broken);
+  const say = broken.length
+    ? `failing: ${broken.map((w) => w.name).join(", ")}`
+    : `all ${all.length} workflows pass`;
+  const parts = broken.length ? [{ text: `✗${broken.length}`, color: t.blocked }] : [];
+  return listButton("delivery", "Delivery", delivery, say, parts);
 }
 
 function linearButton() {
   const { initiatives = [], projects = [], issues = [] } = linear.data ?? {};
-  const say = linear.data
-    ? `Linear: ${initiatives.length} active initiatives, ${projects.length} projects, ${issues.length} issues`
-    : "Linear";
-  return {
-    id: "linear",
-    icon: "mods/linear/linear.svg",
-    tooltip: linear.error ? `${say} (${linear.data ? "old: " : ""}${linear.error})` : say,
-    parts: issues.length ? [{ text: `${issues.length}` }] : [],
-  };
+  const say = `${initiatives.length} active initiatives, ${projects.length} projects, ${issues.length} issues`;
+  return listButton(
+    "linear",
+    "Linear",
+    linear,
+    say,
+    issues.length ? [{ text: `${issues.length}` }] : [],
+  );
 }
 
-// The PR and Linear panels share a width: they need more room than Changes.
+// New ones first: the total only grows, so on its own it says little.
+function needsButton() {
+  const { needs = [] } = linear.data ?? {};
+  const fresh = needs.filter((i) => Date.now() - Date.parse(i.created) < 7 * 24 * 60 * MINUTE);
+  const say = `${fresh.length} new this week, ${needs.length} open in total`;
+  const parts = needs.length ? [{ text: `${fresh.length}` }, { text: `/ ${needs.length}` }] : [];
+  return listButton("needs", "Needs human", linear, say, parts);
+}
+
+// The lists share a width: they need more room than Changes.
 const kind = (id) => (id === "changes" ? id : "lists");
 const widths = () => {
   try {

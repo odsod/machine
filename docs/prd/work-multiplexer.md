@@ -31,6 +31,10 @@ design: [ADR-0008, ADR-0009, ADR-0011]
   auto-merge. The repo's rules always apply.
 - Owner opens the Linear panel → they see all active initiatives, and their own
   projects and issues. A late date is red.
+- Owner opens Delivery → they see which workflows fail on the main branch now, and
+  how often each one failed lately.
+- Owner opens Needs human → they see the issues that agents handed back, new ones
+  first.
 - Agents start child agents in visible tabs, on any machine.
 - One key jumps to a machine's own agent or a vault agent, and back.
 - Owner opens a link from a remote terminal → it opens on the device in front

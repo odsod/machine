@@ -49,7 +49,7 @@
        if (active >= 0) this.scroll.scroll_to_item(active);
      }
 -    const enabled = shared("workspace.panels") ?? ["files", "changes"];
-+    const enabled = ["changes", "mine", "reviews", "linear"]; // odsod: no Files panel, but PRs and Linear
++    const enabled = ["changes", "mine", "reviews", "delivery", "linear", "needs"]; // odsod: no Files panel, but lists
 +    this.lines.follow(cx);
      const windows = w?.platform === "windows";
      const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
@@ -64,7 +64,7 @@
      // Keep room for the active tab before giving any of it to the panels.
 -    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
 -    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32;
-+    const panelWidths = 110 + 130 + 80 + 56; // odsod
++    const panelWidths = 110 + 130 + 80 + 56 + 60 + 90; // odsod
 +    const iconWidths = enabled.length * 32; // odsod
      const panelLabels = tabRoom >= 110 + panelWidths;
      const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
@@ -118,7 +118,7 @@
      };
      this.shown = shown;
      const ids = new Set(shown.map(tab => tab.id));
-@@ -333,13 +337,13 @@
+@@ -333,17 +337,18 @@
        .child(globalThis.window.paint_path(rect, Background.linear_gradient(side === "left" ? 270 : 90, `${t.chrome}00`, t.chrome)).absolute().top(0).left(0).size_full());
      const panel = findNode(root, "panel"), body = findNode(root, "panel-body");
      this.syncPanel(space, panel, body, enabled, cx);
@@ -136,12 +136,17 @@
      };
      const windowIcon = name => svg(`mods/tabs/win-${name}.svg`).size(windows && !compact ? 16 : 14);
      const captionSize = compact ? 20 : windows ? 28 : 22;
-@@ -370,7 +374,10 @@
+     return h_flex().id("sheet-tab-row").relative().size_full().min_w(0).pl(left).pr(right)
++      .child(div().absolute().bottom(0).left(0).right(0).h(1).bg(t.border)) // odsod: the usage bar's line, at the top
+       .on_size_change(({ width }, cx) => {
+         if (width === this.rowWidth) return;
+         this.rowWidth = width;
+@@ -370,7 +375,10 @@
        .child(div().flex_1())
        .child(h_flex().h(TAB_HEIGHT).self_end().flex_none().items_center()
          .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
 -        .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
-+        // odsod: PR and Linear counters, then Changes
++        // odsod: the lists, then Changes
 +        .when(panelIcons, el => el.children(listButtons(t).map(b => panelButton(b.id, b.tooltip, b.icon,
 +          b.parts.map(({ text, color }) => div().when(Boolean(color), el => el.text_color(color)).child(text))))))
 +        .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg", this.lines.label ? [this.lines.label] : [])))
