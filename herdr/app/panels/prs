@@ -24,6 +24,7 @@ query($mine: String!, $asked: String!, $reviewed: String!) {
       reviewDecision mergeable mergeStateStatus headRefOid
       viewerCanEnableAutoMerge viewerCanDisableAutoMerge isInMergeQueue isMergeQueueEnabled
       autoMergeRequest { enabledAt }
+      stackEntry { position } stack { entries(first: 50) { nodes { position pullRequest { number state } } } }
       reviews(last: 20) { nodes { author { login } state body url } }
       comments(last: 50) { nodes { author { __typename login } body url } }
       commits(last: 1) { nodes { commit { statusCheckRollup { state contexts(first: 100) { nodes {
@@ -73,7 +74,11 @@ gh api graphql -f query="$query" \
           queued: .isInMergeQueue,
           auto: (.autoMergeRequest != null),
           can_auto: .viewerCanEnableAutoMerge,
-          can_stop: .viewerCanDisableAutoMerge
+          can_stop: .viewerCanDisableAutoMerge,
+          # A stack merges with all that is below, so only the lowest open PR may.
+          stacked: (.stack != null),
+          below: (.stackEntry.position as $at | [.stack.entries.nodes[]?
+            | select(.position < $at and .pullRequest.state == "OPEN").pullRequest.number])
         },
         threads: $threads,
         reviews: [.reviews.nodes[] | select(.body != "") | comment + {state}],
@@ -87,7 +92,7 @@ gh api graphql -f query="$query" \
         elif ($ci.state | IN("PENDING", "EXPECTED")) then "building"
         else "green" end)
     | .ready = (.state == "green" and .decision != "REVIEW_REQUIRED"
-        and (.merge.status | IN("CLEAN", "HAS_HOOKS")));
+        and (.merge.status | IN("CLEAN", "HAS_HOOKS")) and .merge.below == []);
 
   .data
   | ([.asked.nodes[] | base + {state: "waiting"}]) as $asked

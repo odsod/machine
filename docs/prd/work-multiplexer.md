@@ -28,7 +28,8 @@ design: [ADR-0008, ADR-0009, ADR-0011]
   comment or request changes. Nothing is sent before they submit.
 - Owner opens their own pull request → they read the messages and the diff,
   comment on lines to steer the agent that wrote it, and merge it or turn on
-  auto-merge. The repo's rules always apply.
+  auto-merge. The repo's rules always apply. In a stack, only the lowest open one
+  can merge.
 - Owner opens the Linear panel → they see all active initiatives, and their own
   projects and issues. A late date is red.
 - Owner opens Delivery → they see which workflows fail on the main branch now, and

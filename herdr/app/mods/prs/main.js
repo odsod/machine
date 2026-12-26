@@ -99,7 +99,7 @@ export default class Prs extends View {
     cx.notify();
     cx.spawn(async (cx) => {
       try {
-        const r = await exec("gh", ["pr", "merge", ...step.args], { timeout: 60000 });
+        const r = await exec(...step.command, { timeout: 120000 });
         if (r.code !== 0) throw new Error(r.stderr.trim().split("\n")[0] || `exit ${r.code}`);
         land.note = "Done. GitHub can take a minute to show it.";
         store().refresh();
@@ -119,9 +119,11 @@ export default class Prs extends View {
       ? "In the merge queue"
       : merge.auto
         ? "Auto-merge is on"
-        : pr.state === "green" && pr.decision === "APPROVED" && !pr.ready
-          ? "Approved and green, but the repo's rules still block the merge"
-          : null;
+        : merge.below.length
+          ? `In a stack: first merge ${merge.below.map((n) => `#${n}`).join(", ")}`
+          : pr.state === "green" && pr.decision === "APPROVED" && !pr.ready
+            ? "Approved and green, but the repo's rules still block the merge"
+            : null;
     return v_flex()
       .gap(6)
       .when(Boolean(state), (el) => el.child(div().text_color(t.muted).child(state)))
