@@ -4,7 +4,7 @@
  import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
  import { spaces, panes, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings } from "herdr";
  import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
-+import { Lines, pollPrs, prButtons } from "./odsod.js"; // odsod
++import { Lines, pollPrs, prButtons, keepWidth, panelWidth } from "./odsod.js"; // odsod
  
  
  // Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.
@@ -32,7 +32,19 @@
      this.pressed = null;
      this.scroll = ScrollHandle.new();
      this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
-@@ -240,19 +244,20 @@
+@@ -107,7 +111,11 @@
+       this.pending = null;
+       cx.notify();
+     });
++    // odsod: each panel has its own width
++    const root = layout(), panel = findNode(root, "panel");
++    keepWidth(shownPanel(panel, findNode(root, "panel-body")), panel?.size?.px);
+     if (value) {
++      run("layout.resize", { id: "panel", px: panelWidth(value, (this.rowWidth ?? 1100) / settings().zoom) });
+       run("layout.select", { stack: "panel-body", child: value });
+       run("layout.show", { id: "panel" });
+     } else {
+@@ -240,19 +248,20 @@
        this.selectedIndex = active;
        if (active >= 0) this.scroll.scroll_to_item(active);
      }
@@ -57,7 +69,7 @@
      const panelLabels = tabRoom >= 110 + panelWidths;
      const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
      const tabWidth = tabRoom - (panelLabels ? panelWidths : panelIcons ? iconWidths : 0);
-@@ -265,7 +270,7 @@
+@@ -265,7 +274,7 @@
      // A full-screen program that paints its own background (black, say) fills the sheet under the
      // active tab: the tab takes that color too, so it still reads as part of the sheet.
      const onSheet = allPanes.filter(p => p.tab === selected);
@@ -66,7 +78,7 @@
      const sheetInk = sheetColor && inkOn(sheetColor);
      const closeInk = sheetColor && mix(sheetColor, sheetInk, 0.78);
      const foot = side => svg(`mods/sheet-tabs/foot-${side}.svg`).size(9).absolute().bottom(0).text_color(sheetColor ?? t.background);
-@@ -276,8 +281,8 @@
+@@ -276,8 +285,8 @@
        const programSheet = c.active && sheetColor;
        const ink = c.active ? sheetInk ?? t.foreground : t.muted;
        const squeeze = c.active && narrowTab;
@@ -77,7 +89,7 @@
            .when(Number.isFinite(tabWidth), tab => tab.max_w(Math.max(0, tabWidth - (compact ? 0 : 18))).tooltip(name)))
          .when(!programSheet, el => el.hover(s => s.bg(t.hover)))
          .text_color(ink)
-@@ -288,8 +293,6 @@
+@@ -288,8 +297,6 @@
            else run("tab.select", { id: c.id });
          })
          .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
@@ -86,7 +98,7 @@
          .child(div().min_w(0).max_w(170).truncate().child(name))
          .when(!squeeze && Boolean(c.zoomed), el => el.child(svg("mods/pane/unzoom.svg").size(12).flex_none().text_color(t.accent)))
          .when(!squeeze && c.status === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
-@@ -297,17 +300,14 @@
+@@ -297,17 +304,14 @@
          .when(c.active && !squeeze, el => el.child(div().id(`close-${c.id}`).flex_none().text_color(closeInk ?? t.dim).hover(s => s.text_color(ink))
            .accessibility_label("Close tab").tooltip("Close tab")
            .on_mouse_down("left", stop).on_click((_e, cx) => { cx.stop_propagation(); run("tab.close", { id: c.id }); }).child(svg("mods/pane/close.svg").size(12))));
@@ -106,7 +118,7 @@
      };
      this.shown = shown;
      const ids = new Set(shown.map(tab => tab.id));
-@@ -333,13 +333,13 @@
+@@ -333,13 +337,13 @@
        .child(globalThis.window.paint_path(rect, Background.linear_gradient(side === "left" ? 270 : 90, `${t.chrome}00`, t.chrome)).absolute().top(0).left(0).size_full());
      const panel = findNode(root, "panel"), body = findNode(root, "panel-body");
      this.syncPanel(space, panel, body, enabled, cx);
@@ -124,15 +136,15 @@
      };
      const windowIcon = name => svg(`mods/tabs/win-${name}.svg`).size(windows && !compact ? 16 : 14);
      const captionSize = compact ? 20 : windows ? 28 : 22;
-@@ -370,7 +370,10 @@
+@@ -370,7 +374,10 @@
        .child(div().flex_1())
        .child(h_flex().h(TAB_HEIGHT).self_end().flex_none().items_center()
          .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
 -        .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
-+        .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg", this.lines.label ? [this.lines.label] : [])))
-+        // odsod: PR counters
++        // odsod: PR counters, then Changes
 +        .when(panelIcons, el => el.children(prButtons(t).map(b => panelButton(b.id, b.tooltip, b.icon,
 +          b.parts.map(({ text, color }) => div().when(Boolean(color), el => el.text_color(color)).child(text))))))
++        .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg", this.lines.label ? [this.lines.label] : [])))
          .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()
            .child(button("minimize", windowIcon("min"), "Minimize", () => run("window.minimize"), !windows, captionSize))
            .child(button("maximize", windowIcon(w.maximized ? "restore" : "max"), w.maximized ? "Restore" : "Maximize", () => run("window.maximize"), !windows, captionSize))

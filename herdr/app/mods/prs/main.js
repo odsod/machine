@@ -4,6 +4,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, TextView } from "gpui-base";
 import { exec, home, props, shared, theme } from "herdr";
+import { Review } from "./review.js";
 
 const TITLE = { mine: "My pull requests", reviews: "Reviews" };
 const MARK = {
@@ -34,6 +35,19 @@ export default class Prs extends View {
   init() {
     this.list = props()?.list ?? "mine";
     this.open = null;
+    this.review = null; // of the open row, in the Reviews panel
+  }
+
+  toggle(pr, cx) {
+    this.review?.close();
+    this.review = null;
+    this.open = this.open === pr.id ? null : pr.id;
+    if (this.open && this.list === "reviews")
+      this.review = new Review(pr, cx, (cx) => {
+        this.toggle(pr, cx);
+        store().refresh();
+      });
+    cx.notify();
   }
 
   link(t, id, text, url) {
@@ -156,6 +170,7 @@ export default class Prs extends View {
             .text_color(t.muted)
             .child(TextView.markdown(`body-${pr.id}`, body).raw_html(false).selectable(true))
         : div().text_color(t.dim).child("No description"),
+      ...(this.review?.render(t) ?? []),
     ];
   }
 
@@ -176,10 +191,7 @@ export default class Prs extends View {
           .cursor_pointer()
           .when(open, (el) => el.bg(t.surface))
           .hover((s) => s.bg(t.hover))
-          .on_click((_e, cx) => {
-            this.open = open ? null : pr.id;
-            cx.notify();
-          })
+          .on_click((_e, cx) => this.toggle(pr, cx))
           .child(
             div()
               .w(12)

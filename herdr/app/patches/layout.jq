@@ -3,7 +3,8 @@
 # sets its toggle to hide the sidebar (layouts.odsod-main.sidebar_button).
 # The margin under the panes is the usage status bar, as high as the footer.
 # The panes sit flush on it, so their corners are square.
-# The side panel has no Files, but the owner's pull requests and reviews.
+# The side panel has no Files, but the owner's pull requests and reviews,
+# which need more room.
 ([.. | objects | select(.id == "sidebar-footer") | .size][0]
   // error("no sidebar-footer")) as $footer
 | if any(.. | objects; .id == "work-bottom") then . else error("no work-bottom") end
@@ -16,6 +17,7 @@
       | if .id == "work-bottom" then
           { id: "usage", type: "block", size: $footer, content: { mod: "usage" } }
         elif .id == "sheet" then del(.corners)
+        elif .id == "panel" then .max = 1400
         elif .id == "panel-body" then
           .active = "changes"
           | .children += (["mine", "reviews"] | map({ id: ., type: "block", content: { mod: "prs", props: { list: . } } }))
