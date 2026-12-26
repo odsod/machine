@@ -4,15 +4,16 @@ set -euo pipefail
 # Bootstrap a fresh machine from this repo.
 #
 # Prerequisites:
-#   sudo dnf copr enable jdx/mise -y
-#   sudo dnf install mise -y
+#   sudo curl -fsSLo /etc/yum.repos.d/mise.repo https://mise.jdx.dev/rpm/mise.repo
+#   sudo dnf install -y mise
 #
 # Then run:
 #   ./bootstrap.sh
 
 if ! command -v mise &>/dev/null; then
   echo "mise not found. Install via:"
-  echo "  sudo dnf copr enable jdx/mise -y && sudo dnf install mise -y"
+  echo "  sudo curl -fsSLo /etc/yum.repos.d/mise.repo https://mise.jdx.dev/rpm/mise.repo"
+  echo "  sudo dnf install -y mise"
   exit 1
 fi
 
