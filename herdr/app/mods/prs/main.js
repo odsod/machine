@@ -4,6 +4,7 @@
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, TextView } from "gpui-base";
 import { exec, home, props, shared, theme } from "herdr";
+import { landing } from "./diff.js";
 import { Review } from "./review.js";
 
 const TITLE = { mine: "My pull requests", reviews: "Reviews" };
@@ -36,11 +37,13 @@ export default class Prs extends View {
     this.list = props()?.list ?? "mine";
     this.open = null;
     this.review = null; // of the open row, in the Reviews panel
+    this.land = {}; // of the open row, in My pull requests: {sure, busy, note, error}
   }
 
   toggle(pr, cx) {
     this.review?.close();
     this.review = null;
+    this.land = {};
     this.open = this.open === pr.id ? null : pr.id;
     if (this.open && this.list === "reviews")
       this.review = new Review(pr, cx, (cx) => {
@@ -85,6 +88,65 @@ export default class Prs extends View {
       );
   }
 
+  merge(pr, step, cx) {
+    if (this.land.busy) return;
+    if (step.sure && !this.land.sure) {
+      this.land = { sure: true };
+      cx.notify();
+      return;
+    }
+    const land = (this.land = { busy: true });
+    cx.notify();
+    cx.spawn(async (cx) => {
+      try {
+        const r = await exec("gh", ["pr", "merge", ...step.args], { timeout: 60000 });
+        if (r.code !== 0) throw new Error(r.stderr.trim().split("\n")[0] || `exit ${r.code}`);
+        land.note = "Done. GitHub can take a minute to show it.";
+        store().refresh();
+      } catch (e) {
+        land.error = `Not done: ${e.message ?? e}`;
+      }
+      land.busy = false;
+      cx.notify();
+    });
+  }
+
+  landing(t, pr) {
+    const step = landing(pr);
+    const { sure, busy, note, error } = this.land;
+    const { merge } = pr;
+    const state = merge.queued
+      ? "In the merge queue"
+      : merge.auto
+        ? "Auto-merge is on"
+        : pr.state === "green" && pr.decision === "APPROVED" && !pr.ready
+          ? "Approved and green, but the repo's rules still block the merge"
+          : null;
+    return v_flex()
+      .gap(6)
+      .when(Boolean(state), (el) => el.child(div().text_color(t.muted).child(state)))
+      .when(Boolean(step) && !note, (el) =>
+        el.child(
+          h_flex().child(
+            div()
+              .id(`merge-${pr.id}`)
+              .px(12)
+              .py(4)
+              .rounded(6)
+              .border_1()
+              .border_color(sure ? t.idle : t.border)
+              .text_color(sure || step.sure ? t.idle : t.foreground)
+              .when(!busy, (el) => el.cursor_pointer())
+              .hover((s) => s.bg(t.hover))
+              .on_click((_e, cx) => this.merge(pr, step, cx))
+              .child(busy ? "Working…" : sure ? `${step.text}: click again to confirm` : step.text),
+          ),
+        ),
+      )
+      .when(Boolean(note), (el) => el.child(div().text_color(t.idle).child(note)))
+      .when(Boolean(error), (el) => el.child(div().text_color(t.blocked).child(error)));
+  }
+
   // What needs the owner, then what reviewers said.
   mine(t, pr) {
     const parts = [];
@@ -92,7 +154,7 @@ export default class Prs extends View {
       parts.push(div().text_color(t.blocked).child("Conflicts with the base branch"));
     if (pr.decision === "CHANGES_REQUESTED")
       parts.push(div().text_color(t.blocked).child("Changes requested"));
-    if (pr.ready) parts.push(div().text_color(t.idle).child("Approved and green: ready to merge"));
+    if (pr.ready) parts.push(div().text_color(t.idle).child("Ready to merge"));
     if (pr.failed.length)
       parts.push(
         v_flex()
@@ -159,6 +221,7 @@ export default class Prs extends View {
           .text_color(t.dim)
           .child(pr.state === "building" ? "Checks are running" : "Nothing needs you here"),
       );
+    parts.push(this.landing(t, pr));
     return parts;
   }
 

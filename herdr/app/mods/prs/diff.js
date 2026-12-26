@@ -1,5 +1,5 @@
-// A pull request's diff and the review written on it. No drawing and no Herdr
-// calls here, so node can test it.
+// A pull request's diff, the review written on it, and how it merges. No
+// drawing and no Herdr calls here, so node can test it.
 
 // GitHub's patch of one file as rows: {kind, text, line, side}. `line` and
 // `side` are what a review comment on that row needs; a hunk header has none.
@@ -48,3 +48,21 @@ export const payload = (draft, sha) => ({
   body: draft.body.trim(),
   comments: draft.comments,
 });
+
+// What the owner can do to land their PR: {text, args, sure}. `args` go to
+// `gh pr merge`, and `sure` asks for a second click. Never --admin: it would
+// skip the repo's rules. The head commit must be the one the owner saw.
+export function landing({ number, repo, ready, draft, merge }) {
+  const target = [`${number}`, "-R", repo];
+  if (merge.queued) return null;
+  if (merge.auto)
+    return merge.can_stop
+      ? { text: "Turn off auto-merge", args: [...target, "--disable-auto"] }
+      : null;
+  if (draft) return null;
+  const how = [...target, "--match-head-commit", merge.sha];
+  if (!merge.queue) how.push(`--${merge.method}`);
+  if (ready) return { text: merge.queue ? "Add to merge queue" : "Merge", args: how, sure: true };
+  if (merge.can_auto) return { text: "Enable auto-merge", args: [...how, "--auto"] };
+  return null;
+}
