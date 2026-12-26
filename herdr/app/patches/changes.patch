@@ -1,0 +1,23 @@
+--- a/main.js
++++ b/main.js
+@@ -177,6 +177,9 @@
+         if (top.code !== 0) { this.root = null; this.files = []; this.setLines([]); this.open = null; this.error = "Not a git repository"; return; }
+         const root = top.stdout.trim(), git = (args) => exec("git", [...READ, ...args], { cwd: root, on });
+         this.watch(root, context, cx);
++        // odsod: Commit runs git, which would go behind jj's back.
++        this.jj = (await exec("test", ["-e", `${root}/.jj`], { on })).code === 0;
++        if (!this.current(context)) return;
+         const scan = await repoStatus(root, on, request, cx, () => this.context === context);
+         if (!scan || !this.current(context)) return;
+         const { status, started, pollAt, watchAt } = scan;
+@@ -329,8 +332,8 @@
+         .child(Scrollbar.vertical("changes-diff").viewport_from_layout().absolute().inset_0())
+         .when(!this.open && this.files.length > 0, (e) => e.child(div().absolute().top(6).px(12).text_size(11).text_color(t.dim).child("Select a file to view its changes"))))
+       .when(Boolean(this.note), (e) => e.child(div().px(10).pb(8).text_size(11).text_color(t.ansi1).child(this.note)))
+-      .child(h_flex().flex_none().p(10).gap(8).border_t(1).border_color(t.border)
++      .when(!this.jj, el => el.child(h_flex().flex_none().p(10).gap(8).border_t(1).border_color(t.border)
+         .child(div().id("commit-message").flex_1().min_w(0).h(32).px(10).flex().items_center().rounded(8).border_1().border_color(this.typing ? t.accent : t.border).cursor_text().on_mouse_down("left", (_e, cx) => cx.stop_propagation()).child(Input.new(this.input).h_full().text_size(12).text_color(t.foreground)))
+-        .child(div().id("commit").h(32).px(14).flex().items_center().rounded(8).bg(enabled ? t.solid : t.raised).text_color(enabled ? t.solid_foreground : t.dim).text_size(12).when(enabled, (e) => e.cursor_pointer()).on_click((_e, cx) => this.commit(cx)).child(this.busy ? "Committing…" : "Commit")));
++        .child(div().id("commit").h(32).px(14).flex().items_center().rounded(8).bg(enabled ? t.solid : t.raised).text_color(enabled ? t.solid_foreground : t.dim).text_size(12).when(enabled, (e) => e.cursor_pointer()).on_click((_e, cx) => this.commit(cx)).child(this.busy ? "Committing…" : "Commit"))));
+   }
+ }

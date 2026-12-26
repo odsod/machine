@@ -3,17 +3,20 @@
 # sets its toggle to hide the sidebar (layouts.odsod-main.sidebar_button).
 # The margin under the panes is the usage status bar, as high as the footer.
 # The panes sit flush on it, so their corners are square.
+# The side panel has no Files.
 ([.. | objects | select(.id == "sidebar-footer") | .size][0]
   // error("no sidebar-footer")) as $footer
 | if any(.. | objects; .id == "work-bottom") then . else error("no work-bottom") end
 | if any(.. | objects; .id == "sheet" and .corners) then . else error("no sheet corners") end
+| if any(.. | objects; .id == "panel-body" and .active == "files") then . else error("no Files panel") end
 | walk(
   if type == "object" and has("children") then
     .children |= map(
-      select(.id != "sidebar-top")
+      select(.id != "sidebar-top" and .id != "files")
       | if .id == "work-bottom" then
           { id: "usage", type: "block", size: $footer, content: { mod: "usage" } }
         elif .id == "sheet" then del(.corners)
+        elif .id == "panel-body" then .active = "changes"
         else . end
     )
   else . end
