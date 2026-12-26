@@ -70,6 +70,8 @@
 - Cooldown (ADR-0015): `minimum_release_age` holds releases back;
   `minimum_release_age_excludes` lists the day-one tools. Take one urgent
   release with `mise upgrade --bump --minimum-release-age 0s <tool>`.
+- Neovim plugins: `bump` applies the same cooldown to
+  `nvim-pack-lock.json`; `neovim:setup` (run by `apply`) checks out the pins.
 - Upstream global skills: declare them in `[skills]` in `mise.toml` (pinned in
   `mise.lock`; a full `bump` upgrades them). `agents:sync-skills` (run by
   `apply`) links them into `agents/skills/`; mise keeps those links out of git

@@ -85,10 +85,7 @@ fzf = "latest"
 gh = "latest"
 hyperfine = "latest"
 jj = "latest"
-neovim = { version = "latest", postinstall = """
-sudo dnf remove -y vim-enhanced vim-minimal 2>/dev/null || true
-nvim --headless '+lua local ok, err = pcall(require("odsod.pack").update); if not ok then vim.api.nvim_err_writeln(err); vim.cmd("cquit 1") end' +qa
-""" }
+neovim = { version = "latest", postinstall = "sudo dnf remove -y vim-enhanced vim-minimal 2>/dev/null || true" }
 pi = "latest"
 ruff = "latest"
 usage = "latest"
@@ -393,6 +390,7 @@ depends = [
   "agent-browser:setup",
   "agents:sync-skills",
   "tools:link",
+  "neovim:setup",
 ]
 run = """
 echo "[bootstrap] Verifying auth services..."
