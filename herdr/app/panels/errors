@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Print the errors of the last 7 days in Google Cloud Error Reporting as JSON, for
-# the Herdr tab bar and Errors panel (herdr/app/mods/lists), by the state of
-# their Linear ticket: see errors-by-ticket. It covers every project that the
+# The errors of the last 7 days in Google Cloud Error Reporting, by the state of
+# their Linear ticket: see lib/errors-by-ticket. It covers every project that the
 # login sees.
 set -euo pipefail
 
@@ -14,19 +13,19 @@ dir="$(mktemp -d)"
 export dir
 trap 'rm -rf "$dir"' EXIT
 
-# As in app-alerts: the token goes over stdin, the project pays with its own
+# As in alerts: the token goes over stdin, the project pays with its own
 # quota, a 403 means that the project does not use the API, and each answer goes
 # to its own file.
 google() {
   curl -sS --max-time 30 -K - -H "X-Goog-User-Project: $1" \
     "https://clouderrorreporting.googleapis.com/v1beta1/projects/$1/groupStats?timeRange.period=PERIOD_1_WEEK&timedCountDuration=86400s&pageSize=100&order=LAST_SEEN_DESC" \
     <<<"header = \"Authorization: Bearer $token\"" |
-    jq -c --arg project "$1" '
+    jq -cL "$PANEL_LIB" --arg project "$1" 'include "panel";
       if .error.code == 403 then empty
       elif .error then error("\($project): \(.error.message)")
       else .errorGroupStats[]? | select(.group.resolutionStatus != "RESOLVED") | {
         id: .group.name, where: $project, service: .representative.serviceContext.service,
-        quiet: ($project | test("dev|test|staging")), site: "Google Cloud",
+        quiet: ($project | can_wait), site: "Google Cloud",
         name: (.representative.message | split("\n")[0][:300]),
         count: (.count | tonumber), days: [.timedCounts[]? | (.count // "0") | tonumber],
         first: .firstSeenTime, last: .lastSeenTime,
@@ -38,4 +37,5 @@ export -f google
 
 # shellcheck disable=SC2016 # xargs's shell expands $1
 gcloud projects list --format='value(projectId)' | xargs -P8 -I{} bash -c 'google "$1"' _ {}
-cat "$dir"/*.json | jq -cs . | "$(dirname "$(readlink -f "$0")")/errors-by-ticket"
+cat "$dir"/*.json | jq -cs . | "$PANEL_LIB/errors-by-ticket" |
+  jq -cL "$PANEL_LIB" 'include "panel"; {bar: of_total(.loud; .total), say, sections}'

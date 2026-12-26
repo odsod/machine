@@ -4,7 +4,7 @@
  import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
  import { spaces, panes, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings } from "herdr";
  import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
-+import { Lines, pollLists, listButtons, keepWidth, panelWidth } from "./odsod.js"; // odsod
++import { Lines, pollLists, listButtons, buttonsWidth, panelIds, keepWidth, panelWidth } from "./odsod.js"; // odsod
  
  
  // Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.
@@ -49,7 +49,7 @@
        if (active >= 0) this.scroll.scroll_to_item(active);
      }
 -    const enabled = shared("workspace.panels") ?? ["files", "changes"];
-+    const enabled = ["changes", "mine", "reviews", "delivery", "alerts", "errors", "posthog", "cost", "linear", "needs"]; // odsod: no Files panel, but lists
++    const enabled = panelIds; // odsod: no Files panel, but the lists of panels.json
 +    this.lines.follow(cx);
      const windows = w?.platform === "windows";
      const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
@@ -64,7 +64,7 @@
      // Keep room for the active tab before giving any of it to the panels.
 -    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
 -    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32;
-+    const panelWidths = 110 + 130 + 80 + 56 + 60 + 90 + 50 + 130 + 70 + 70; // odsod
++    const panelWidths = buttonsWidth(t, this.lines.label); // odsod
 +    const iconWidths = enabled.length * 32; // odsod
      const panelLabels = tabRoom >= 110 + panelWidths;
      const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;

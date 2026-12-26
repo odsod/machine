@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
-# Print how the GitHub Actions workflows do on the default branch as JSON, for
-# the Herdr tab bar and Delivery panel (herdr/app/mods/lists): [workflow],
-# broken ones first. It covers the organization's repos with a push in the last
-# two weeks, and the workflows there that run on a push or a schedule. A
-# workflow is broken when its newest finished run failed. The merge queue is
-# never broken: a failure there stops one pull request, not the branch.
+# How the GitHub Actions workflows do on the default branch. It covers the repos
+# of $ORG with a push in the last two weeks, and the workflows there that run on a
+# push or a schedule. A workflow is broken when its newest finished run failed.
+# The merge queue is never broken: a failure there stops one pull request, not the
+# branch.
 set -euo pipefail
 
-org=way-platform
 runs=30
 
 # shellcheck disable=SC2016 # GraphQL variables, not shell
-repos="$(gh api graphql -f org="$org" -f query='query($org: String!) {
+repos="$(gh api graphql -f org="$ORG" -f query='query($org: String!) {
   organization(login: $org) {
     repositories(first: 20, isArchived: false, orderBy: {field: PUSHED_AT, direction: DESC}) {
       nodes { nameWithOwner pushedAt defaultBranchRef { name } }
@@ -61,4 +59,33 @@ done <<<"$repos" |
     fi
     jq -c --argjson failed "$failed" '. + {$failed}' <<<"$workflow"
   done |
-  jq -cs 'sort_by((.broken | not), .queue, (.name | ascii_downcase))'
+  jq -csL "$PANEL_LIB" 'include "panel";
+    sort_by((.broken | not), .queue, (.name | ascii_downcase))
+    | (map(.repo) | unique | length > 1) as $several
+    | def rows: map((.history | length) as $total | {
+        id, name, url, runs: .history,
+        mark: (if .broken then ["✗", "blocked"] elif .running then ["◌", "working"] else ["✓", "muted"] end),
+        facts: [
+          (if $several then .repo | split("/")[1] else null end),
+          (if .broken then "failed \(.streak)× in a row" else null end),
+          (if .failures > 0 then "\(.failures) of \($total) failed" else null end),
+          (.at | age)
+        ],
+        body: ([.failed[] | {
+            line: [{text: "✗", tone: "blocked"},
+              {text: (if .step then "\(.name): \(.step)" else .name end), tone: "foreground"}],
+            link: {text: "Log", url}
+          }] + [{text: "Last run: \(.title)"}]
+          + if .broken then [{text: (if .passed then "Last passed \(.passed | age) ago"
+              else "No pass in \($total) runs" end)}] else [] end)
+      });
+      map(select(.broken)) as $broken
+    | {
+        bar: (if $broken == [] then [] else [{text: "✗\($broken | length)", tone: "blocked"}] end),
+        say: (if $broken == [] then "all \(length) workflows pass"
+          else "failing: \($broken | map(.name) | join(", "))" end),
+        sections: [
+          {name: "Broken", rows: ($broken | rows)},
+          {name: "Passing", rows: (map(select(.broken | not)) | rows)}
+        ]
+      }'

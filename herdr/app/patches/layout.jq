@@ -4,7 +4,8 @@
 # The margin under the panes is the usage status bar, as high as the footer.
 # The panes sit flush on it, so their corners are square. A line as over the
 # usage bar parts the sidebar from the rest, over the full height.
-# The side panel has no Files, but the owner's lists, which need more room.
+# The side panel has no Files, but the lists of $panels (panels.json), which need
+# more room.
 ([.. | objects | select(.id == "sidebar-footer") | .size][0]
   // error("no sidebar-footer")) as $footer
 | if any(.. | objects; .id == "work-bottom") then . else error("no work-bottom") end
@@ -21,8 +22,9 @@
         elif .id == "panel" then .max = 1400
         elif .id == "panel-body" then
           .active = "changes"
-          | .children += (["mine", "reviews"] | map({ id: ., type: "block", content: { mod: "prs", props: { list: . } } }))
-            + (["delivery", "alerts", "errors", "posthog", "cost", "linear", "needs"] | map({ id: ., type: "block", content: { mod: "lists", props: { list: . } } }))
+          | .children += ($panels[0].panels | map({ id, type: "block", content: {
+              mod: (.mod // "lists"), props: { list: .id, title, site, reader: (.reader // .id) }
+            } }))
         else . end
     )
   else . end

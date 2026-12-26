@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Print the Google Cloud alerts as JSON, for the Herdr tab bar and Alerts panel
-# (herdr/app/mods/lists): {open, recent}. `open` holds each open alert, worst
-# first, and `recent` the ones of the last 7 days that closed, one entry for
-# each policy. It covers every project that the login sees and that uses Cloud
-# Monitoring. `quiet` marks projects whose alerts can wait (dev and test).
+# The Google Cloud alerts: each open one, worst first, and the ones of the last 7
+# days that closed, one row for each policy. It covers every project that the
+# login sees and that uses Cloud Monitoring. Alerts in $QUIET projects are in the
+# panel, but never in the bar.
 set -euo pipefail
 
 token="$(gcloud auth print-access-token 2>/dev/null)" || {
@@ -20,8 +19,8 @@ get() {
 }
 
 # One project's alerts go to their own file, because parallel writes to a pipe
-# can mix. A 403 means that the
-# project does not use Cloud Monitoring; another error must not look like calm.
+# can mix. A 403 means that the project does not use Cloud Monitoring; another
+# error must not look like calm.
 alerts() {
   get "$1" "projects/$1/alerts?pageSize=1000" | jq -c --arg project "$1" '
     if .error.code == 403 then empty
@@ -42,10 +41,10 @@ gcloud projects list --format='value(projectId)' | xargs -P8 -I{} bash -c 'alert
   exit 1
 }
 
-list="$(cat "$dir"/*.json | jq -cs '
+list="$(cat "$dir"/*.json | jq -csL "$PANEL_LIB" 'include "panel";
   def rank: {CRITICAL: 0, ERROR: 1, WARNING: 2}[.severity // ""] // 3;
   [.[] | .project as $project | .alerts[] | {
-    id: .name, $project, quiet: ($project | test("dev|test|staging")),
+    id: .name, $project, quiet: ($project | can_wait),
     name: .policy.displayName, policy: .policy.name, severity: .policy.severity,
     at: .openTime, closed: .closeTime, open: (.state == "OPEN"),
     labels: ((.resource.labels // {}) + (.metric.labels // {}) | del(.project_id)),
@@ -59,5 +58,30 @@ list="$(cat "$dir"/*.json | jq -cs '
 # What to do about an open alert is in its policy.
 jq -r '[.open[] | "\(.project) \(.policy)"] | unique[]' <<<"$list" | while read -r project policy; do
   get "$project" "$policy" | jq -c '{(.name // "none"): (.documentation.content // "")}'
-done | jq -cs --argjson list "$list" 'add // {} | . as $text
-  | $list | .open |= map(. + {text: ($text[.policy] // "")})'
+done | jq -csL "$PANEL_LIB" --argjson list "$list" 'include "panel";
+  (add // {}) as $text
+  | def bad: .severity == "CRITICAL" or .severity == "ERROR";
+    def row: {
+      id, name, url,
+      mark: (if .open then ["●", (if .quiet then "dim" elif bad then "blocked" else "working" end)]
+        else ["✓", "dim"] end),
+      facts: ([
+          (.severity // "no severity" | ascii_downcase), .project,
+          (if .open then "open \(.at | age)" else "\(.at | age) ago" end),
+          (if (.count // 1) > 1 then "\(.count)× in 7 days" else null end)
+        ] + [.labels[] | select(test("^[0-9.]+$") | not)]), # no bare numbers
+      body: ((if .open and ($text[.policy] // "") != "" then [{md: $text[.policy]}] else [] end)
+        + [.labels | to_entries[] | {line: [{text: .key, tone: "dim"}, {text: .value}]}])
+    };
+    $list
+  | [.open[] | select(.quiet | not)] as $loud
+  | {
+      bar: (if $loud == [] then [] else [{
+        text: "\($loud | length)", tone: (if any($loud[]; bad) then "blocked" else "working" end)
+      }] end),
+      say: (if $loud == [] then "none open" else "\($loud | length) open: \($loud | map(.name) | join(", "))" end),
+      sections: [
+        {name: "Open", rows: (.open | map(row))},
+        {name: "Closed in the last 7 days", rows: (.recent | map(row))}
+      ]
+    }'

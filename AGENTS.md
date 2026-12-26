@@ -121,16 +121,31 @@
   that changes nothing keeps the last good build and sends a desktop
   notification.
 
-- PR counters and panels: `herdr/app-prs` reads GitHub and decides each PR's
-  state, `patches/sheet-tabs/odsod.js` polls it and draws the counters, and the
-  `prs` mod draws the panels. Keep PR text out of `shared()` (it goes to disk).
-- Other lists: the same shape, with a reader per source (`herdr/app-linear`,
-  `herdr/app-delivery`, `herdr/app-alerts`, `herdr/app-errors`,
-  `herdr/app-posthog`, `herdr/app-cost`) and one panel mod, `lists`. Give each topic its own tab that
-  answers one question, and keep it gray when nothing is wrong. Each host needs
-  its own `linear auth login`, `gcloud auth login` and `hog auth login`
-  (PostHog). The readers find the project and billing account IDs:
-  keep those out of this repo.
+- Top bar panels (ADR-0016): `herdr/app/panels/panels.json` lists them in the
+  order of the bar. To add one, add an entry there, a reader
+  `herdr/app/panels/<id>` and an icon `<id>.svg`, then run
+  `mise run herdr:patch-mods`. An entry can name a shared `reader` or its own
+  `mod`. Give each topic one panel that answers one question, and keep it gray
+  when nothing is wrong.
+- Panel settings: put a value in `env` in `panels.json` only when the owner tunes
+  it or readers share it. Readers find project and billing account IDs: keep
+  those out of this repo. Each host needs its own `linear auth login`,
+  `gcloud auth login` and `hog auth login` (PostHog; run it outside a repo,
+  because it writes `posthog.json`).
+- Panel readers: run one by hand with `herdr-app-panel <reader>`. It prints
+  `{bar, say, sections}` and fails with a message on stderr when it cannot tell;
+  shared code is in `herdr/app/panels/lib/`. Tones are theme colors: `blocked`
+  (red), `working` (yellow), `idle` (green), `muted`, `dim`, `foreground`.
+  - `bar`: `[{text, tone}]`, the numbers. `say`: the tooltip.
+  - `sections`: `[{name, rows, plain}]`; `plain` hides the number of rows.
+  - Row: `{id, mark: [sign, tone], name, quiet, facts, body, rows, url, site}`,
+    and at the right `runs` (booleans), `chart` (numbers) or `cells`
+    (`[[amount, change]]`). A fact is a text or `{text, tone, bold}`.
+  - `body`: parts with `line` (facts), `small`, `link: {text, url}`, `cells`,
+    `text`, `tone`, `md` (Markdown) or `chart` with `strong` (first bar that
+    stands out).
+- Pull requests: the `prs` mod draws its own panels, because it reviews and
+  merges. Keep panel text out of `shared()` (it goes to disk).
 - Usage status bar: `herdr/app-usage` reads each agent's plan limits (add new
   agents there), and the `usage` mod draws them. After an edit to a mod in
   `herdr/app/mods/`, run `touch -h ~/.config/herdr-app/mods/<mod>/main.js`: the

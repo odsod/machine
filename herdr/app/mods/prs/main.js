@@ -1,6 +1,6 @@
 // The PR panels: the owner's open pull requests (`props().list` is "mine") or
 // the reviews asked of them ("reviews"), one accordion row each. The tab bar
-// (patches/sheet-tabs/odsod.js) reads them from GitHub with `herdr-app-prs`.
+// (patches/sheet-tabs/odsod.js) reads them with herdr/app/panels/prs.
 import { View, div, svg } from "gpui-kit";
 import { h_flex, v_flex, TextView } from "gpui-base";
 import { exec, home, props, shared, theme } from "herdr";

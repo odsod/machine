@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Everybody's open Linear issues that an agent handed back to a person, with the
+# label $HUMAN. The bar puts the new ones first: the total only grows, so on its
+# own it says little.
+set -euo pipefail
+
+# shellcheck disable=SC2016 # GraphQL and jq variables, not shell
+linear api 'query($label: String!) {
+  issues(first: 250, filter: {
+    state: {type: {nin: ["completed", "canceled", "duplicate"]}}
+    labels: {name: {eq: $label}}
+  }) { nodes {
+    id identifier title url description priority priorityLabel dueDate createdAt
+    state { name type } assignee { displayName } labels(first: 5) { nodes { name } }
+  } }
+}' --variables-json "$(jq -n '{label: env.HUMAN}')" | jq -cL "$PANEL_LIB" 'include "panel";
+  def rows: map(issue([
+    ([.labels.nodes[].name] - [env.HUMAN] | join(", ") | select(. != "")) // null,
+    .assignee.displayName, (.createdAt | age)
+  ]));
+  (.data.issues.nodes | issues | sort_by(.createdAt) | reverse | sort_by(.rank)) as $all
+  | [$all[] | select((.createdAt | time) > now - 7 * 86400)] as $new
+  | ($all - $new) as $old
+  | ($new + $old | length) as $total
+  | {
+      bar: (if $total == 0 then [] else [{text: "\($new | length)"}, {text: "/ \($total)"}] end),
+      say: "\($new | length) new this week, \($total) open in total",
+      sections: [{name: "New this week", rows: ($new | rows)}, {name: "Older", rows: ($old | rows)}]
+    }'

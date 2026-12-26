@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Print what customers meet in PostHog as JSON, for the Herdr tab bar and PostHog
-# panel (herdr/app/mods/lists): {support, new, returned, tracked}. `support`
-# holds the open support tickets with their messages, the ones that wait for a
-# reply first: there the customer wrote last, whatever the status says. The
-# others are the errors of the last 7 days: see errors-by-ticket. PostHog leaves
-# out the errors of test accounts.
+# What customers meet, from PostHog: the open support tickets with their messages,
+# and the errors of the last 7 days (see lib/errors-by-ticket). A ticket waits for a
+# reply when the customer wrote last, whatever its status says. PostHog leaves out
+# the errors of test accounts.
 set -euo pipefail
 
 api() { hog --raw api call "$1" "$2"; }
@@ -55,5 +53,34 @@ jq -r '.results[].id' "$dir/errors" | while read -r id; do
     key: ([$issue[0].external_issues[]?.external_id | select(test("^[A-Z0-9]+-[0-9]+$"))][0]),
     url: ._posthogUrl
   }' "$dir/errors"
-done | jq -cs . | "$(dirname "$(readlink -f "$0")")/errors-by-ticket" |
-  jq -c --argjson support "$support" '{$support} + .'
+done | jq -cs . | "$PANEL_LIB/errors-by-ticket" |
+  jq -cL "$PANEL_LIB" --slurpfile support <(echo "$support") 'include "panel";
+    def customer: .kind == "customer_message";
+    # Messages that the customer never saw.
+    def note: {internal_note: "internal note", ai_draft: "AI draft, not sent"}[.kind];
+    def rows: map({
+      id, name, url, mark: (if .waiting then ["●", "working"] else ["✓", "dim"] end),
+      facts: [
+        "#\(.number)", .who, .channel, .status, (.messages | length | plural("message"; "messages")),
+        (if .waiting then "waits \(.at | age)" else "answered \(.at | age) ago" end)
+      ],
+      body: [.messages[] | {
+        small: true, md: (.text // ""),
+        line: [
+          {text: (.who // if customer then "Customer" else "Support" end), bold: true,
+            tone: (if customer then "foreground" else "muted" end)},
+          (note | values | {text: ., tone: "working"}), (.at | age)
+        ]
+      }]
+    });
+    [$support[0][] | select(.waiting)] as $waiting
+    | [$support[0][] | select(.waiting | not)] as $answered
+    | ($support[0] | length) as $open
+    | {
+        bar: of_total(.loud + ($waiting | length); .total + $open),
+        say: "\($waiting | length) of \($open) open support tickets wait for a reply, \(.say)",
+        sections: ([
+          {name: "Support: waiting for a reply", rows: ($waiting | rows)},
+          {name: "Support: answered, still open", rows: ($answered | rows)}
+        ] + .sections)
+      }'
