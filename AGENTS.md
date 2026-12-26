@@ -21,8 +21,9 @@
 - Write executable scripts in `bash` (ADR-0014); `mise run check` fails on `fish`.
 - Store runtime builds, source trees, archives, and model weights in
   `~/.local/share/odsod/machine/data/`, never in the repo.
-- `[bootstrap.services]` manages system units only; set up `--user` units with
-  `systemctl --user` in `[bootstrap.hooks.post-packages]` or setup tasks.
+- `[bootstrap.services]` manages system units and, with `scope = "user"`, user
+  units that a package installs. It runs before `[dotfiles]`, so set up user
+  units linked from this repo with `systemctl --user` in setup tasks.
 - Set `replace = true` on `[bootstrap.files]` entries that replace symlinks or
   package-owned files.
 - System files: declare them in `[bootstrap.files]`, and put a command that must

@@ -1,5 +1,8 @@
 [bootstrap.packages]
 "dnf:syncthing" = "latest"
 
-[bootstrap.hooks.post-packages]
-run = "systemctl --user enable syncthing.service"
+# Enable only: it starts at login.
+[bootstrap.services.syncthing]
+scope = "user"
+state = "unchanged"
+enabled = true
