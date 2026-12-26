@@ -24,6 +24,8 @@ design: [ADR-0008, ADR-0009, ADR-0011]
 - Owner looks at the tab bar → it counts the lines changed, the owner's open
   pull requests and the reviews that wait for the owner. Color marks what needs
   action, and a click lists the pull requests.
+- Owner opens a review → they read the diff, comment on lines, and approve,
+  comment or request changes. Nothing is sent before they submit.
 - Agents start child agents in visible tabs, on any machine.
 - One key jumps to a machine's own agent or a vault agent, and back.
 - Owner opens a link from a remote terminal → it opens on the device in front

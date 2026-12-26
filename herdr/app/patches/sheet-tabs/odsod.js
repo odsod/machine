@@ -162,3 +162,20 @@ export function prButtons(t) {
   }
   return [own, others];
 }
+
+// Each panel keeps its own width: a diff needs more room than a list.
+const widths = () => {
+  try {
+    return JSON.parse(localStorage.getItem("panel.widths") ?? "{}") ?? {};
+  } catch {
+    return {};
+  }
+};
+
+export function keepWidth(id, px) {
+  if (id && px && !checking())
+    localStorage.setItem("panel.widths", JSON.stringify({ ...widths(), [id]: px }));
+}
+
+export const panelWidth = (id, row) =>
+  widths()[id] ?? (id === "reviews" ? Math.round(Math.max(560, Math.min(1100, row / 2))) : 368);

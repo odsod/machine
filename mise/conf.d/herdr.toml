@@ -17,7 +17,10 @@ herdr_machines = "odsod-desktop odsod-x1-carbon"
 "~/.config/herdr-app/mods/machine/brain.svg" = "../../herdr/app/mods/machine/brain.svg"
 "~/.config/herdr-app/mods/machine/house.svg" = "../../herdr/app/mods/machine/house.svg"
 "~/.config/herdr-app/mods/machine/building-2.svg" = "../../herdr/app/mods/machine/building-2.svg"
-"~/.config/herdr-app/mods/prs/main.js" = "../../herdr/app/mods/prs/main.js"
+# Copies: Herdr refuses an import that a link leads out of the mod.
+"~/.config/herdr-app/mods/prs/main.js" = { source = "../../herdr/app/mods/prs/main.js", mode = "copy" }
+"~/.config/herdr-app/mods/prs/diff.js" = { source = "../../herdr/app/mods/prs/diff.js", mode = "copy" }
+"~/.config/herdr-app/mods/prs/review.js" = { source = "../../herdr/app/mods/prs/review.js", mode = "copy" }
 "~/.config/herdr-app/mods/prs/mod.json" = "../../herdr/app/mods/prs/mod.json"
 "~/.config/herdr-app/mods/prs/mine.svg" = "../../herdr/app/mods/prs/mine.svg"
 "~/.config/herdr-app/mods/prs/reviews.svg" = "../../herdr/app/mods/prs/reviews.svg"

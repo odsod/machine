@@ -127,7 +127,8 @@
 - Usage status bar: `herdr/app-usage` reads each agent's plan limits (add new
   agents there), and the `usage` mod draws them. After an edit to a mod in
   `herdr/app/mods/`, run `touch -h ~/.config/herdr-app/mods/<mod>/main.js`: the
-  app does not see changes behind the symlink.
+  app does not see changes behind the symlink. The `prs` mod is copied, because
+  Herdr refuses its imports through links: run `mise dot apply`.
 
 ## Machine Agent
 
