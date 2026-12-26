@@ -48,16 +48,16 @@ provenance = "github-attestations"
 tree = "v1-sha256:9d76f6737f99df9195347280cc4d8f3bf8ba7c07b7227f9ddc310e260062b1db"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.16"
+version = "2026.12.18"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.16"]
+specifiers = ["2026.12.18"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha512:b9f201169e65d8ae0438234e07122715f3afaaadbfbd7db99338c547cc3057c7aca2aa0a085fe014e1fc49b642ab905c834ce70f68daea9e9ce45073cfe00d0a"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.16/mise-v2026.12.16-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/929591948"
+checksum = "sha512:1f0eafa021eea1445cd7720691b7ce1b39b62ef452016083408711bbea8bb8d98bb1e307361829dc970089b748eb76d40c3a05d64ec2d4ac5fc48102c631ad25"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.18/mise-v2026.12.18-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/940034652"
 provenance = "minisign"
-tree = "v1-sha256:77eee08a8c3f39c102284b52a5ea32f35a8956273b9a7559486ae48eb6ee6823"
+tree = "v1-sha256:2d12c6fe5f6c3497d36ad05f0420a8306d3c3df56b6206cc21bfce3627d22efa"
 
 [[tools.awscli]]
 version = "2.44.8"
@@ -117,16 +117,15 @@ url_api = "https://api.github.com/repos/eza-community/eza/releases/assets/471228
 tree = "v1-sha256:a2bb98db5bb68a6861a655448f7687d7a4ceeeddfa2122d9339c3bc26e91bedb"
 
 [[tools.fnox]]
-version = "1.54.0"
+version = "1.55.0"
 backend = "packslip:github.com/jdx/fnox"
 specifiers = ["latest"]
 
 [tools.fnox."platforms.linux-x64"]
-checksum = "sha256:ce30a18f373b16e6a5eff53641fe223863589b13a5b572c6e12872cc8d33f9ce"
-url = "https://github.com/jdx/fnox/releases/download/v1.54.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
+checksum = "sha256:f5509433c00514fc4e44f31b186acc0814d11eb2147067f4977cf890a5950f44"
+url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
-tree = "v1-sha256:9c966d0c170645dbcc2e31fb172689f08176b09655d57b4eb315f6ca268de14f;options=8701ec49f0739e1a"
-tree_source = "mise-versions"
+tree = "v1-sha256:5a8bc8a127106b218215644db68affadb3d511df711928c9ba8e271164b5eab0;options=8701ec49f0739e1a"
 repository_ids = { repository = "1078762196" }
 
 [[tools."forgejo:gitea/tea"]]
@@ -469,8 +468,8 @@ specifiers = ["latest"]
 repository = "github.com/oxc-project/oxc"
 
 [[tools."npm:pnpm"]]
-version = "12.30.1"
-aube = { path = ".mise/locks/npm-pnpm/12.30.1", digest = "sha256:621246271e8a155727f88dd2e2a71bd393292422c7d6e7881652335820d8e059" }
+version = "12.31.0"
+aube = { path = ".mise/locks/npm-pnpm/12.31.0", digest = "sha256:f33c57ee66f1a523512dca347d43c3a79e0cb8c51188c2894c74d531049da879" }
 backend = "npm:pnpm"
 specifiers = ["latest"]
 
@@ -502,15 +501,15 @@ specifiers = ["latest"]
 repository = "github.com/redhat-developer/yaml-language-server"
 
 [[tools.pi]]
-version = "1.11.0"
+version = "1.12.0"
 backend = "aqua:earendil-works/pi"
 specifiers = ["latest"]
 
 [tools.pi."platforms.linux-x64"]
-checksum = "sha256:347e2f9f2a33eca08b60587e227ea9262772bf1f344708a9b7fc31f7d2bcb6ba"
-url = "https://github.com/earendil-works/pi/releases/download/v1.11.0/pi-linux-x64.tar.gz"
-url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/918081524"
-tree = "v1-sha256:83e7bf75e6390d97494d606e33166d39de776a840626860c8668fa3e22d9c646"
+checksum = "sha256:993e539ef8b49a0b90e6ea2bf343521af1f340917e4bbeef66c30b71711a0966"
+url = "https://github.com/earendil-works/pi/releases/download/v1.12.0/pi-linux-x64.tar.gz"
+url_api = "https://api.github.com/repos/earendil-works/pi/releases/assets/942113489"
+tree = "v1-sha256:aee1a39ec46ac9d87759e819c27cb669be57b2a738dfb9711d7d9d1147e985e9"
 
 [[tools.pipx]]
 version = "1.22.0"
