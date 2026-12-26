@@ -152,6 +152,8 @@
     (`foreground`): only a hover turns white.
   - In the bar, red and yellow only mark what needs the owner to act or decide. So
     a pull request in the merge queue is yellow in its row and gray in the bar.
+  - The usage bar at the bottom stays gray and white, with white for what needs
+    attention: local work is less urgent than production.
 - Pull requests: the `prs` mod draws its own panels, because it reviews and
   merges. Keep panel text out of `shared()` (it goes to disk).
 - Usage status bar: `herdr/app-usage` reads each agent's plan limits (add new
