@@ -294,6 +294,14 @@ export default class Prs extends View {
                   )
                   .child(div().flex_none().child(`+${pr.added} −${pr.removed}`))
                   .child(div().flex_none().child(age(pr.updated)))
+                  .when(Boolean(pr.verdict), (el) =>
+                    el.child(
+                      div()
+                        .flex_none()
+                        .text_color(t.muted)
+                        .child(`${pr.verdict} ${age(pr.reviewed)} ago`),
+                    ),
+                  )
                   .when(pr.state === "queued", (el) =>
                     el.child(div().flex_none().text_color(t.working).child("in the merge queue")),
                   ),

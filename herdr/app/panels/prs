@@ -15,6 +15,9 @@ fragment base on PullRequest {
   id number title url body isDraft updatedAt additions deletions changedFiles
   repository { nameWithOwner viewerDefaultMergeMethod } author { login }
 }
+fragment asked on PullRequest {
+  reviewRequests { totalCount } viewerLatestReview { state submittedAt }
+}
 fragment threads on PullRequest {
   reviewThreads(first: 50) { nodes { isResolved isOutdated path line
     comments(first: 20) { nodes { author { login } body url } } } }
@@ -35,10 +38,10 @@ query($mine: String!, $asked: String!, $reviewed: String!) {
     } }
   }
   asked: search(query: $asked, type: ISSUE, first: 50) {
-    nodes { ...base }
+    nodes { ...base ...asked }
   }
   reviewed: search(query: $reviewed, type: ISSUE, first: 50) {
-    nodes { ...base }
+    nodes { ...base ...asked }
   }
 }'
 
@@ -96,13 +99,23 @@ gh api graphql -f query="$query" \
     | .ready = (.state == "green" and .decision != "REVIEW_REQUIRED"
         and (.merge.status | IN("CLEAN", "HAS_HOOKS")) and .merge.below == []);
 
+  # The search runs behind after a review, but the PR itself knows at once.
+  def review: base + {
+    state: (if .reviewRequests.totalCount > 0 then "waiting" else "reviewed" end),
+    verdict: {
+      APPROVED: "you approved", CHANGES_REQUESTED: "you requested changes", COMMENTED: "you commented",
+      DISMISSED: "your review was dismissed"
+    }[.viewerLatestReview.state // ""],
+    reviewed: .viewerLatestReview.submittedAt
+  };
+
   .data
-  | ([.asked.nodes[] | base + {state: "waiting"}]) as $asked
+  | ([.asked.nodes[] | review]) as $asked
   | {
       mine: [.mine.nodes[] | mine]
         | sort_by((.state | rank(["blocked", "green", "queued", "building", "draft"])), (.ready | not)),
       reviews: ($asked + [.reviewed.nodes[] | select(.id as $id | $asked | any(.id == $id) | not)
-        | base + {state: "reviewed"}])
+        | review + {state: "reviewed"}] | sort_by(.state != "waiting"))
     }
   | def count($state): map(select(.state == $state)) | length;
     def some($sign; $n; $tone): if $n > 0 then [{text: "\($sign)\($n)", tone: $tone}] else [] end;
