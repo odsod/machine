@@ -49,20 +49,41 @@ export const payload = (draft, sha) => ({
   comments: draft.comments,
 });
 
-// What the owner can do to land their PR: {text, args, sure}. `args` go to
-// `gh pr merge`, and `sure` asks for a second click. Never --admin: it would
+// GitHub merges a stacked PR only with `gh stack merge`, which cannot check the
+// head commit itself. A merge queue picks the method.
+const STACK = `[ "$(gh pr view "$2" -R "$1" --json headRefOid -q .headRefOid)" = "$3" ] || {
+  echo "The branch changed. Refresh and look again." >&2
+  exit 1
+}
+GH_REPO="$1" exec gh stack merge "$2" --yes $4`;
+
+// What the owner can do to land their PR: {text, command, sure}. `command` is
+// [program, args], and `sure` asks for a second click. Never --admin: it would
 // skip the repo's rules. The head commit must be the one the owner saw.
 export function landing({ number, repo, ready, draft, merge }) {
-  const target = [`${number}`, "-R", repo];
+  const target = ["pr", "merge", `${number}`, "-R", repo];
   if (merge.queued) return null;
   if (merge.auto)
     return merge.can_stop
-      ? { text: "Turn off auto-merge", args: [...target, "--disable-auto"] }
+      ? { text: "Turn off auto-merge", command: ["gh", [...target, "--disable-auto"]] }
       : null;
-  if (draft) return null;
+  if (draft || merge.below.length) return null;
+  const text = merge.queue ? "Add to merge queue" : "Merge";
+  if (merge.stacked) {
+    const args = [
+      "-c",
+      STACK,
+      "sh",
+      repo,
+      `${number}`,
+      merge.sha,
+      merge.queue ? "" : `--${merge.method}`,
+    ];
+    return ready ? { text, command: ["sh", args], sure: true } : null; // no auto-merge in a stack
+  }
   const how = [...target, "--match-head-commit", merge.sha];
   if (!merge.queue) how.push(`--${merge.method}`);
-  if (ready) return { text: merge.queue ? "Add to merge queue" : "Merge", args: how, sure: true };
-  if (merge.can_auto) return { text: "Enable auto-merge", args: [...how, "--auto"] };
+  if (ready) return { text, command: ["gh", how], sure: true };
+  if (merge.can_auto) return { text: "Enable auto-merge", command: ["gh", [...how, "--auto"]] };
   return null;
 }

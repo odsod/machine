@@ -126,7 +126,6 @@ checksum = "sha256:f5509433c00514fc4e44f31b186acc0814d11eb2147067f4977cf890a5950
 url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 tree = "v1-sha256:5a8bc8a127106b218215644db68affadb3d511df711928c9ba8e271164b5eab0;options=8701ec49f0739e1a"
-tree_source = "mise-versions"
 repository_ids = { repository = "1078762196" }
 
 [[tools."forgejo:gitea/tea"]]
@@ -622,7 +621,6 @@ checksum = "sha256:0f07db353ff24d79c76826f12ab6e9e46cb87fc38788de7d3f005dd68acfe
 url = "https://github.com/jdx/usage/releases/download/v7.7.0/usage-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
 tree = "v1-sha256:484f68cc5fd164bb3ca70a4090a7a5363a8bca71ddc2d61c11e5847af8485d7e;options=d05b106d3c108688"
-tree_source = "mise-versions"
 repository_ids = { repository = "677629099" }
 
 [[tools.uv]]
