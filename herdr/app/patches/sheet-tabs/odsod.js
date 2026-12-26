@@ -92,6 +92,7 @@ for (const panel of config.panels) {
   if (sources.has(reader)) continue;
   const name = `odsod.${reader}`;
   const store = (globalThis[Symbol.for(name)] ??= { data: null, error: null, at: 0, busy: false });
+  store.busy = false; // a reload drops the read that ran, and its answer
   store.refresh = () => {
     if (store.busy || checking()) return;
     store.busy = true;
