@@ -1,5 +1,5 @@
 ---
-updated: 2026-12-06
+updated: 2026-12-26
 design: [ADR-0008, ADR-0009, ADR-0011]
 ---
 
@@ -19,6 +19,8 @@ design: [ADR-0008, ADR-0009, ADR-0011]
   reattaches from desktop, laptop or phone.
 - Owner looks at the agent panes → each shows if it is working or waits on the
   owner.
+- Owner looks at the status bar → each coding agent's plan limits show what is
+  left, and a limit that runs out before it resets lights up.
 - Agents start child agents in visible tabs, on any machine.
 - One key jumps to a machine's own agent or a vault agent, and back.
 - Owner opens a link from a remote terminal → it opens on the device in front
