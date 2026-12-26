@@ -37,13 +37,13 @@ Close a worker as soon as its last unit is accepted.
 
 ## Roster
 
-| Kind     | Default model          | Give it                                                                           | Do not give it alone                    | Context reset             |
-| -------- | ---------------------- | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------- |
-| `claude` | Opus 5.5               | orchestrate, design, architecture                                                 | bulk or multimodal grind                | `/compact`, then `/clear` |
-| `codex`  | Sol 6.2                | fallback for Opus 5.5 (unavailable, rate-limited, or stuck)                       | bulk or multimodal grind                | `/compact`, then `/new`   |
-| `agy`    | Gemini 4 Neon (Medium) | co-design, write, adversarial review, multimodal or large corpus (fans subagents) | long-horizon orchestrate or merge       | `/compact`, then `/clear` |
-| `agy`    | Gemini Helium (Medium) | web research                                                                      | design, review, or write                | `/compact`, then `/clear` |
-| `pi`     | DeepSeek V4.1 Flash    | grind: implement, refactor, run tests and smoke tests                             | design or review without a second agent | `/new`                    |
+| Kind     | Default model          | Give it                                                               | Do not give it alone                    | Context reset             |
+| -------- | ---------------------- | --------------------------------------------------------------------- | --------------------------------------- | ------------------------- |
+| `claude` | Opus 5.5               | orchestrate, design, architecture                                     | bulk or multimodal grind                | `/compact`, then `/clear` |
+| `codex`  | Sol 6.2                | fallback for Opus 5.5 (unavailable, rate-limited, or stuck)           | bulk or multimodal grind                | `/compact`, then `/new`   |
+| `agy`    | Gemini 4 Neon (Medium) | co-design, write, review, multimodal or large corpus (fans subagents) | long-horizon orchestrate or merge       | `/compact`, then `/clear` |
+| `agy`    | Gemini Helium (Medium) | web research                                                          | design, review, or write                | `/compact`, then `/clear` |
+| `pi`     | DeepSeek V4.1 Flash    | grind: implement, refactor, run tests and smoke tests                 | design or review without a second agent | `/new`                    |
 
 Default team: Opus 5.5 orchestrates, Opus 5.5 and Gemini 4 Neon co-design (see Co-design), `pi` does the grind (implement, refactor, tests), a fresh Gemini 4 Neon reviews and writes, Gemini Helium does web research.
 
@@ -160,7 +160,7 @@ Still stuck after one resend: tell the user.
 
 A unit is finished when its findings file exists, the agreed check passes, or a primed worker writes a token to Handoff. `hc wait` returning is not enough: it tracks status, not a turn, and an `idle` agy can still have subagents running.
 
-- Review the diff and the check, not the worker's claims.
+- Review the diff and the check, not the worker's claims. The review principle holds for your own review too.
 - Append a prose Handoff line for each decision (`orchestrator → impl: fix cycle 1, see impl.md`). A restart uses these to tell reviewed from unreviewed work.
 - A delegated unit gets at most two fix cycles. Then ask the user.
 - Unclear: write an open question in the brief. Do not invent.
@@ -178,6 +178,25 @@ The outcome is not realized while the team still runs. Clean up yourself before 
 - Append `orchestrator: team closed` to Handoff.
 
 Something you cannot close safely (unique work, a process the user owns): name it in the final report, with the command to close it.
+
+## Review principle
+
+**The goal of a review is simplicity and elegance, not a hunt for edge cases.** This holds for every reviewer and every model. Models tend to nitpick and overengineer, so copy this block into every review prompt:
+
+```markdown
+The goal of this review is simplicity and elegance, not a hunt for edge cases.
+
+- Ask first: what can go away? Which two things are really one? Which special case disappears with a better shape?
+- Report at most 6 findings, the most useful first. "Nothing to change" is a good result.
+- Report a fault only if it happens in normal use, or if it can lose data or open a security hole.
+- A fix makes the code smaller or keeps its size. If it needs a new check, flag, option, or layer, propose a simpler shape or leave it out.
+- No style notes, no "consider", no hardening against input that nobody makes.
+```
+
+- Say in one line what normal use is (who uses it, how many, where).
+- Ask for a design review. Never ask a reviewer to attack or break the code: that brings edge cases, and Codex can stop on its content filter.
+- The orchestrator holds each finding to the same rules, and rejects findings that are true but make the code bigger for a rare case. Write the reason in Handoff.
+- After a fix cycle, compare the line count. If the code grew, ask why.
 
 ## Shapes
 
@@ -197,7 +216,7 @@ Co-design before the user reviews the plan, never after. The plan you present fo
 
 **Council.** For design, RFCs, or competing hypotheses. Not for a single-file edit. Start one worker per member, named `<team>-<role or hypothesis>`. Prime each member. Each writes `<role>.md`. The orchestrator checks the claims and writes one answer. No majority vote.
 
-**Isolated reviewer.** For an adversarial gate, or when each review must load fat style skills plus `AGENTS.md`. Not for one or two reviews, or when review is only "matches the brief." Use Gemini 4 Neon, Opus 5.5, or Sol 6.2, never `pi`. Never reuse the `codesign` agent: start a fresh one, so it does not defend a plan it wrote. Spawn it when the first implement unit lands. Prime it, and tell it to load the stack style skills, read `AGENTS.md` on the touched paths, write `review.md`, and stop. Focus the review on simplicity first: cleaner architecture, alignment with standards, less tech debt, and fewer special cases. Challenge the design instead of plugging extra edge cases into a complex shape. The orchestrator reads `review.md` and never loads the style corpus.
+**Isolated reviewer.** For a gate on a finished unit, or when each review must load fat style skills plus `AGENTS.md`. Not for one or two reviews, or when review is only "matches the brief." Use Gemini 4 Neon, Opus 5.5, or Sol 6.2, never `pi`. Never reuse the `codesign` agent: start a fresh one, so it does not defend a plan it wrote. Spawn it when the first implement unit lands. Prime it, and tell it to load the stack style skills, read `AGENTS.md` on the touched paths, write `review.md`, and stop. Put the review principle (above) in its prompt. The orchestrator reads `review.md` and never loads the style corpus.
 
 **Review each stack apart.** A diff over backend and frontend gets one review unit per stack, never one review of the mixed diff. Each unit loads its stack's style skills and reads every `AGENTS.md` from the repo root down to each touched path. A data stack (dbt, Python, warehouse SQL) is a stack of its own.
 
