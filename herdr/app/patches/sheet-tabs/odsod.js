@@ -125,11 +125,13 @@ export function pollLists(cx) {
 }
 
 // The buttons before Changes: [{id, icon, tooltip, tone, parts: [{text, color}]}].
-// A "?" marks numbers that are missing or old, so that they do not look calm.
+// A "?" marks numbers that are missing or old, so that they do not look calm. Most
+// often a login expired, which waits for the owner.
 export function listButtons(t) {
   return config.panels.map((panel) => {
     const { data, error } = sources.get(readerOf(panel)).store;
-    const { bar = [], say } = data?.bars?.[panel.id] ?? data ?? {};
+    const { bar: numbers = [], say } = data?.bars?.[panel.id] ?? data ?? {};
+    const bar = error ? [...numbers, { text: "?", tone: "working" }] : numbers;
     const text = say ? `${panel.title}: ${say}` : panel.title;
     // The icon takes the worst tone of its numbers, so it also tells without them.
     const worst = ["blocked", "working"].find((tone) => bar.some((part) => part.tone === tone));
@@ -138,10 +140,7 @@ export function listButtons(t) {
       icon: `mods/odsod-sheet-tabs/panels/${panel.id}.svg`,
       tooltip: error ? `${text} (${data ? "old: " : ""}${error})` : text,
       tone: t[worst],
-      parts: [
-        ...bar.map((part) => ({ text: part.text, color: t[part.tone] })),
-        ...(error ? [{ text: "?" }] : []),
-      ],
+      parts: bar.map((part) => ({ text: part.text, color: t[part.tone] })),
     };
   });
 }

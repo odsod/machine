@@ -274,7 +274,7 @@ export default class Lists extends View {
           ),
       )
       .when(Boolean(error), (el) =>
-        el.child(div().px(14).pb(8).text_color(t.blocked).child(`${site}: ${error}`)),
+        el.child(div().px(14).pb(8).text_color(t.working).child(`${site}: ${error}`)),
       )
       .child(
         v_flex()

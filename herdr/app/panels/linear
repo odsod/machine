@@ -54,9 +54,13 @@ linear api "$query" | jq -cL "$PANEL_LIB" 'include "panel";
   | [.viewer.assignedIssues.nodes | issues | sort_by(.updatedAt) | reverse
       | sort_by((.state.type | rank(["started", "unstarted", "triage", "backlog"])), .rank)[]
       | issue([.project.name])] as $issues
+  # What is off track also counts in the bar, once for each project or initiative.
+  | ([.initiatives.nodes[], ($projects[] | select(.lead.isMe or (.members.nodes | length) > 0))
+      | select(.health == "offTrack")] | length) as $off
   | {
-      bar: (if $issues == [] then [] else [{text: "\($issues | length)"}] end),
-      say: "\($initiatives | length) active initiatives, \($mine | length) projects, \($issues | length) issues",
+      bar: ((if $issues == [] then [] else [{text: "\($issues | length)"}] end)
+        + if $off > 0 then [{text: "✗\($off)", tone: "blocked"}] else [] end),
+      say: "\(if $off > 0 then "\($off) off track, " else "" end)\($initiatives | length) active initiatives, \($mine | length) projects, \($issues | length) issues",
       sections: [
         {name: "Active initiatives", rows: $initiatives},
         {name: "My projects", rows: $mine},
