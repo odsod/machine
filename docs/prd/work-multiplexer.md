@@ -29,6 +29,8 @@ design: [ADR-0008, ADR-0009, ADR-0011]
 - Owner opens their own pull request → they read the messages and the diff,
   comment on lines to steer the agent that wrote it, and merge it or turn on
   auto-merge. The repo's rules always apply.
+- Owner opens the Linear panel → they see all active initiatives, and their own
+  projects and issues. A late date is red.
 - Agents start child agents in visible tabs, on any machine.
 - One key jumps to a machine's own agent or a vault agent, and back.
 - Owner opens a link from a remote terminal → it opens on the device in front
