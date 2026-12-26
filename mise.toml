@@ -23,8 +23,16 @@ lockfile = true
 verify_installs = true
 # Every host is linux-x64: lock only that platform.
 lockfile_platforms = ["linux-x64"]
-# The bump flow takes releases the day they ship, so keep the cooldown off.
-minimum_release_age = "0s"
+# Hold new releases back, except from publishers we trust to ship fixes at once
+# (ADR-0015).
+minimum_release_age = "3d"
+minimum_release_age_excludes = [
+  "aqua:jdx/mise",
+  "claude",
+  "codex",
+  "http:herdr-app",
+  "http:herdr-core",
+]
 trusted_config_paths = ["~/Activities", "~/Code", "~/Projects", "~/Workspaces"]
 # Workspaces come and go weekly; forget their configs (and the tool versions
 # they keep) two weeks after the last load.

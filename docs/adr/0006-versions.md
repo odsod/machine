@@ -1,5 +1,6 @@
 ---
 date: 2026-12-06
+superseded_by: ADR-0015
 ---
 
 # ADR-0006: Versions: pinned, bumped on purpose
