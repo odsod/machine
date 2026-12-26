@@ -1,3 +1,8 @@
 [dotfiles]
 "~/.config/nvim" = "../../neovim"
 
+[tasks."neovim:setup"]
+description = "Check out the Neovim plugins at the revisions in nvim-pack-lock.json"
+run = '''
+nvim --headless '+lua local ok, err = pcall(vim.pack.update, nil, { force = true, target = "lockfile" }); if not ok then vim.api.nvim_err_writeln(err); vim.cmd("cquit 1") end' +qa
+'''

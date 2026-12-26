@@ -13,10 +13,8 @@
 
 ## Plugins and Verification
 
-- Update plugins and sync `nvim-pack-lock.json`:
-  `nvim --headless '+lua require("odsod.pack").update()' +qa`
-  (or `mise run bump neovim`).
-- Always use `odsod.pack.update()` instead of bare `vim.pack.update()`:
-  `vim.pack.update()` skips writing `nvim-pack-lock.json` when a checkout is
-  already at the remote revision.
+- Update plugins: `mise run bump neovim` moves the pins in
+  `nvim-pack-lock.json` (with the ADR-0015 cooldown), then
+  `mise run neovim:setup` checks them out. `apply` runs the second step.
+- Never run `:packupdate` without `++lockfile`: it skips the cooldown.
 - Validate startup: `nvim --headless '+qa'`
