@@ -26,8 +26,9 @@ design: [ADR-0008, ADR-0009, ADR-0011]
   action, and a click lists the pull requests.
 - Owner opens a review → they read the diff, comment on lines, and approve,
   comment or request changes. Nothing is sent before they submit.
-- Owner opens their own pull request → they merge it, or turn on auto-merge.
-  The repo's rules always apply.
+- Owner opens their own pull request → they read the messages and the diff,
+  comment on lines to steer the agent that wrote it, and merge it or turn on
+  auto-merge. The repo's rules always apply.
 - Agents start child agents in visible tabs, on any machine.
 - One key jumps to a machine's own agent or a vault agent, and back.
 - Owner opens a link from a remote terminal → it opens on the device in front
