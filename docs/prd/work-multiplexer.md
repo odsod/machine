@@ -21,6 +21,9 @@ design: [ADR-0008, ADR-0009, ADR-0011]
   owner.
 - Owner looks at the status bar → each coding agent's plan limits show what is
   left, and a limit that runs out before it resets lights up.
+- Owner looks at the tab bar → it counts the lines changed, the owner's open
+  pull requests and the reviews that wait for the owner. Color marks what needs
+  action, and a click lists the pull requests.
 - Agents start child agents in visible tabs, on any machine.
 - One key jumps to a machine's own agent or a vault agent, and back.
 - Owner opens a link from a remote terminal → it opens on the device in front

@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Print the owner's open pull requests and the reviews asked of them as JSON,
+# for the Herdr tab bar and PR panels (herdr/app/mods/prs):
+# {mine: [pr], reviews: [pr]}. `state` is, for mine: blocked (needs the owner:
+# failed checks, a conflict, changes requested or open review threads),
+# building, green or draft; for reviews: waiting (asked of the owner or their
+# team) or reviewed. `ready` marks a green PR that is approved.
+set -euo pipefail
+
+# shellcheck disable=SC2016 # GraphQL variables, not shell
+query='
+fragment base on PullRequest {
+  id number title url body isDraft updatedAt additions deletions changedFiles
+  repository { nameWithOwner } author { login }
+}
+fragment threads on PullRequest {
+  reviewThreads(first: 50) { nodes { isResolved isOutdated path line
+    comments(first: 20) { nodes { author { login } body url } } } }
+}
+query($mine: String!, $asked: String!, $reviewed: String!) {
+  mine: search(query: $mine, type: ISSUE, first: 50) {
+    nodes { ...base ...threads ... on PullRequest {
+      reviewDecision mergeable
+      reviews(last: 20) { nodes { author { login } state body url } }
+      commits(last: 1) { nodes { commit { statusCheckRollup { state contexts(first: 100) { nodes {
+        ... on CheckRun { name conclusion status detailsUrl }
+        ... on StatusContext { context state targetUrl }
+      } } } } } }
+    } }
+  }
+  asked: search(query: $asked, type: ISSUE, first: 50) {
+    nodes { ...base }
+  }
+  reviewed: search(query: $reviewed, type: ISSUE, first: 50) {
+    nodes { ...base }
+  }
+}'
+
+# Only the owner's own repos and these organizations.
+open="is:open is:pr archived:false sort:updated user:@me org:way-platform"
+
+gh api graphql -f query="$query" \
+  -f mine="$open author:@me" \
+  -f asked="$open review-requested:@me draft:false" \
+  -f reviewed="$open reviewed-by:@me -author:@me" | jq '
+  def base: {
+    id, number, title, url, body, updated: .updatedAt, draft: .isDraft,
+    added: .additions, removed: .deletions, files: .changedFiles,
+    repo: .repository.nameWithOwner, author: (.author.login // "ghost")
+  };
+  def comment: {author: (.author.login // "ghost"), body, url};
+
+  def mine:
+    .commits.nodes[0].commit.statusCheckRollup as $ci
+    | [.reviewThreads.nodes[] | select(.isResolved | not)
+        | {path, line, outdated: .isOutdated, comments: [.comments.nodes[] | comment]}] as $threads
+    | [$ci.contexts.nodes[]?
+        | {name: (.name // .context), result: (.conclusion // .state // .status), url: (.detailsUrl // .targetUrl)}
+        | select(.result | IN("FAILURE", "ERROR", "TIMED_OUT", "STARTUP_FAILURE", "ACTION_REQUIRED"))] as $failed
+    | base + {
+        failed: $failed,
+        conflict: (.mergeable == "CONFLICTING"),
+        decision: .reviewDecision,
+        threads: $threads,
+        reviews: [.reviews.nodes[] | select(.body != "") | comment + {state}]
+      }
+    | .state = (
+        if .draft then "draft"
+        elif ($ci.state | IN("FAILURE", "ERROR")) or .conflict
+          or .decision == "CHANGES_REQUESTED" or ($threads | length) > 0 then "blocked"
+        elif ($ci.state | IN("PENDING", "EXPECTED")) then "building"
+        else "green" end)
+    | .ready = (.state == "green" and .decision == "APPROVED");
+
+  def rank($order): .state as $s | $order | index($s);
+
+  .data
+  | ([.asked.nodes[] | base + {state: "waiting"}]) as $asked
+  | {
+      mine: [.mine.nodes[] | mine]
+        | sort_by(rank(["blocked", "green", "building", "draft"]), (.ready | not)),
+      reviews: ($asked + [.reviewed.nodes[] | select(.id as $id | $asked | any(.id == $id) | not)
+        | base + {state: "reviewed"}])
+    }'
