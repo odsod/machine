@@ -9,11 +9,11 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      MISE_AUTO_UPDATE: "false"
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
         with:
           install: false
+          # Match the mise that wrote mise.lock, also on release day.
+          minimum_release_age: 0s
       - run: mise run --skip-tools check
