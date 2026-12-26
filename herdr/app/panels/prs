@@ -3,9 +3,10 @@
 # owner's own repos. The `prs` mod draws them, so this prints
 # {mine: [pr], reviews: [pr], bars}, with a bar for each of the two panels. `state`
 # is, for mine: blocked (needs the owner: failed checks, a conflict, changes
-# requested or open review threads), building, green or draft; for reviews:
-# waiting (asked of the owner or their team) or reviewed. `ready` marks a green PR
-# that GitHub lets the owner merge now, and `merge` says how.
+# requested or open review threads), queued (in the merge queue), building, green
+# or draft; for reviews: waiting (asked of the owner or their team) or reviewed.
+# `ready` marks a green PR that GitHub lets the owner merge now, and `merge` says
+# how.
 set -euo pipefail
 
 # shellcheck disable=SC2016 # GraphQL variables, not shell
@@ -89,6 +90,7 @@ gh api graphql -f query="$query" \
         if .draft then "draft"
         elif ($ci.state | IN("FAILURE", "ERROR")) or .conflict
           or .decision == "CHANGES_REQUESTED" or ($threads | length) > 0 then "blocked"
+        elif .merge.queued then "queued"
         elif ($ci.state | IN("PENDING", "EXPECTED")) then "building"
         else "green" end)
     | .ready = (.state == "green" and .decision != "REVIEW_REQUIRED"
@@ -98,21 +100,21 @@ gh api graphql -f query="$query" \
   | ([.asked.nodes[] | base + {state: "waiting"}]) as $asked
   | {
       mine: [.mine.nodes[] | mine]
-        | sort_by((.state | rank(["blocked", "green", "building", "draft"])), (.ready | not)),
+        | sort_by((.state | rank(["blocked", "green", "queued", "building", "draft"])), (.ready | not)),
       reviews: ($asked + [.reviewed.nodes[] | select(.id as $id | $asked | any(.id == $id) | not)
         | base + {state: "reviewed"}])
     }
   | def count($state): map(select(.state == $state)) | length;
     def some($sign; $n; $tone): if $n > 0 then [{text: "\($sign)\($n)", tone: $tone}] else [] end;
     (.mine | {
-      all: length, blocked: count("blocked"), building: count("building"), green: count("green"),
+      all: length, blocked: count("blocked"), building: count("building"), queued: count("queued"), green: count("green"),
       draft: count("draft"), ready: (map(select(.ready)) | length)
     }) as $n
   | (.reviews | count("waiting")) as $waiting
   | .bars = {
       mine: {
-        say: "\($n.blocked) need you, \($n.building) building, \($n.green) green (\($n.ready) ready to merge), \($n.draft) drafts",
-        bar: (some(""; $n.all; null) + some("✗"; $n.blocked; "blocked") + some("◌"; $n.building; null)
+        say: "\($n.blocked) need you, \($n.queued) in the merge queue, \($n.building) building, \($n.green) green (\($n.ready) ready to merge), \($n.draft) drafts",
+        bar: (some(""; $n.all; null) + some("✗"; $n.blocked; "blocked") + some("◌"; $n.building + $n.queued; null)
           + some("✓"; $n.green; if $n.ready > 0 then "idle" else null end))
       },
       reviews: {

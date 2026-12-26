@@ -11,6 +11,7 @@ const TITLE = { mine: "My pull requests", reviews: "Reviews" };
 const MARK = {
   blocked: ["✗", "blocked"],
   building: ["◌", "working"],
+  queued: ["◌", "working"],
   green: ["✓", "muted"],
   draft: ["·", "dim"],
   waiting: ["●", "working"],
@@ -292,7 +293,10 @@ export default class Prs extends View {
                       .child(`${who}${pr.repo.split("/")[1]} #${pr.number}`),
                   )
                   .child(div().flex_none().child(`+${pr.added} −${pr.removed}`))
-                  .child(div().flex_none().child(age(pr.updated))),
+                  .child(div().flex_none().child(age(pr.updated)))
+                  .when(pr.state === "queued", (el) =>
+                    el.child(div().flex_none().text_color(t.working).child("in the merge queue")),
+                  ),
               ),
           )
           .child(
