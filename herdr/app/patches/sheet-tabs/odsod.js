@@ -163,7 +163,8 @@ export function prButtons(t) {
   return [own, others];
 }
 
-// Each panel keeps its own width: a diff needs more room than a list.
+// The PR panels share a width: a diff needs more room than Changes takes.
+const kind = (id) => (id === "changes" ? id : "prs");
 const widths = () => {
   try {
     return JSON.parse(localStorage.getItem("panel.widths") ?? "{}") ?? {};
@@ -174,8 +175,9 @@ const widths = () => {
 
 export function keepWidth(id, px) {
   if (id && px && !checking())
-    localStorage.setItem("panel.widths", JSON.stringify({ ...widths(), [id]: px }));
+    localStorage.setItem("panel.widths", JSON.stringify({ ...widths(), [kind(id)]: px }));
 }
 
 export const panelWidth = (id, row) =>
-  widths()[id] ?? (id === "reviews" ? Math.round(Math.max(560, Math.min(1100, row / 2))) : 368);
+  widths()[kind(id)] ??
+  (kind(id) === "prs" ? Math.round(Math.max(560, Math.min(1100, row / 2))) : 368);

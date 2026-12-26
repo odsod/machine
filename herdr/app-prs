@@ -25,6 +25,7 @@ query($mine: String!, $asked: String!, $reviewed: String!) {
       viewerCanEnableAutoMerge viewerCanDisableAutoMerge isInMergeQueue isMergeQueueEnabled
       autoMergeRequest { enabledAt }
       reviews(last: 20) { nodes { author { login } state body url } }
+      comments(last: 50) { nodes { author { __typename login } body url } }
       commits(last: 1) { nodes { commit { statusCheckRollup { state contexts(first: 100) { nodes {
         ... on CheckRun { name conclusion status detailsUrl }
         ... on StatusContext { context state targetUrl }
@@ -75,7 +76,9 @@ gh api graphql -f query="$query" \
           can_stop: .viewerCanDisableAutoMerge
         },
         threads: $threads,
-        reviews: [.reviews.nodes[] | select(.body != "") | comment + {state}]
+        reviews: [.reviews.nodes[] | select(.body != "") | comment + {state}],
+        # Bots post reports here; their reviews and threads do count.
+        comments: [.comments.nodes[] | select(.author.__typename != "Bot") | comment]
       }
     | .state = (
         if .draft then "draft"

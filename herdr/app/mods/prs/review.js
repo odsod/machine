@@ -1,4 +1,4 @@
-// The Reviews panel's open row: the diff, comments on its lines, and the review
+// An open row's review: the diff, comments on its lines, and the review
 // that sends them. Nothing reaches GitHub before Submit; drafts stay in memory.
 import { div, svg } from "gpui-kit";
 import { h_flex, v_flex, Textarea, TextareaState } from "gpui-base";
@@ -28,7 +28,8 @@ async function sh(script, ...args) {
 const drafts = (globalThis[Symbol.for("odsod.prs.drafts")] ??= new Map());
 
 export class Review {
-  constructor(pr, cx, sent) {
+  constructor(pr, cx, own, sent) {
+    this.own = own; // GitHub takes only comments on one's own PR
     this.pr = pr;
     this.sent = sent; // called after GitHub took the review
     this.files = null;
@@ -37,6 +38,7 @@ export class Review {
     this.editing = null; // the line with an open comment box
     if (!drafts.has(pr.id)) drafts.set(pr.id, newDraft());
     this.draft = drafts.get(pr.id);
+    if (own) this.draft.verdict = "COMMENT";
     this.body = TextareaState.new({
       placeholder: "Leave a review comment",
       value: this.draft.body,
@@ -287,7 +289,7 @@ export class Review {
               .gap(6)
               .flex_wrap()
               .children(
-                VERDICTS.map(([event, name]) =>
+                (this.own ? [] : VERDICTS).map(([event, name]) =>
                   this.button(
                     t,
                     `verdict-${event}`,

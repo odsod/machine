@@ -36,7 +36,7 @@ export default class Prs extends View {
   init() {
     this.list = props()?.list ?? "mine";
     this.open = null;
-    this.review = null; // of the open row, in the Reviews panel
+    this.review = null; // of the open row
     this.land = {}; // of the open row, in My pull requests: {sure, busy, note, error}
   }
 
@@ -45,8 +45,8 @@ export default class Prs extends View {
     this.review = null;
     this.land = {};
     this.open = this.open === pr.id ? null : pr.id;
-    if (this.open && this.list === "reviews")
-      this.review = new Review(pr, cx, (cx) => {
+    if (this.open)
+      this.review = new Review(pr, cx, this.list === "mine", (cx) => {
         this.toggle(pr, cx);
         store().refresh();
       });
@@ -147,7 +147,7 @@ export default class Prs extends View {
       .when(Boolean(error), (el) => el.child(div().text_color(t.blocked).child(error)));
   }
 
-  // What needs the owner, then what reviewers said.
+  // What needs the owner, then what the PR and others say, then the code.
   mine(t, pr) {
     const parts = [];
     if (pr.conflict)
@@ -172,6 +172,7 @@ export default class Prs extends View {
             ),
           ),
       );
+    parts.push(this.landing(t, pr), this.description(t, pr));
     if (pr.threads.length)
       parts.push(
         v_flex()
@@ -215,26 +216,28 @@ export default class Prs extends View {
             ),
           ),
       );
-    if (!parts.length)
+    if (pr.comments.length)
       parts.push(
-        div()
-          .text_color(t.dim)
-          .child(pr.state === "building" ? "Checks are running" : "Nothing needs you here"),
+        v_flex()
+          .gap(8)
+          .child(this.heading(t, "Conversation"))
+          .children(pr.comments.map((c, i) => this.comment(t, `comment-${pr.id}-${i}`, c))),
       );
-    parts.push(this.landing(t, pr));
+    parts.push(this.heading(t, "Files"), ...this.review.render(t));
     return parts;
   }
 
-  reviews(t, pr) {
+  description(t, pr) {
     const body = readable(pr.body);
-    return [
-      body
-        ? div()
-            .text_color(t.muted)
-            .child(TextView.markdown(`body-${pr.id}`, body).raw_html(false).selectable(true))
-        : div().text_color(t.dim).child("No description"),
-      ...(this.review?.render(t) ?? []),
-    ];
+    return body
+      ? div()
+          .text_color(t.muted)
+          .child(TextView.markdown(`body-${pr.id}`, body).raw_html(false).selectable(true))
+      : div().text_color(t.dim).child("No description");
+  }
+
+  reviews(t, pr) {
+    return [this.description(t, pr), ...this.review.render(t)];
   }
 
   row(t, pr) {
