@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Print the plan usage of each coding agent as JSON, for the Herdr status bar
+# (herdr/app/mods/usage): [{name, windows: [{label, used, starts, resets}],
+# error}]. `used` is a percentage; `starts` and `resets` are in epoch seconds, or
+# null. No source spends tokens. A source that fails has an `error` and no
+# windows.
+set -euo pipefail
+
+cd "$HOME"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+# Claude has no JSON for this: /usage refreshes the copy in ~/.claude.json. No
+# setting sources: skip the hooks and plugins, which this call does not need.
+claude_usage() {
+  timeout 30 claude -p "/usage" --setting-sources "" --strict-mcp-config \
+    --no-session-persistence >/dev/null || return
+  jq -e '.cachedUsageUtilization
+    | if now - .fetchedAtMs / 1000 > 1800 then error("usage is over 30 minutes old") else . end
+    | .utilization
+    | [["5h", .five_hour], ["wk", .seven_day]]
+    | map(select(.[1]) | {
+        label: .[0],
+        used: .[1].utilization,
+        resets: (.[1].resets_at | if . then sub("(\\.[0-9]+)?\\+00:00$"; "Z") | fromdate else null end)
+      })' "$HOME/.claude.json"
+}
+
+agy_usage() {
+  timeout 30 agy usage --json | jq -e '
+    [.command.data.groups[].buckets[] | {
+      label: ({"5h": "5h", "weekly": "wk"}[.window] // .window),
+      used: ((1 - (.remaining_fraction // 0)) * 100),
+      resets: (.reset_time | if . then fromdate else null end)
+    }] | sort_by(.label)'
+}
+
+codex_usage() {
+  local line
+  coproc CODEX { exec timeout 30 codex app-server 2>/dev/null; }
+  # shellcheck disable=SC2153 # coproc sets CODEX_PID
+  local pid="$CODEX_PID" out="${CODEX[0]}" in="${CODEX[1]}"
+  printf '%s\n' \
+    '{"id":0,"method":"initialize","params":{"clientInfo":{"name":"herdr-usage","version":"1"}}}' \
+    '{"method":"initialized"}' \
+    '{"id":1,"method":"account/rateLimits/read"}' >&"$in"
+  while IFS= read -r line <&"$out"; do
+    [ "$(jq '.id == 1' <<<"$line")" = true ] && break
+  done
+  kill "$pid" 2>/dev/null || true
+  jq -e 'if .error then error(.error.message) else .result.rateLimits end
+    | [.primary, .secondary] | map(select(.) | {
+        label: ({"300": "5h", "10080": "wk"}[.windowDurationMins | tostring] // "\(.windowDurationMins / 60)h"),
+        used: .usedPercent,
+        resets: .resetsAt
+      })' <<<"$line"
+}
+
+opencode_usage() {
+  local key
+  key="$(timeout 10 secret-tool lookup service opencode-go user odsod)" || return
+  # Through stdin, so the key is not in the process list.
+  printf 'header = "Authorization: Bearer %s"\n' "$key" |
+    curl -fsS --max-time 20 -K - https://opencode.ai/inference/go/v1/usage |
+    jq -e '.usage | [["5h", .rolling], ["wk", .weekly], ["mo", .monthly]]
+      | map(select(.[1]) | {
+          label: .[0],
+          used: .[1].percent,
+          resets: (.[1].resetsAt | sub("\\.[0-9]+Z$"; "Z") | fromdate)
+        })'
+}
+
+collect() { # <file> <name> <function>
+  if "$3" >"$work/$1.out" 2>"$work/$1.err" && [ -s "$work/$1.out" ]; then
+    # Sources give only the reset time; the window length gives the start.
+    jq --arg name "$2" '
+      def starts: .resets as $r | if $r == null then null
+        elif .label == "5h" then $r - 5 * 3600
+        elif .label == "wk" then $r - 7 * 86400
+        elif .label == "mo" then $r | gmtime | .[1] -= 1 | mktime
+        else null end;
+      {name: $name, windows: map(.starts = starts), error: null}' "$work/$1.out"
+  else
+    jq -n --arg name "$2" --rawfile err "$work/$1.err" \
+      '{name: $name, windows: [], error: ($err | rtrimstr("\n") | if . == "" then "no usage data" else .[-200:] end)}'
+  fi >"$work/$1.json"
+}
+
+collect 1 claude claude_usage &
+collect 2 agy agy_usage &
+collect 3 codex codex_usage &
+collect 4 pi opencode_usage &
+wait
+jq -s . "$work"/[1-4].json
