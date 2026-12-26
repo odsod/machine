@@ -1,0 +1,34 @@
+{
+  "env": { "ORG": "way-platform", "QUIET": "dev|test|staging", "HUMAN": "Needs human" },
+  "panels": [
+    {
+      "id": "mine",
+      "title": "My pull requests",
+      "site": "GitHub",
+      "reader": "prs",
+      "mod": "prs",
+      "minutes": 2
+    },
+    {
+      "id": "reviews",
+      "title": "Reviews",
+      "site": "GitHub",
+      "reader": "prs",
+      "mod": "prs",
+      "minutes": 2
+    },
+    { "id": "delivery", "title": "Delivery", "site": "GitHub", "minutes": 5 },
+    { "id": "alerts", "title": "Alerts", "site": "Google Cloud", "minutes": 2 },
+    { "id": "errors", "title": "Errors", "site": "Google Cloud", "minutes": 5 },
+    { "id": "posthog", "title": "PostHog", "site": "PostHog", "minutes": 5 },
+    {
+      "id": "cost",
+      "title": "Cost",
+      "site": "Google Cloud",
+      "minutes": 60,
+      "env": { "DAY_JUMP": "50", "WEEK_JUMP": "20" }
+    },
+    { "id": "linear", "title": "Linear", "site": "Linear", "minutes": 2 },
+    { "id": "needs", "title": "Needs human", "site": "Linear", "minutes": 2 }
+  ]
+}

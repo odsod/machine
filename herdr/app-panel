@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Run one reader of the Herdr tab bar's panels, with its settings from
+# app/panels/panels.json as environment variables: herdr-app-panel <reader>.
+# See AGENTS.md for what a reader prints.
+set -euo pipefail
+
+panels="$(dirname "$(readlink -f "$0")")/app/panels"
+reader="${1:?Usage: herdr-app-panel <reader>}"
+
+settings="$(jq -r --arg reader "$reader" '
+  [.panels[] | select((.reader // .id) == $reader)] as $mine
+  | if $mine == [] then error("no panel has the reader \($reader)") else . end
+  | [.env, $mine[].env] | add | to_entries[] | "\(.key)=\(.value)"' "$panels/panels.json")"
+while IFS= read -r setting; do
+  export "${setting?}"
+done <<<"$settings"
+export PANEL_LIB="$panels/lib"
+exec "$panels/$reader"

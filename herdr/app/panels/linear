@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# What the owner follows in Linear: all active initiatives with their open
+# projects, the open projects that the owner leads or is a member of, and the open
+# issues assigned to the owner.
+set -euo pipefail
+
+query='
+{
+  initiatives(first: 50, filter: {status: {eq: "Active"}}) { nodes {
+    id name url description content health targetDate owner { displayName }
+  } }
+  projects(first: 100, filter: {
+    status: {type: {nin: ["completed", "canceled"]}}
+    or: [
+      {initiatives: {some: {status: {eq: "Active"}}}}
+      {lead: {isMe: {eq: true}}}
+      {members: {some: {isMe: {eq: true}}}}
+    ]
+  }) { nodes {
+    id name url description content health progress targetDate
+    status { name type } lead { displayName isMe }
+    members(first: 1, filter: {isMe: {eq: true}}) { nodes { id } }
+    initiatives(first: 5) { nodes { id } }
+  } }
+  viewer { assignedIssues(first: 100, filter: {
+    state: {type: {nin: ["completed", "canceled", "duplicate"]}}
+  }) { nodes {
+    id identifier title url description priority priorityLabel dueDate updatedAt
+    state { name type } project { name }
+  } } }
+}'
+
+linear api "$query" | jq -cL "$PANEL_LIB" 'include "panel";
+  def health: {
+      onTrack: "on track", atRisk: {text: "at risk", tone: "working"},
+      offTrack: {text: "off track", tone: "blocked"}
+    }[. // ""];
+  def text: if (.description // "") != "" then .description else .content end;
+  def row($facts): {
+    id, name, url, facts: ($facts + [(.health | health), (.targetDate | due)]), body: (text | description)
+  };
+  def project($within): row([
+      .status.name, (if .progress > 0 then "\(.progress * 100 | round)%" else null end), .lead.displayName
+    ]) + {id: "\($within)\(.id)", mark: (.status.type | mark), quiet: (.status.type == "backlog")};
+  .data
+  | (.projects.nodes
+    | sort_by((.status.type | rank(["started", "paused", "planned", "backlog"])), .name)
+    ) as $projects
+  | [.initiatives.nodes | sort_by(.targetDate // "9999", .name)[] | .id as $id
+      | [$projects[] | select(any(.initiatives.nodes[]; .id == $id)) | project("\($id)-")] as $own
+      | row([.owner.displayName, ($own | length | plural("project"; "projects"))])
+        + {mark: (null | mark), rows: $own}] as $initiatives
+  | [$projects[] | select(.lead.isMe or (.members.nodes | length) > 0) | project("")] as $mine
+  | [.viewer.assignedIssues.nodes | issues | sort_by(.updatedAt) | reverse
+      | sort_by((.state.type | rank(["started", "unstarted", "triage", "backlog"])), .rank)[]
+      | issue([.project.name])] as $issues
+  | {
+      bar: (if $issues == [] then [] else [{text: "\($issues | length)"}] end),
+      say: "\($initiatives | length) active initiatives, \($mine | length) projects, \($issues | length) issues",
+      sections: [
+        {name: "Active initiatives", rows: $initiatives},
+        {name: "My projects", rows: $mine},
+        {name: "My issues", rows: $issues}
+      ]
+    }'

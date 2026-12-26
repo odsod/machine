@@ -4,4 +4,5 @@ Description=Rebuild patched Herdr app mods
 [Service]
 Type=oneshot
 Environment=HERDR_MOD_PATCHES=%h/.config/herdr-app-patches
+Environment=HERDR_PANELS=%h/.config/herdr-app-panels
 ExecStart=%h/.local/bin/herdr-patch-mods

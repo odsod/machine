@@ -450,6 +450,7 @@ run = [
     "mise fmt --all --check",
     "tasks/check-apply.sh",
     "tasks/check-docs.sh",
+    "tasks/check-panels.sh",
     "oxlint .",
     "oxfmt --check '!**/.mise/**' '!neovim/nvim-pack-lock.json' '!pi/settings.json' '!mise.toml' '!mise/conf.d/**'",
     "mise config ls >/dev/null",

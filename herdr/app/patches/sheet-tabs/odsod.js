@@ -2,6 +2,7 @@
 // hunks in herdr/app/patches/sheet-tabs.patch stay small. herdr/patch-mods
 // copies this file into odsod-sheet-tabs/ after the patch applies.
 
+import config from "./panels.js";
 import { checking, exec, focused, home, panes, setShared, spaces, window } from "herdr";
 
 const EVERY = 5000;
@@ -78,17 +79,23 @@ export class Lines {
   }
 }
 
-// Lists for the counters here and the panels: pull requests (mods/prs), Linear
-// and delivery (mods/lists). In memory only: shared() would write their text to
-// disk. A bump of `<name>.at` redraws the panels.
+// The panels of herdr/app/panels/panels.json, which herdr/patch-mods copies here.
+// Each reader (`herdr-app-panel <reader>`) decides what to show and how loud it is.
+// In memory only: shared() would write the text to disk. A bump of
+// `odsod.<reader>.at` redraws the panels.
 const MINUTE = 60 * 1000;
-const sources = [];
-function source(name, command, every) {
+export const panelIds = ["changes", ...config.panels.map((p) => p.id)];
+const readerOf = (panel) => panel.reader ?? panel.id;
+const sources = new Map();
+for (const panel of config.panels) {
+  const reader = readerOf(panel);
+  if (sources.has(reader)) continue;
+  const name = `odsod.${reader}`;
   const store = (globalThis[Symbol.for(name)] ??= { data: null, error: null, at: 0, busy: false });
   store.refresh = () => {
     if (store.busy || checking()) return;
     store.busy = true;
-    exec(`${home()}/.local/bin/${command}`, [], { timeout: 60000 })
+    exec(`${home()}/.local/bin/herdr-app-panel`, [reader], { timeout: 60000 })
       .then((r) => {
         if (r.code !== 0) throw new Error(r.stderr.trim() || `exit ${r.code}`);
         store.data = JSON.parse(r.stdout);
@@ -103,182 +110,47 @@ function source(name, command, every) {
         setShared(`${name}.at`, store.at);
       });
   };
-  sources.push({ store, every });
-  return store;
+  sources.set(reader, { store, every: panel.minutes * MINUTE });
 }
-const store = source("odsod.prs", "herdr-app-prs", 2 * MINUTE);
-const linear = source("odsod.linear", "herdr-app-linear", 2 * MINUTE);
-// One GitHub request for each workflow, so less often.
-const delivery = source("odsod.delivery", "herdr-app-delivery", 5 * MINUTE);
-const alerts = source("odsod.alerts", "herdr-app-alerts", 2 * MINUTE);
-const errors = source("odsod.errors", "herdr-app-errors", 5 * MINUTE);
-const posthog = source("odsod.posthog", "herdr-app-posthog", 5 * MINUTE);
-// The billing export changes a few times a day.
-const cost = source("odsod.cost", "herdr-app-cost", 60 * MINUTE);
 
 export function pollLists(cx) {
   if (checking()) return;
-  for (const { store } of sources) store.refresh();
+  for (const { store } of sources.values()) store.refresh();
   // After an error, such as an expired login, it tries again soon.
   cx.timer.every(MINUTE, () => {
     if (!window()?.visible) return;
-    for (const { store, every } of sources)
+    for (const { store, every } of sources.values())
       if (Date.now() - store.at >= (store.error ? 2 * MINUTE : every) - MINUTE / 2) store.refresh();
   });
 }
 
-const count = (list, state) => list.filter((pr) => pr.state === state).length;
-
 // The buttons before Changes: [{id, icon, tooltip, tone, parts: [{text, color}]}].
-// Gray, but for what needs the owner. Zeros are left out.
+// A "?" marks numbers that are missing or old, so that they do not look calm.
 export function listButtons(t) {
-  const failed = store.error ? ` (old: ${store.error})` : "";
-  const button = (id, name, say) => ({
-    id,
-    icon: `mods/prs/${id}.svg`,
-    tooltip: store.data ? `${say}${failed}` : `${name}${failed}`,
-    parts: [],
+  return config.panels.map((panel) => {
+    const { data, error } = sources.get(readerOf(panel)).store;
+    const { bar = [], say } = data?.bars?.[panel.id] ?? data ?? {};
+    const text = say ? `${panel.title}: ${say}` : panel.title;
+    // The icon takes the worst tone of its numbers, so it also tells without them.
+    const worst = ["blocked", "working"].find((tone) => bar.some((part) => part.tone === tone));
+    return {
+      id: panel.id,
+      icon: `mods/odsod-sheet-tabs/panels/${panel.id}.svg`,
+      tooltip: error ? `${text} (${data ? "old: " : ""}${error})` : text,
+      tone: t[worst],
+      parts: [
+        ...bar.map((part) => ({ text: part.text, color: t[part.tone] })),
+        ...(error ? [{ text: "?" }] : []),
+      ],
+    };
   });
-  const { mine = [], reviews = [] } = store.data ?? {};
-
-  const n = Object.fromEntries(
-    ["blocked", "building", "green", "draft"].map((s) => [s, count(mine, s)]),
-  );
-  const ready = mine.filter((pr) => pr.ready).length;
-  const own = button(
-    "mine",
-    "My pull requests",
-    `My pull requests: ${n.blocked} need you, ${n.building} building, ${n.green} green` +
-      ` (${ready} ready to merge), ${n.draft} drafts`,
-  );
-  if (mine.length) {
-    own.parts.push({ text: `${mine.length}` });
-    if (n.blocked) own.parts.push({ text: `✗${n.blocked}`, color: t.blocked });
-    if (n.building) own.parts.push({ text: `◌${n.building}` });
-    if (n.green) own.parts.push({ text: `✓${n.green}`, color: ready ? t.idle : undefined });
-  }
-
-  const waiting = count(reviews, "waiting");
-  const others = button(
-    "reviews",
-    "Reviews",
-    `Reviews: ${waiting} wait for you, ${reviews.length} open in total`,
-  );
-  if (reviews.length) {
-    others.parts.push({ text: `${waiting}`, color: waiting ? t.working : undefined });
-    others.parts.push({ text: `/ ${reviews.length}` });
-  }
-  const buttons = [
-    own,
-    others,
-    deliveryButton(t),
-    alertsButton(t),
-    errorsButton(t),
-    posthogButton(t),
-    costButton(t),
-    linearButton(),
-    needsButton(),
-  ];
-  // The icon takes the worst color of its numbers, so it also tells without them.
-  const worst = (parts) => [t.blocked, t.working].find((c) => parts.some((p) => p.color === c));
-  return buttons.map((b) => ({ ...b, tone: worst(b.parts) }));
 }
 
-// A button of mods/lists. `say` tells the numbers, once there is data. A "?"
-// marks numbers that are missing or old, so that they do not look calm.
-const listButton = (id, name, from, say, parts) => {
-  const text = from.data ? `${name}: ${say}` : name;
-  return {
-    id,
-    icon: `mods/lists/${id}.svg`,
-    tooltip: from.error ? `${text} (${from.data ? "old: " : ""}${from.error})` : text,
-    parts: from.error ? [...parts, { text: "?" }] : parts,
-  };
-};
-
-function deliveryButton(t) {
-  const all = delivery.data ?? [];
-  const broken = all.filter((w) => w.broken);
-  const say = broken.length
-    ? `failing: ${broken.map((w) => w.name).join(", ")}`
-    : `all ${all.length} workflows pass`;
-  const parts = broken.length ? [{ text: `✗${broken.length}`, color: t.blocked }] : [];
-  return listButton("delivery", "Delivery", delivery, say, parts);
-}
-
-// Alerts in dev and test are in the panel, but never here.
-function alertsButton(t) {
-  const { open = [] } = alerts.data ?? {};
-  const loud = open.filter((a) => !a.quiet);
-  const bad = loud.some((a) => a.severity === "CRITICAL" || a.severity === "ERROR");
-  const say = loud.length
-    ? `${loud.length} open: ${loud.map((a) => a.name).join(", ")}`
-    : "none open";
-  const parts = loud.length ? [{ text: `${loud.length}`, color: bad ? t.blocked : t.working }] : [];
-  return listButton("alerts", "Alerts", alerts, say, parts);
-}
-
-// Errors that nobody follows: without a ticket, or back after it closed.
-const errorCounts = ({ new: fresh = [], returned = [], tracked = [] }) => ({
-  loud: [...fresh, ...returned].filter((e) => !e.quiet).length,
-  total: fresh.length + returned.length + tracked.length,
-  say: `${fresh.length} errors without a ticket, ${returned.length} came back, ${tracked.length} tracked`,
-});
-const ofTotal = (t, loud, total) =>
-  total ? [{ text: `${loud}`, color: loud ? t.working : undefined }, { text: `/ ${total}` }] : [];
-
-function errorsButton(t) {
-  const { loud, total, say } = errorCounts(errors.data ?? {});
-  return listButton("errors", "Errors", errors, say, ofTotal(t, loud, total));
-}
-
-function posthogButton(t) {
-  const { support = [] } = posthog.data ?? {};
-  const { loud, total, say } = errorCounts(posthog.data ?? {});
-  const waiting = support.filter((s) => s.waiting).length;
-  const parts = ofTotal(t, waiting + loud, support.length + total);
-  const all = `${waiting} of ${support.length} open support tickets wait for a reply, ${say}`;
-  return listButton("posthog", "PostHog", posthog, all, parts);
-}
-
-// Yellow for a jump: a day that costs half more than the same weekday a week
-// before, or a week that costs a fifth more than the one before.
-function costButton(t) {
-  if (!cost.data) return listButton("cost", "Cost", cost, "", []);
-  const { day, total } = cost.data;
-  const part = (now, before, unit, jump) => {
-    const n = before ? Math.round((now / before - 1) * 100) : 0;
-    const sign = n > 0 ? "+" : n < 0 ? "−" : "";
-    return { text: `${sign}${Math.abs(n)}% ${unit}`, color: n >= jump ? t.working : undefined };
-  };
-  const parts = [
-    part(total.day, total.day_before, "d", 50),
-    part(total.week, total.week_before, "w", 20),
-  ];
-  const say = `${day} against the same weekday a week before, and 7 days against the 7 before`;
-  return listButton("cost", "Cost", cost, say, parts);
-}
-
-function linearButton() {
-  const { initiatives = [], projects = [], issues = [] } = linear.data ?? {};
-  const say = `${initiatives.length} active initiatives, ${projects.length} projects, ${issues.length} issues`;
-  return listButton(
-    "linear",
-    "Linear",
-    linear,
-    say,
-    issues.length ? [{ text: `${issues.length}` }] : [],
-  );
-}
-
-// New ones first: the total only grows, so on its own it says little.
-function needsButton() {
-  const { needs = [] } = linear.data ?? {};
-  const fresh = needs.filter((i) => Date.now() - Date.parse(i.created) < 7 * 24 * 60 * MINUTE);
-  const say = `${fresh.length} new this week, ${needs.length} open in total`;
-  const parts = needs.length ? [{ text: `${fresh.length}` }, { text: `/ ${needs.length}` }] : [];
-  return listButton("needs", "Needs human", linear, say, parts);
-}
+// About how wide the buttons are with their numbers.
+export const buttonsWidth = (t, changes) =>
+  [...listButtons(t).map((b) => b.parts.map((part) => part.text)), [changes ?? ""]]
+    .map((texts) => texts.reduce((sum, text) => sum + 6 + 7.5 * text.length, 32))
+    .reduce((sum, width) => sum + width, 0);
 
 // The lists share a width: they need more room than Changes.
 const kind = (id) => (id === "changes" ? id : "lists");

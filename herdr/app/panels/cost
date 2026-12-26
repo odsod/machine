@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# The Google Cloud cost: the last day against the same weekday a week before,
+# because CI rests at the weekend, and the last 7 days against the 7 before.
+# Credits are included. The bar turns yellow at a rise of $DAY_JUMP or $WEEK_JUMP
+# percent.
+set -euo pipefail
+
+gcloud auth print-access-token >/dev/null 2>&1 || {
+  echo "The Google login expired. Run: gcloud auth login" >&2
+  exit 1
+}
+
+# The billing export is in the project named after FinOps.
+project="$(gcloud projects list --filter='projectId~finops' --format='value(projectId)' --limit=1)"
+[ -n "$project" ] || {
+  echo "No FinOps project" >&2; exit 1
+}
+bq() { command bq --quiet --headless --project_id="$project" --format=json "$@"; }
+table="$(bq ls --max_results=100 "$project:billing_export" |
+  jq -r '[.[].tableReference.tableId | select(startswith("gcp_billing_export_v1_"))][0] // empty')"
+[ -n "$table" ] || {
+  echo "No billing export in $project" >&2; exit 1
+}
+
+# A day's cost still grows until about 22 hours after the day.
+bq query --use_legacy_sql=false --max_rows=20000 "
+  WITH last AS (
+    SELECT DATE_SUB(DATE(TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 22 HOUR), 'Europe/Stockholm'),
+      INTERVAL 1 DAY) AS day
+  )
+  SELECT
+    CAST(last.day AS STRING) AS day,
+    13 - DATE_DIFF(last.day, DATE(usage_start_time, 'Europe/Stockholm'), DAY) AS i,
+    IFNULL(project.id, 'No project') AS project, service.description AS service, currency,
+    SUM(cost + IFNULL((SELECT SUM(c.amount) FROM UNNEST(credits) AS c), 0)) AS cost
+  FROM \`$project.billing_export.$table\`, last
+  WHERE _PARTITIONTIME >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 18 DAY)
+    AND DATE(usage_start_time, 'Europe/Stockholm') BETWEEN DATE_SUB(last.day, INTERVAL 13 DAY) AND last.day
+  GROUP BY 1, 2, 3, 4, 5" |
+  jq -cL "$PANEL_LIB" 'include "panel";
+    def signed: "\(if . > 0 then "+" elif . < 0 then "−" else "" end)\(fabs)%";
+    def percent($now; $before): ($now / $before - 1) * 100 | round;
+    def change($now; $before): if $before < 1 then (if $now < 1 then "0%" else "new" end)
+      else percent($now; $before) | signed end;
+    def money($currency): round | (if . < 0 then "-" else "" end) as $sign
+      | [fabs | tostring | while(length > 0; .[:-3]) | .[-3:]] | reverse | join(",")
+      | "\(if $currency == "EUR" then "€" else "\($currency) " end)\($sign)\(.)";
+    # The last 14 complete days, oldest first, and the sums made from them.
+    def sums: . as $rows
+      | [range(14) as $i | [$rows[] | select(.i == $i).cost] | add // 0]
+      | {days: ., day: .[13], day_before: .[6], week: (.[7:] | add), week_before: (.[:7] | add)};
+    def by($key; $part): group_by(.[$key]) | map({name: .[0][$key]} + sums
+        + if $part then {parts: by($part; null)} else {} end)
+      | map(select(.week >= 1 or .week_before >= 1)) | sort_by(-.week);
+    def cells($currency): [
+      [(.day | money($currency)), "\(change(.day; .day_before)) d"],
+      [(.week | money($currency)), "\(change(.week; .week_before)) w"]
+    ];
+    def rows($group; $currency): map({
+      id: "\($group)-\(.name)", name, mark: ["", "dim"], facts: [], cells: cells($currency),
+      body: ([{chart: .days, strong: 7}] + [.parts[]? | {line: [.name], cells: cells($currency)}])
+    });
+    def part($now; $before; $unit; $jump): (if $before > 0 then percent($now; $before) else 0 end)
+      | {text: "\(signed) \($unit)", tone: (if . >= ($jump | tonumber) then "working" else null end)};
+    map(.i |= tonumber | .cost |= tonumber)
+    | if any(.[]; .i == 13) then . else error("The billing export is late") end
+    | .[0].currency as $currency | .[0].day as $day | sums as $total
+    | {
+        bar: [
+          ($total | part(.day; .day_before; "d"; env.DAY_JUMP)),
+          ($total | part(.week; .week_before; "w"; env.WEEK_JUMP))
+        ],
+        say: "\($day) against the same weekday a week before, and 7 days against the 7 before",
+        sections: [
+          {name: "Total to \($day)", rows: ([{name: "All projects"} + $total] | rows("total"; $currency)), plain: true},
+          {name: "By service", rows: (by("service"; "project") | rows("service"; $currency)), plain: true},
+          {name: "By project", rows: (by("project"; "service") | rows("project"; $currency)), plain: true}
+        ]
+      }'

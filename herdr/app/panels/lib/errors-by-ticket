@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Join errors with the Linear tickets that track them. Reads a JSON list of
 # errors on stdin: {id, name, url, site, where, service, quiet, count, days,
-# first, last, key}, where `key` is the ticket or null. Prints {new, returned,
-# tracked}: `new` has no ticket, `returned` still fires after its ticket closed,
-# and `tracked` has an open ticket. Errors with the same ticket are one entry. An
-# error whose ticket closed for good is left out.
+# first, last, key}, where `key` is the ticket or null. Prints {loud, total, say,
+# sections}: errors without a ticket, errors that still fire after their ticket
+# closed, and errors with an open ticket. `loud` counts the first two, which nobody
+# follows. Errors with the same ticket are one row. An error whose ticket closed
+# for good is left out.
 set -euo pipefail
 
 errors="$(cat)"
@@ -26,16 +27,15 @@ linear api '
       ...ticket relations(first: 5) { nodes { type relatedIssue { ...ticket } } }
     } }
   }' --variables-json "$tickets" |
-  jq -c --argjson errors "$errors" '
+  jq -cL "$PANEL_LIB" --argjson errors "$errors" 'include "panel";
     def kept: if .state.type == "duplicate"
       then ([.relations.nodes[] | select(.type == "duplicate").relatedIssue][0] // .) else . end;
     def ticket: kept | {
       key: .identifier, name: .title, url, status: .state.name, type: .state.type,
       who: .assignee.displayName, closed: (.completedAt // .canceledAt),
       priority: (if .priority > 0 then .priorityLabel else null end),
-      human: any(.labels.nodes[]; .name == "Needs human")
+      human: any(.labels.nodes[]; .name == env.HUMAN)
     };
-    def time: sub("\\.[0-9]+"; "") | fromdate;
     def total: {
       quiet: all(.[]; .quiet), count: (map(.count) | add), first: (map(.first) | min),
       last: (map(.last) | max), places: (map(.where) | unique), services: (map(.service) | unique),
@@ -60,4 +60,26 @@ linear api '
       }
     | (.returned, .tracked) |= (group_by(.ticket.key)
         | map(.[0].ticket as $t | {id: $t.key, name: $t.name, url: $t.url, site: "Linear", ticket: $t} + total)
-        | sort_by(.quiet, -([.parts[] | select(.where | test("dev|test|staging") | not).count] | add // 0)))'
+        | sort_by(.quiet, -([.parts[] | select(.where | can_wait | not).count] | add // 0)))
+    | def rows($tone): map({
+        id, name, mark: ["●", (if .quiet then "dim" else $tone end)], url: .ticket.url,
+        facts: [
+          .ticket.key, .ticket.status, (if .ticket.human then env.HUMAN else null end), .ticket.who,
+          "\(.count)×", (.places | join(", ")), "last \(.last | age)", "first \(.first | age)"
+        ],
+        chart: .days, site,
+        body: [.parts[] | {
+          small: true, line: ["\(.count)×", .where, "last \(.last | age)"],
+          link: {text: "Open in \(.site)", url}, text: .name
+        }]
+      });
+      {
+        loud: ([(.new + .returned)[] | select(.quiet | not)] | length),
+        total: (.new + .returned + .tracked | length),
+        say: "\(.new | length) errors without a ticket, \(.returned | length) came back, \(.tracked | length) tracked",
+        sections: [
+          {name: "Errors without a ticket", rows: (.new | rows("working"))},
+          {name: "Errors back after their ticket closed", rows: (.returned | rows("working"))},
+          {name: "Tracked errors", rows: (.tracked | rows("dim"))}
+        ]
+      }'

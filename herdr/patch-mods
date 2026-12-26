@@ -2,7 +2,8 @@
 # Rebuild odsod-<mod> from each shipped Herdr app mod plus
 # $HERDR_MOD_PATCHES/<mod>.patch and any files in $HERDR_MOD_PATCHES/<mod>/,
 # and the odsod-main layout from the shipped main layout with those mods
-# swapped in, then filtered by $HERDR_MOD_PATCHES/layout.jq if it exists. The
+# swapped in, then filtered by $HERDR_MOD_PATCHES/layout.jq if it exists. The tab
+# bar and the layout get the panels of $HERDR_PANELS/panels.json. The
 # app rewrites its shipped files on every start, so each run picks up upstream
 # changes. A patch that no longer applies, or patches a mod the shipped layout
 # no longer uses, fails the run and keeps the last good build. A layout filter
@@ -11,6 +12,7 @@ set -euo pipefail
 
 home="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 patches="${HERDR_MOD_PATCHES:?HERDR_MOD_PATCHES is not set}"
+panels="${HERDR_PANELS:?HERDR_PANELS is not set}"
 
 log() { echo "[herdr:patch-mods] $*"; }
 
@@ -43,6 +45,11 @@ for patch in "$patches"/*.patch; do
       failed=1
     else
       [ -d "$patches/$name" ] && cp -a "$patches/$name/." "$work/$name/"
+      if [ "$name" = sheet-tabs ]; then
+        mkdir "$work/$name/panels"
+        cp "$panels"/*.svg "$work/$name/panels/"
+        jq -r '"export default \(tojson);"' "$panels/panels.json" >"$work/$name/panels.js"
+      fi
       if ! diff -rq "$work/$name" "$out" >/dev/null 2>&1; then
         mkdir -p "$out"
         rsync -a --delete "$work/$name/" "$out/"
@@ -71,7 +78,7 @@ jq --args 'walk(
   )' "${built[@]}" <"$home/layouts/main.json" >"$work/layout.json"
 layout_ok=1
 if [ -f "$patches/layout.jq" ]; then
-  if ! jq -f "$patches/layout.jq" <"$work/layout.json" >"$work/layout.filtered.json"; then
+  if ! jq --slurpfile panels "$panels/panels.json" -f "$patches/layout.jq" <"$work/layout.json" >"$work/layout.filtered.json"; then
     log "ERROR: $patches/layout.jq failed on the shipped layout; fix the filter" >&2
     layout_ok=0
   elif jq -e --slurpfile a "$work/layout.json" '. == $a[0]' "$work/layout.filtered.json" >/dev/null; then
