@@ -88,8 +88,6 @@ yq = "latest"
 # independent of the Fedora release. dnf:uv stays for the post-packages hook
 # that runs before tools are installed.
 uv = "latest"
-# pipx installs pipx:idasen version-only, bypassing the locked dependency graph.
-pipx = "latest"
 
 # Language servers and linters
 lua-language-server = "latest"
@@ -144,13 +142,7 @@ jwt = "latest"
 spacectl = "latest"
 
 # Python tools (via pipx backend)
-# PyYAML ships no cp315 wheel, so idasen's locked dependency graph cannot replay
-# on Python 3.15. pipx builds the sdist instead. Drop uvx = false once PyYAML
-# ships a cp315 wheel and the graph locks again.
-"pipx:idasen" = { version = "latest", uvx = false }
-
-# ty is a Rust binary. Its PyPI wheel ships .data/scripts, which mise's pipx
-# dependency-graph install rejects, so take the GitHub release instead.
+"pipx:idasen" = "latest"
 "aqua:astral-sh/ty" = "latest"
 
 # Desktop downloads that mise can both fetch and version-track through the http
@@ -429,7 +421,7 @@ description = "Run all linters and format checks"
 output = "summary"
 dir = "{{ env.REPO_DIR }}"
 run = [
-  "mise install node python uv pipx shellcheck shfmt stylua ruff yq pipx:check-jsonschema npm:oxfmt npm:oxlint",
+  "mise install node python uv shellcheck shfmt stylua ruff yq pipx:check-jsonschema npm:oxfmt npm:oxlint",
   { parallel = [
     """
     sh_files="$(shfmt --find . | git check-ignore -nv --stdin | sed -n 's/^::\t//p')"
