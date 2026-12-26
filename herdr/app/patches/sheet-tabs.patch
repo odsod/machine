@@ -4,7 +4,7 @@
  import { Button, h_flex, v_flex, ScrollHandle } from "gpui-base";
  import { spaces, panes, checking, run, openOverlay, closeOverlay, props, theme, window, shared, setShared, layout, settings } from "herdr";
  import { SIDEBAR, DEFAULT_SIDEBAR_WIDTH, expanded, findNode, railWidth, sidebarMode, sidebarWidthKey, resizeSidebar, rememberWidth, toggleSidebar, hideSidebar, showSidebar } from "./sidebar.js";
-+import { Lines, pollPrs, prButtons, keepWidth, panelWidth } from "./odsod.js"; // odsod
++import { Lines, pollLists, listButtons, keepWidth, panelWidth } from "./odsod.js"; // odsod
  
  
  // Same as the agents mod: drops a status glyph, keeps a leading bracket or quote.
@@ -28,7 +28,7 @@
        return;
      }
 +    this.lines = new Lines(cx); // odsod
-+    pollPrs(cx);
++    pollLists(cx);
      this.pressed = null;
      this.scroll = ScrollHandle.new();
      this.swipe = { acc: 0, steps: 0, at: 0, last: 0 };
@@ -49,7 +49,7 @@
        if (active >= 0) this.scroll.scroll_to_item(active);
      }
 -    const enabled = shared("workspace.panels") ?? ["files", "changes"];
-+    const enabled = ["changes", "mine", "reviews"]; // odsod: no Files panel, but PRs
++    const enabled = ["changes", "mine", "reviews", "linear"]; // odsod: no Files panel, but PRs and Linear
 +    this.lines.follow(cx);
      const windows = w?.platform === "windows";
      const rowWidth = (this.rowWidth ?? Infinity) / settings().zoom;
@@ -64,7 +64,7 @@
      // Keep room for the active tab before giving any of it to the panels.
 -    const panelWidths = (enabled.includes("files") ? 64 : 0) + (enabled.includes("changes") ? 86 : 0);
 -    const iconWidths = enabled.filter(panel => panel === "files" || panel === "changes").length * 32;
-+    const panelWidths = 110 + 130 + 80; // odsod
++    const panelWidths = 110 + 130 + 80 + 56; // odsod
 +    const iconWidths = enabled.length * 32; // odsod
      const panelLabels = tabRoom >= 110 + panelWidths;
      const panelIcons = panelLabels || tabRoom >= 110 + iconWidths;
@@ -141,8 +141,8 @@
        .child(h_flex().h(TAB_HEIGHT).self_end().flex_none().items_center()
          .when(panelIcons && enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
 -        .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
-+        // odsod: PR counters, then Changes
-+        .when(panelIcons, el => el.children(prButtons(t).map(b => panelButton(b.id, b.tooltip, b.icon,
++        // odsod: PR and Linear counters, then Changes
++        .when(panelIcons, el => el.children(listButtons(t).map(b => panelButton(b.id, b.tooltip, b.icon,
 +          b.parts.map(({ text, color }) => div().when(Boolean(color), el => el.text_color(color)).child(text))))))
 +        .when(panelIcons && enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg", this.lines.label ? [this.lines.label] : [])))
          .when(w?.buttons, el => el.child(h_flex().ml(compact ? 0 : 16).gap(compact ? 4 : 8).flex_none()

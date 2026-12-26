@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Print what the owner follows in Linear as JSON, for the Herdr tab bar and
+# Linear panel (herdr/app/mods/linear): {initiatives, projects, issues}. All
+# active initiatives with their open projects, the open projects that the owner
+# leads or is a member of, and the open issues assigned to the owner.
+set -euo pipefail
+
+query='{
+  initiatives(first: 50, filter: {status: {eq: "Active"}}) { nodes {
+    id name url description content health targetDate owner { displayName }
+  } }
+  projects(first: 100, filter: {
+    status: {type: {nin: ["completed", "canceled"]}}
+    or: [
+      {initiatives: {some: {status: {eq: "Active"}}}}
+      {lead: {isMe: {eq: true}}}
+      {members: {some: {isMe: {eq: true}}}}
+    ]
+  }) { nodes {
+    id name url description content health progress targetDate
+    status { name type } lead { displayName isMe }
+    members(first: 1, filter: {isMe: {eq: true}}) { nodes { id } }
+    initiatives(first: 5) { nodes { id } }
+  } }
+  viewer { assignedIssues(first: 100, filter: {
+    state: {type: {nin: ["completed", "canceled", "duplicate"]}}
+  }) { nodes {
+    id identifier title url description priority priorityLabel dueDate updatedAt
+    state { name type } project { name }
+  } } }
+}'
+
+linear api "$query" | jq -c '
+  def rank($order): . as $x | $order | index($x) // length;
+  def text: if (.description // "") != "" then .description else .content // "" end;
+  def project: {
+    id, name, url, health, progress, due: .targetDate, text: text,
+    status: .status.name, type: .status.type, lead: .lead.displayName
+  };
+  .data
+  | (.projects.nodes
+    | sort_by((.status.type | rank(["started", "paused", "planned", "backlog"])), .name)
+    ) as $projects
+  | {
+      initiatives: [.initiatives.nodes[] | .id as $id | {
+        id, name, url, health, due: .targetDate, text: text, owner: .owner.displayName,
+        projects: [$projects[] | select(any(.initiatives.nodes[]; .id == $id)) | project]
+      }] | sort_by(.due // "9999", .name),
+      projects: [$projects[] | select(.lead.isMe or (.members.nodes | length) > 0) | project],
+      issues: [.viewer.assignedIssues.nodes[] | {
+        id, key: .identifier, name: .title, url, due: .dueDate, text: (.description // ""),
+        status: .state.name, type: .state.type, project: .project.name, updated: .updatedAt,
+        rank: .priority, priority: (if .priority > 0 then .priorityLabel else null end)
+      }] | sort_by(.updated) | reverse
+        | sort_by((.type | rank(["started", "unstarted", "triage", "backlog"])),
+          (if .rank == 0 then 9 else .rank end))
+    }'

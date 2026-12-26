@@ -78,52 +78,49 @@ export class Lines {
   }
 }
 
-// Pull requests, for the counters here and the panels (mods/prs). In memory
-// only: shared() would write their text to disk. A bump of PRS_AT redraws the
-// panels.
-const PRS = `${home()}/.local/bin/herdr-app-prs`;
-const PRS_AT = "odsod.prs.at";
-const PRS_EVERY = 2 * 60 * 1000;
-const store = (globalThis[Symbol.for("odsod.prs")] ??= {
-  data: null,
-  error: null,
-  at: 0,
-  busy: false,
-});
-
-function refreshPrs() {
-  if (store.busy || checking()) return;
-  store.busy = true;
-  exec(PRS, [], { timeout: 60000 })
-    .then((r) => {
-      if (r.code !== 0) throw new Error(r.stderr.trim() || `exit ${r.code}`);
-      store.data = JSON.parse(r.stdout);
-      store.error = null;
-    })
-    .catch((e) => {
-      store.error = String(e.message ?? e); // the last list stays, marked as old
-    })
-    .then(() => {
-      store.busy = false;
-      store.at = Date.now();
-      setShared(PRS_AT, store.at);
-    });
+// Lists for the counters here and the panels: pull requests (mods/prs) and
+// Linear (mods/linear). In memory only: shared() would write their text to
+// disk. A bump of `<name>.at` redraws the panels.
+const POLL_EVERY = 2 * 60 * 1000;
+function source(name, command) {
+  const store = (globalThis[Symbol.for(name)] ??= { data: null, error: null, at: 0, busy: false });
+  store.refresh = () => {
+    if (store.busy || checking()) return;
+    store.busy = true;
+    exec(`${home()}/.local/bin/${command}`, [], { timeout: 60000 })
+      .then((r) => {
+        if (r.code !== 0) throw new Error(r.stderr.trim() || `exit ${r.code}`);
+        store.data = JSON.parse(r.stdout);
+        store.error = null;
+      })
+      .catch((e) => {
+        store.error = String(e.message ?? e); // the last list stays, marked as old
+      })
+      .then(() => {
+        store.busy = false;
+        store.at = Date.now();
+        setShared(`${name}.at`, store.at);
+      });
+  };
+  return store;
 }
-store.refresh = refreshPrs;
+const store = source("odsod.prs", "herdr-app-prs");
+const linear = source("odsod.linear", "herdr-app-linear");
 
-export function pollPrs(cx) {
+export function pollLists(cx) {
   if (checking()) return;
-  refreshPrs();
-  cx.timer.every(PRS_EVERY, () => {
-    if (window()?.visible) refreshPrs();
+  const refresh = () => [store, linear].forEach((s) => s.refresh());
+  refresh();
+  cx.timer.every(POLL_EVERY, () => {
+    if (window()?.visible) refresh();
   });
 }
 
 const count = (list, state) => list.filter((pr) => pr.state === state).length;
 
-// The buttons after Changes: [{id, icon, tooltip, parts: [{text, color}]}].
+// The buttons before Changes: [{id, icon, tooltip, parts: [{text, color}]}].
 // Gray, but for what needs the owner. Zeros are left out.
-export function prButtons(t) {
+export function listButtons(t) {
   const failed = store.error ? ` (old: ${store.error})` : "";
   const button = (id, name, say) => ({
     id,
@@ -160,11 +157,24 @@ export function prButtons(t) {
     others.parts.push({ text: `${waiting}`, color: waiting ? t.working : undefined });
     others.parts.push({ text: `/ ${reviews.length}` });
   }
-  return [own, others];
+  return [own, others, linearButton()];
 }
 
-// The PR panels share a width: a diff needs more room than Changes takes.
-const kind = (id) => (id === "changes" ? id : "prs");
+function linearButton() {
+  const { initiatives = [], projects = [], issues = [] } = linear.data ?? {};
+  const say = linear.data
+    ? `Linear: ${initiatives.length} active initiatives, ${projects.length} projects, ${issues.length} issues`
+    : "Linear";
+  return {
+    id: "linear",
+    icon: "mods/linear/linear.svg",
+    tooltip: linear.error ? `${say} (${linear.data ? "old: " : ""}${linear.error})` : say,
+    parts: issues.length ? [{ text: `${issues.length}` }] : [],
+  };
+}
+
+// The PR and Linear panels share a width: they need more room than Changes.
+const kind = (id) => (id === "changes" ? id : "lists");
 const widths = () => {
   try {
     return JSON.parse(localStorage.getItem("panel.widths") ?? "{}") ?? {};
@@ -180,4 +190,4 @@ export function keepWidth(id, px) {
 
 export const panelWidth = (id, row) =>
   widths()[kind(id)] ??
-  (kind(id) === "prs" ? Math.round(Math.max(560, Math.min(1100, row / 2))) : 368);
+  (kind(id) === "lists" ? Math.round(Math.max(560, Math.min(1100, row / 2))) : 368);
