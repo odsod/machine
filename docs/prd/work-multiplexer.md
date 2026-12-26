@@ -37,7 +37,8 @@ design: [ADR-0008, ADR-0009, ADR-0011]
 - Owner opens Alerts → they see the Google Cloud alerts that are open now, and what
   to do about each. Dev alerts never color the tab bar.
 - Owner opens Errors → they see the errors that no Linear ticket tracks, the ones
-  that came back after their ticket closed, and the tracked ones by ticket.
+  that came back after their ticket closed, then the ones whose ticket is theirs
+  or needs a person. The other tracked ones are gray.
 - Owner opens PostHog → they see the support tickets where the customer wrote last,
   with the conversation, and the errors that customers met.
 - Owner sees how much the Google Cloud cost changed over a day and a week, and
