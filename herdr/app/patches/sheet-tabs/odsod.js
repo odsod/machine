@@ -129,7 +129,7 @@ export function pollLists(cx) {
 
 const count = (list, state) => list.filter((pr) => pr.state === state).length;
 
-// The buttons before Changes: [{id, icon, tooltip, parts: [{text, color}]}].
+// The buttons before Changes: [{id, icon, tooltip, tone, parts: [{text, color}]}].
 // Gray, but for what needs the owner. Zeros are left out.
 export function listButtons(t) {
   const failed = store.error ? ` (old: ${store.error})` : "";
@@ -168,7 +168,7 @@ export function listButtons(t) {
     others.parts.push({ text: `${waiting}`, color: waiting ? t.working : undefined });
     others.parts.push({ text: `/ ${reviews.length}` });
   }
-  return [
+  const buttons = [
     own,
     others,
     deliveryButton(t),
@@ -179,6 +179,9 @@ export function listButtons(t) {
     linearButton(),
     needsButton(),
   ];
+  // The icon takes the worst color of its numbers, so it also tells without them.
+  const worst = (parts) => [t.blocked, t.working].find((c) => parts.some((p) => p.color === c));
+  return buttons.map((b) => ({ ...b, tone: worst(b.parts) }));
 }
 
 // A button of mods/lists. `say` tells the numbers, once there is data. A "?"
