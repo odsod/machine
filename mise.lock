@@ -48,16 +48,16 @@ provenance = "github-attestations"
 tree = "v1-sha256:9d76f6737f99df9195347280cc4d8f3bf8ba7c07b7227f9ddc310e260062b1db"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.18"
+version = "2026.12.19"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.18"]
+specifiers = ["2026.12.19"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha512:1f0eafa021eea1445cd7720691b7ce1b39b62ef452016083408711bbea8bb8d98bb1e307361829dc970089b748eb76d40c3a05d64ec2d4ac5fc48102c631ad25"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.18/mise-v2026.12.18-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/940034652"
+checksum = "sha512:e1fbd405e8179c5c1c9882737090676decd9e3544e9b55ce182473eb6cc623eda15f37e33d8988436142c14409347e23c271cdf68d353c17773b13c19674ca99"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.19/mise-v2026.12.19-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/945858497"
 provenance = "minisign"
-tree = "v1-sha256:2d12c6fe5f6c3497d36ad05f0420a8306d3c3df56b6206cc21bfce3627d22efa"
+tree = "v1-sha256:49fb76427b3bb132522f070f374d0d11c8d9361180a62a2884fdf4349e22cfdf"
 
 [[tools.awscli]]
 version = "2.44.8"
@@ -126,6 +126,7 @@ checksum = "sha256:f5509433c00514fc4e44f31b186acc0814d11eb2147067f4977cf890a5950
 url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 tree = "v1-sha256:5a8bc8a127106b218215644db68affadb3d511df711928c9ba8e271164b5eab0;options=8701ec49f0739e1a"
+tree_source = "mise-versions"
 repository_ids = { repository = "1078762196" }
 
 [[tools."forgejo:gitea/tea"]]
@@ -621,6 +622,7 @@ checksum = "sha256:0f07db353ff24d79c76826f12ab6e9e46cb87fc38788de7d3f005dd68acfe
 url = "https://github.com/jdx/usage/releases/download/v7.7.0/usage-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
 tree = "v1-sha256:484f68cc5fd164bb3ca70a4090a7a5363a8bca71ddc2d61c11e5847af8485d7e;options=d05b106d3c108688"
+tree_source = "mise-versions"
 repository_ids = { repository = "677629099" }
 
 [[tools.uv]]
