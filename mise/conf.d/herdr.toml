@@ -6,26 +6,11 @@ herdr_machines = "odsod-desktop odsod-x1-carbon"
 "~/.config/herdr-app/settings.json/repo" = { source = "../../herdr/app/settings.json", merge = "missing" }
 "~/.config/herdr-app/keys.json/repo" = { source = "../../herdr/app/keys.json", merge = "missing" }
 "~/.config/herdr-app/themes/nord.json" = "../../herdr/app/themes/nord.json"
-"~/.config/herdr-app/mods/prefix/main.js" = "../../herdr/app/mods/prefix/main.js"
-"~/.config/herdr-app/mods/prefix/mod.json" = "../../herdr/app/mods/prefix/mod.json"
-"~/.config/herdr-app/mods/space/main.js" = "../../herdr/app/mods/space/main.js"
-"~/.config/herdr-app/mods/space/mod.json" = "../../herdr/app/mods/space/mod.json"
-"~/.config/herdr-app/mods/links/main.js" = "../../herdr/app/mods/links/main.js"
-"~/.config/herdr-app/mods/links/mod.json" = "../../herdr/app/mods/links/mod.json"
-"~/.config/herdr-app/mods/machine/main.js" = "../../herdr/app/mods/machine/main.js"
-"~/.config/herdr-app/mods/machine/mod.json" = "../../herdr/app/mods/machine/mod.json"
-"~/.config/herdr-app/mods/machine/brain.svg" = "../../herdr/app/mods/machine/brain.svg"
-"~/.config/herdr-app/mods/machine/house.svg" = "../../herdr/app/mods/machine/house.svg"
-"~/.config/herdr-app/mods/machine/building-2.svg" = "../../herdr/app/mods/machine/building-2.svg"
+"~/.config/herdr-app/mods" = { source = "../../herdr/app/mods", mode = "symlink-each", exclude = [
+  "/prs",
+] }
 # Copies: Herdr refuses an import that a link leads out of the mod.
-"~/.config/herdr-app/mods/prs/main.js" = { source = "../../herdr/app/mods/prs/main.js", mode = "copy" }
-"~/.config/herdr-app/mods/prs/diff.js" = { source = "../../herdr/app/mods/prs/diff.js", mode = "copy" }
-"~/.config/herdr-app/mods/prs/review.js" = { source = "../../herdr/app/mods/prs/review.js", mode = "copy" }
-"~/.config/herdr-app/mods/prs/mod.json" = "../../herdr/app/mods/prs/mod.json"
-"~/.config/herdr-app/mods/lists/main.js" = "../../herdr/app/mods/lists/main.js"
-"~/.config/herdr-app/mods/lists/mod.json" = "../../herdr/app/mods/lists/mod.json"
-"~/.config/herdr-app/mods/usage/main.js" = "../../herdr/app/mods/usage/main.js"
-"~/.config/herdr-app/mods/usage/mod.json" = "../../herdr/app/mods/usage/mod.json"
+"~/.config/herdr-app/mods/prs" = { source = "../../herdr/app/mods/prs", mode = "copy" }
 "~/.local/share/applications/herdr-app.desktop" = "../../herdr/app/herdr-app.desktop"
 "~/.local/bin/clone-repo" = "../../herdr/clone-repo"
 "~/.local/bin/herdr-space" = "../../herdr/herdr-space"
