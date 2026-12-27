@@ -80,11 +80,9 @@ fi
 pin_changes=()
 
 # 1. mise-managed tools. `--bump` moves the runtime major prefixes too, which is
-# the point of a full bump. GITHUB_TOKEN keeps `mise lock` from dropping
-# platforms under GitHub rate limits.
+# the point of a full bump.
 tools_changed=0
 if [ "$tools" -eq 1 ]; then
-  export GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}"
   if [ "$dry_run" -eq 1 ]; then
     echo "[bump] Tools that would be upgraded:"
     mise upgrade --bump --dry-run
@@ -282,6 +280,13 @@ done
 if [ "$dry_run" -eq 1 ]; then
   echo "[bump] Dry run complete. $changed_count targets would be bumped."
   exit 0
+fi
+
+# Known vulnerabilities in the selected tools: the cooldown can hold back their
+# fixes (ADR-0015). mise audit exits 1 on any finding.
+if [ "$tools" -eq 1 ]; then
+  echo "[bump] Auditing tools..."
+  (cd "$REPO_DIR" && mise audit) || echo "[bump] The audit has findings or failed; see above." >&2
 fi
 
 if [ "$changed_count" -eq 0 ] && [ "$tools_changed" -eq 0 ]; then

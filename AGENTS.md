@@ -63,10 +63,10 @@
 
 ## Version Bumping
 
-- `mise run bump [<name>] [--dry-run]`: runs `mise upgrade --bump` (using
-  `gh auth token` as `GITHUB_TOKEN`; aborts on open PRs on `origin`) and
-  updates pins in `mise/conf.d/*.toml`, `mise.lock`, and
-  `neovim/nvim-pack-lock.json`. Does not apply changes.
+- `mise run bump [<name>] [--dry-run]`: runs `mise upgrade --bump`
+  (aborts on open PRs on `origin`), updates pins in `mise/conf.d/*.toml`,
+  `mise.lock`, and `neovim/nvim-pack-lock.json`, then runs `mise audit`. Does
+  not apply changes.
 - Cooldown (ADR-0015): `minimum_release_age` holds releases back;
   `minimum_release_age_excludes` lists the day-one tools. Take one urgent
   release with `mise upgrade --bump --minimum-release-age 0s <tool>`.
@@ -160,7 +160,8 @@
   agents there), and the `usage` mod draws them. After an edit to a mod in
   `herdr/app/mods/`, run `touch -h ~/.config/herdr-app/mods/<mod>/main.js`: the
   app does not see changes behind the symlink. The `prs` mod is copied, because
-  Herdr refuses its imports through links: run `mise dot apply --yes`.
+  Herdr refuses its imports through links: run
+  `mise dot apply --yes ~/.config/herdr-app/mods/prs`.
 
 ## Machine Agent
 

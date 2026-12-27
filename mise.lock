@@ -126,7 +126,6 @@ checksum = "sha256:f5509433c00514fc4e44f31b186acc0814d11eb2147067f4977cf890a5950
 url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 tree = "v1-sha256:5a8bc8a127106b218215644db68affadb3d511df711928c9ba8e271164b5eab0;options=8701ec49f0739e1a"
-tree_source = "mise-versions"
 repository_ids = { repository = "1078762196" }
 
 [[tools."forgejo:gitea/tea"]]
@@ -556,7 +555,6 @@ url = "https://github.com/astral-sh/ruff/releases/download/0.17.8/ruff-x86_64-un
 url_api = "https://api.github.com/repos/astral-sh/ruff/releases/assets/896881758"
 provenance = "github-attestations"
 tree = "v1-sha256:7bc16f30b64112f539fdffb477304c9fe2fff0b4aabe08f584acfdfdd200bb5c"
-tree_source = "mise-versions"
 
 [[tools.rust]]
 version = "1.101.0"
@@ -610,7 +608,6 @@ checksum_source = "mise-versions"
 url = "https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-linux-x86_64-musl.zip"
 url_api = "https://api.github.com/repos/JohnnyMorganz/StyLua/releases/assets/875065107"
 tree = "v1-sha256:a91c83cab3f89bbe2f4e6ed805b2ce9e824eb44ccf50daf9296adb7903d63d32"
-tree_source = "mise-versions"
 
 [[tools.usage]]
 version = "7.7.0"
@@ -622,7 +619,6 @@ checksum = "sha256:0f07db353ff24d79c76826f12ab6e9e46cb87fc38788de7d3f005dd68acfe
 url = "https://github.com/jdx/usage/releases/download/v7.7.0/usage-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
 tree = "v1-sha256:484f68cc5fd164bb3ca70a4090a7a5363a8bca71ddc2d61c11e5847af8485d7e;options=d05b106d3c108688"
-tree_source = "mise-versions"
 repository_ids = { repository = "677629099" }
 
 [[tools.uv]]
@@ -636,7 +632,6 @@ url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknow
 url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/898258101"
 provenance = "github-attestations"
 tree = "v1-sha256:a4e6a1446ac64c50868c751d8ae142ce3a9f3683887f5ef9e2ee89b186f37068"
-tree_source = "mise-versions"
 
 [[tools.yq]]
 version = "4.55.1"
@@ -649,4 +644,3 @@ url = "https://github.com/mikefarah/yq/releases/download/v4.55.1/yq_linux_amd64"
 url_api = "https://api.github.com/repos/mikefarah/yq/releases/assets/872912761"
 provenance = "cosign"
 tree = "v1-sha256:2d588c49db00d824fad9b6bf719de156bff189e5001111b2366ba3b2080b3603"
-tree_source = "mise-versions"
