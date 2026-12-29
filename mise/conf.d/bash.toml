@@ -9,6 +9,17 @@ login_shell = "/usr/bin/bash"
 "~/.config/bash" = "../../bash"
 "~/.local/share/bash-completion/completions" = "../../bash/completions"
 
+# mise loads the completions of active tools and overrides bash/completions/.
+# Its registry covers more tools; list only what it lacks or does worse.
+[completions]
+codex = "codex completion {shell}"
+# The registry script does not complete bookmarks and revisions.
+jj = { run = "jj", env = { COMPLETE = "{shell}" }, shells = ["bash"] }
+linear = { run = "linear completions {shell}", shells = ["bash"] }
+pnpm = { run = "pnpm completion {shell}", shells = ["bash"] }
+spacectl = { run = "spacectl completion {shell}", shells = ["bash"] }
+tea = { run = "tea completion {shell}", shells = ["bash"] }
+
 # Fedora seeds ~/.bashrc and ~/.bash_profile from /etc/skel, and a link never
 # replaces a real file. Remove them only while they are unedited skel copies.
 [bootstrap.hooks.pre-dotfiles]
