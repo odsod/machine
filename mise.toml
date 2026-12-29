@@ -153,7 +153,6 @@ awscli = "latest"
 fx = "latest"
 gcloud = "latest"
 jwt = "latest"
-spacectl = "latest"
 
 # Python tools (via pipx backend)
 "pipx:idasen" = "latest"
