@@ -25,15 +25,15 @@ commit = "da1e22b41304571b8fdd2c7468a677af5ba9b41d"
 checksum = "blake3:33e8a8524a215445dc266e6dcefe106cbe60994f5c1bbdc0eb62bb06490bfdfd"
 
 [[tools.antigravity-cli]]
-version = "1.6.4"
+version = "1.6.5"
 backend = "aqua:google-antigravity/antigravity-cli"
 specifiers = ["latest"]
 
 [tools.antigravity-cli."platforms.linux-x64"]
-checksum = "sha256:67034c90fbd89a50bf474a1031c2aef8a4af9233ee9bab085a103636cd417ff0"
-url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.4/agy_cli_linux_x64.tar.gz"
-url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/932308958"
-tree = "v1-sha256:98365d85d0526623323e98032c03ed5c3a7c3cb59a467751a5ff2d5be0de6558"
+checksum = "sha256:308f1921e3148e6bd0a3414c033b2e131eca530016c633bb3a0283c7c2d5130b"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.6.5/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/962508788"
+tree = "v1-sha256:1b13b8a77f054603aabd7dd60700616f0d7cb9decd00dae3fc218bfaadc5059c"
 
 [[tools."aqua:astral-sh/ty"]]
 version = "1.5.0"
@@ -48,16 +48,16 @@ provenance = "github-attestations"
 tree = "v1-sha256:9d76f6737f99df9195347280cc4d8f3bf8ba7c07b7227f9ddc310e260062b1db"
 
 [[tools."aqua:jdx/mise"]]
-version = "2026.12.19"
+version = "2026.12.21"
 backend = "aqua:jdx/mise"
-specifiers = ["2026.12.19"]
+specifiers = ["2026.12.21"]
 
 [tools."aqua:jdx/mise"."platforms.linux-x64"]
-checksum = "sha512:e1fbd405e8179c5c1c9882737090676decd9e3544e9b55ce182473eb6cc623eda15f37e33d8988436142c14409347e23c271cdf68d353c17773b13c19674ca99"
-url = "https://github.com/jdx/mise/releases/download/v2026.12.19/mise-v2026.12.19-linux-x64-musl.tar.gz"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/945858497"
+checksum = "sha512:2e9bdc32f3e5c084520818e4604c3de640d63affaa0c6bb0b45ad4ffa055d5120d7ca140a97d519f190b352a7ea01a1f50577e973febfae8b3adf4a0ba768931"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.21/mise-v2026.12.21-linux-x64-musl.tar.gz"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/958041947"
 provenance = "minisign"
-tree = "v1-sha256:49fb76427b3bb132522f070f374d0d11c8d9361180a62a2884fdf4349e22cfdf"
+tree = "v1-sha256:80ce1c983ffea031e73f4f2a16404646745453335952191f22cd82a3b5c29d74"
 
 [[tools.awscli]]
 version = "2.44.8"
@@ -126,6 +126,7 @@ checksum = "sha256:f5509433c00514fc4e44f31b186acc0814d11eb2147067f4977cf890a5950
 url = "https://github.com/jdx/fnox/releases/download/v1.55.0/fnox-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/fnox/.github/workflows/release.yml"
 tree = "v1-sha256:5a8bc8a127106b218215644db68affadb3d511df711928c9ba8e271164b5eab0;options=8701ec49f0739e1a"
+tree_source = "mise-versions"
 repository_ids = { repository = "1078762196" }
 
 [[tools."forgejo:gitea/tea"]]
@@ -155,16 +156,15 @@ url_api = "https://api.github.com/repos/antonmedv/fx/releases/assets/772277704"
 tree = "v1-sha256:1290892cba3a9244b6906a3f27515bcd6892a87e4e486943743479678304176a"
 
 [[tools.fzf]]
-version = "0.76.0"
+version = "0.77.0"
 backend = "aqua:junegunn/fzf"
 specifiers = ["latest"]
 
 [tools.fzf."platforms.linux-x64"]
-checksum = "sha256:7eb7b8db41cd3d996979cc816e79221613aa841ab895943b4156fca44177d4a5"
-checksum_source = "mise-versions"
-url = "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-linux_amd64.tar.gz"
-url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/879721166"
-tree = "v1-sha256:1e259e1861b55640c9be5daf791520ce9044bb50ba313860e6192dc09a5b7055"
+checksum = "sha256:20d43040c0e5f188a0c7b24590dd77b7a8ad511dadd37407312ecbdeb7a28831"
+url = "https://github.com/junegunn/fzf/releases/download/v0.77.0/fzf-0.77.0-linux_amd64.tar.gz"
+url_api = "https://api.github.com/repos/junegunn/fzf/releases/assets/947283448"
+tree = "v1-sha256:9c3dc98111805445148f4a0a4379cfc94e392d62a2ee97ac713c443371924018"
 
 [[tools.gcloud]]
 version = "596.0.2"
@@ -619,6 +619,7 @@ checksum = "sha256:0f07db353ff24d79c76826f12ab6e9e46cb87fc38788de7d3f005dd68acfe
 url = "https://github.com/jdx/usage/releases/download/v7.7.0/usage-x86_64-unknown-linux-gnu.tar.gz"
 signer = "sigstore-oidc:https://github.com/jdx/usage/.github/workflows/publish-cli.yml"
 tree = "v1-sha256:484f68cc5fd164bb3ca70a4090a7a5363a8bca71ddc2d61c11e5847af8485d7e;options=d05b106d3c108688"
+tree_source = "mise-versions"
 repository_ids = { repository = "677629099" }
 
 [[tools.uv]]
