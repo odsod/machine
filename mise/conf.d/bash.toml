@@ -17,7 +17,6 @@ codex = "codex completion {shell}"
 jj = { run = "jj", env = { COMPLETE = "{shell}" }, shells = ["bash"] }
 linear = { run = "linear completions {shell}", shells = ["bash"] }
 pnpm = { run = "pnpm completion {shell}", shells = ["bash"] }
-spacectl = { run = "spacectl completion {shell}", shells = ["bash"] }
 tea = { run = "tea completion {shell}", shells = ["bash"] }
 
 # Fedora seeds ~/.bashrc and ~/.bash_profile from /etc/skel, and a link never

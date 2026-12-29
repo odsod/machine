@@ -585,18 +585,6 @@ url = "https://github.com/mvdan/sh/releases/download/v3.15.0/shfmt_v3.15.0_linux
 url_api = "https://api.github.com/repos/mvdan/sh/releases/assets/817762022"
 tree = "v1-sha256:49d79d65a56dd22b8c57e37dcaddbf6870545043c49d946889169159ec599336"
 
-[[tools.spacectl]]
-version = "1.30.0"
-backend = "aqua:spacelift-io/spacectl"
-specifiers = ["latest"]
-
-[tools.spacectl."platforms.linux-x64"]
-checksum = "sha256:f7ea11044bdaf06ec9c760003e002aad2635749bf1f488f6204dc3d83d3aaf82"
-checksum_source = "mise-versions"
-url = "https://github.com/spacelift-io/spacectl/releases/download/v1.30.0/spacectl_1.30.0_linux_amd64.zip"
-url_api = "https://api.github.com/repos/spacelift-io/spacectl/releases/assets/743809061"
-tree = "v1-sha256:e294f001d1fd432e815ab27d9826f506bf9eb4b532bce73b97c0de8df5a48367"
-
 [[tools.stylua]]
 version = "2.7.0"
 backend = "aqua:JohnnyMorganz/StyLua"
